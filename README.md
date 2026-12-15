@@ -105,6 +105,7 @@ design/icon.svg  app icon source
 - [`docs/roadmap.md`](docs/roadmap.md): phases, rubric traceability, demo outline
 - [`docs/architecture.md`](docs/architecture.md): layers, patterns, sync, data model diagrams
 - [`docs/user-journey.md`](docs/user-journey.md): persona, journey map, UX and accessibility rationale
+- [`docs/design-board.md`](docs/design-board.md): the Figma board: user flow, design tokens and components, mapped to `src/theme`
 - [`docs/test-report.md`](docs/test-report.md): every test and its result (`npm run test:report` regenerates it)
 - [`docs/production-blueprint.md`](docs/production-blueprint.md): the Budget crash and its fix, plus the backend, sync, security, CI/CD and monitoring plan for a commercial release
 - [`docs/demo-script.md`](docs/demo-script.md): 7-minute script, setup checklist, Q&A bank
