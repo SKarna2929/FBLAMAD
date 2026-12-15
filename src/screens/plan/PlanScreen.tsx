@@ -320,18 +320,22 @@ function PlanTicket({
           },
         ]}
       >
-        <View style={styles.spread}>
-          <Text style={[type.h3, { color: colors.onTile }]}>{start}</Text>
-          <Text style={[type.h3, { color: colors.onTile }]}>{end}</Text>
+        {/* What it is leads: the activity and its price, then its status. */}
+        <View style={[styles.spread, { alignItems: 'flex-start' }]}>
+          <Text style={[type.h3, { color: colors.onTile, flex: 1, marginRight: 12 }]} numberOfLines={2}>
+            {item.title}
+          </Text>
+          <Text style={[type.h3, { color: colors.onTile }]}>{perHead > 0 ? formatCents(perHead, { whole: true }) : 'Free'}</Text>
         </View>
         <View style={[styles.spread, { marginTop: 2 }]}>
-          <Text style={[type.caption, { color: colors.subtle, flex: 1, marginRight: 12 }]} numberOfLines={1}>
-            {startPlace}
+          <Text style={[type.caption, { color: statusColor, flex: 1, marginRight: 12 }]} numberOfLines={2}>
+            {fl ? `${fl.number} · ${status}` : status}
           </Text>
-          <Text style={[type.caption, { color: colors.subtle }]}>{endPlace}</Text>
+          <Text style={[type.caption, { color: colors.subtle }]}>{perHead > 0 ? 'Per person' : 'No cost'}</Text>
         </View>
 
-        <View style={[styles.row, { marginTop: 12 }]}>
+        {/* When and where: a small route from start to end. */}
+        <View style={[styles.row, { marginTop: 16 }]}>
           <View style={[styles.stopFull, { backgroundColor: colors.onTile }]} />
           <Dashes color={colors.muted} style={{ flex: 1, marginHorizontal: 4 }} />
           <View style={[styles.routeIcon, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -340,22 +344,19 @@ function PlanTicket({
           <Dashes color={colors.muted} style={{ flex: 1, marginHorizontal: 4 }} />
           <View style={[styles.stop, { borderColor: colors.muted }]} />
         </View>
-        <Text style={[type.caption, { color: colors.subtle, textAlign: 'center', marginTop: 4 }]}>
-          {middle}
-        </Text>
-
-        <View style={[styles.spread, { marginTop: 12, alignItems: 'flex-end' }]}>
-          <View style={{ flex: 1, marginRight: 12 }}>
-            <Text style={[type.h3, { color: colors.onTile }]} numberOfLines={2}>
-              {item.title}
-            </Text>
-            <Text style={[type.caption, { color: statusColor, marginTop: 2 }]} numberOfLines={1}>
-              {fl ? `${fl.number} · ${status}` : status}
+        <Text style={[type.caption, { color: colors.subtle, textAlign: 'center', marginTop: 4 }]}>{middle}</Text>
+        <View style={[styles.spread, { marginTop: 4, alignItems: 'flex-start' }]}>
+          <View style={{ flex: 1, marginRight: 8 }}>
+            <Text style={[type.label, { color: colors.onTile }]}>{start}</Text>
+            <Text style={[type.caption, { color: colors.subtle }]} numberOfLines={1}>
+              {startPlace}
             </Text>
           </View>
-          <View style={{ alignItems: 'flex-end' }}>
-            <Text style={[type.h3, { color: colors.onTile }]}>{perHead > 0 ? formatCents(perHead, { whole: true }) : 'Free'}</Text>
-            <Text style={[type.caption, { color: colors.subtle, marginTop: 2 }]}>{perHead > 0 ? 'Per person' : 'No cost'}</Text>
+          <View style={{ flex: 1, marginLeft: 8, alignItems: 'flex-end' }}>
+            <Text style={[type.label, { color: colors.onTile }]}>{end}</Text>
+            <Text style={[type.caption, { color: colors.subtle, textAlign: 'right' }]} numberOfLines={1}>
+              {endPlace}
+            </Text>
           </View>
         </View>
 
