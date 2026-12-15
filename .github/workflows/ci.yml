@@ -1,0 +1,84 @@
+# Continuous integration for Together We Go.
+# Runs on every push and pull request: lint, strict typecheck, all Jest suites, and a full Android
+# production bundle (catches import and native-module errors that unit tests can't).
+# A version tag (v1.2.3) additionally builds the installable Android app with EAS.
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lint · typecheck · test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck (strict, tests included)
+        run: npm run typecheck
+      - name: Unit tests
+        run: npx jest --ci --coverage --coverageReporters=text-summary --coverageReporters=lcov
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/lcov.info
+          if-no-files-found: ignore
+
+  bundle:
+    name: Android production bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Export Hermes bundle
+        run: npx expo export --platform android --output-dir dist
+      - name: Report bundle size
+        run: du -sh dist && find dist -name '*.hbc' -exec ls -lh {} \;
+
+  release-build:
+    name: EAS build (tags only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [verify, bundle]
+    # Needs an EXPO_TOKEN repository secret (expo.dev → Access tokens). Skipped without a tag.
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - name: Build Android (preview APK)
+        run: eas build --platform android --profile preview --non-interactive --no-wait

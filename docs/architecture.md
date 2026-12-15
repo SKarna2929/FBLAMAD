@@ -1,0 +1,166 @@
+# Architecture
+
+Together We Go is an **offline-first** Expo / React Native app. Every screen reads from a database on
+the phone, so nothing ever waits on the network; in cloud mode a sync layer reconciles that database
+with Firestore in the background.
+
+## Layers
+
+```mermaid
+flowchart TB
+    subgraph UI["View — src/screens, src/components (React Native)"]
+        S["Screens<br/>Trips · Plan · Budget · Feed · Profile"]
+        C["Component library<br/>SwipeDeck, TripCard, Sheet, CountdownPill…"]
+    end
+    subgraph VM["ViewModel — src/viewmodels, src/stores (React hooks + Zustand)"]
+        VMH["useTripData · useMyTrips · useConsensus · useDecisions"]
+        ZS["Zustand stores<br/>auth · profile · settings · toast · flightDraft"]
+    end
+    subgraph D["Domain — src/logic, src/models, validator (pure TypeScript, 269 Jest tests)"]
+        L["consensus · ghostPrevention · schedule · geo · splitter · settleUp<br/>comfortZone · needs · storyBoard · tripBurn · ripple · outbox · lifecycle<br/>flightSearch · flightBooking · staySearch"]
+    end
+    subgraph SV["Services — src/services (write operations, validation at the boundary)"]
+        SVS["tripService · deckService · itineraryService · moneyService<br/>feedService · needsService · storyService · socialShareService · burnService<br/>booking (BookingProvider → sample flights + stays)"]
+    end
+    subgraph DATA["Data — src/data"]
+        DS["DocStore<br/>(in-memory, synchronous, subscribable)"]
+        SQ["SQLite persistence<br/>(docs + outbox)"]
+        FS["FirestoreSync<br/>(listeners + outbox drain)"]
+        KS["OS keystore<br/>(budget caps, needs — never synced)"]
+    end
+    S --> VMH --> DS
+    S --> SVS --> DS
+    VMH --> L
+    SVS --> L
+    DS --> SQ
+    DS <--> FS
+    SVS --> KS
+    FS <--> CLOUD[("Cloud Firestore<br/>+ security rules + TTL")]
+```
+
+**Rule of the codebase:** only `src/screens` and `src/components` import React Native UI. `src/logic`,
+`src/models` and `src/services/validator.ts` are pure TypeScript, which is why the algorithms can be
+unit-tested without a phone or emulator.
+
+## Trip Copilot (on-device AI planner)
+
+`src/logic/copilot.ts` is pure TypeScript, so it is unit-tested and runs offline:
+
+1. **Understand** — `parsePrompt` turns a typed or dictated description into signals (interests with
+   negation handling, pace, budget tier, early/late energy, who's coming, things to avoid, keywords).
+2. **Profile** — `buildProfile` merges the prompt or quiz answers with the traveler's vibes, private
+   needs and the group's comfort zone (which caps the budget).
+3. **Rank** — `rankSuggestions` scores every candidate (deck cards + real nearby places + local ideas)
+   and records human-readable reasons; group swipes count (must-dos up, vetoed/rejected out).
+4. **Plan** — `buildPlan` fills pace- and energy-shaped slots per day, keeps each day inside the budget,
+   and only accepts stops that pass `checkPlacement` (no overlaps, enough travel time).
+
+Answers and plans are stored under `local/copilot/…` — device-only, never synced.
+
+## Travel booking (flights + stays)
+
+- **Strategy:** screens depend only on `BookingProvider` (`src/services/booking/provider.ts`). Today it is a deterministic
+  sample provider generated on the phone, so the feature works offline; a real provider would call our own server (partner API
+  keys never ship inside an app, and prices must be re-checked server-side).
+- **Reducer / state machine:** the flight flow (search → outbound → return → review) is `draftReducer` in
+  `src/logic/flightBooking.ts`, a pure function held in a Zustand store. It owns every rule about what a change invalidates
+  (a new date clears both legs; a new outbound drops a return that would leave before it lands) and is unit-tested.
+- **Time zones:** flight times are stored as local day + time per airport and compared in UTC minutes
+  (`toUtcMin` / `fromUtcMin` in `src/logic/flightSearch.ts`), so "lands 7:25 AM +1" is exact.
+- **Nested navigation:** `Book` is a root-stack screen holding its own bottom-tab navigator (`BookingNavigator.tsx`); the trip id
+  reaches the four tabs through a React context, and flight results / review stay root screens pushed on top.
+- **Shared selection:** in the stays tab the list, the map and the preview card all read one `selected` value from
+  `useStaySearch`, so they can never disagree. `StayMap.tsx` / `StayMap.web.tsx` is a platform split behind one props type.
+- **Saved shortlist:** pure rules in `logic/saved.ts` (toggle, per-trip cap, safe parsing), persisted by `savedStore` on the device.
+- **Onto the plan:** flights are `transport` items tagged `flight` with `details.flight`; `isSequenced` excludes them from
+  overlap and walking checks, and `flightClashes` warns about plans before landing or after the flight home leaves.
+
+## Accessibility settings
+
+`settingsStore` holds text size, bigger buttons, stronger contrast, reduce motion, haptics and Easy mode (the preset that turns
+on the first four). `useTheme()` folds them into one cached theme object (`type` scaled, `touch` 48/56, boosted colours), so
+every component adapts without its own logic. Motion presets read a module flag set from the settings, and `useCalmMotion()`
+combines it with the phone's Reduce Motion.
+
+## External services
+
+`src/services/placeService.ts` (destination search + nearby sights) is the only code that talks to
+third parties: Photon (OpenStreetMap) and Wikipedia, both keyless. Every call has a timeout, results are
+cached, and everything falls back to bundled data offline. Parsing and classification live in the pure
+`src/logic/places.ts` and are unit-tested with fixtures.
+
+## Design patterns (and where to find them)
+
+| Pattern | Where | Why |
+|---|---|---|
+| **MVVM** | Screens (View) → hooks in `src/viewmodels` + Zustand stores (ViewModel) → `src/logic` + `src/models` (Model) | Screens stay dumb; logic is testable |
+| **Repository** | `DocStore` + `paths.ts`; services read and write documents by path, never Firestore directly | One storage interface, swappable backends |
+| **Strategy** | `AuthBackend` with `FirebaseAuthService` / `LocalAuthService`; `Persistence` with SQLite / web implementations; `BookingProvider` with the sample provider | Demo mode and cloud mode share every screen; a real travel API can replace sample data without touching the UI |
+| **Reducer (state machine)** | `draftReducer` in `src/logic/flightBooking.ts` | Every step of the flight-booking flow is a pure, tested transition |
+| **Write-ahead outbox** | `src/logic/outbox.ts` + `firestoreSync.ts` | Writes survive airplane mode and app restarts |
+| **Last-write-wins merge** | `shouldApplyRemote` | Deterministic conflict resolution, never overwrites unsent local edits |
+| **Observer** | `DocStore.subscribe` + `useSyncExternalStore` | Only the collections a screen uses re-render it |
+| **Derived state** | `deriveStage`, `deriveDecisionState`, `computeConsensus` | Lifecycle stage and deadline state are computed from the clock, so two phones can't disagree |
+| **Privacy by design** | `budgetCapService` (keystore only; ESLint bans Firebase imports in that file), `comfortZone.publishTier`, anonymous needs tokens | The group sees aggregates, never individuals |
+
+## Data model
+
+Money is integer **cents**; calendar days are ISO `YYYY-MM-DD`; instants are epoch ms. Every synced
+document has `id` and `updatedAt`. Full types: `src/models/index.ts`.
+
+```
+trips/{tripId}                          Trip (memberUids array for "my trips" queries)
+trips/{tripId}/members/{uid}            Member (name + avatar, role, status)
+trips/{tripId}/cards/{cardId}           SwipeCard (catalog, member-added, or TikTok/Instagram link)
+trips/{tripId}/swipes/{uid}_{cardId}    Swipe — doc id = owner
+trips/{tripId}/vetoes/{uid}_{1|2}       Veto — doc id enforces the 2-veto limit
+trips/{tripId}/items/{itemId}           ItineraryItem (+ booking details, RSVPs)
+trips/{tripId}/decisions/{id}           Decision (Ghost Prevention deadline)
+trips/{tripId}/expenses/{id}            Expense (splitCents always sums to amountCents)
+trips/{tripId}/payments/{id}            Payment (Settle Up "mark as paid")
+trips/{tripId}/messages/{id}            Message (trip.pinnedMessageId = announcement)
+trips/{tripId}/checklist/{id}           ChecklistItem
+trips/{tripId}/posts/{id}               StoryItem (≤100 KB thumbnail; TTL on expireAt)
+trips/{tripId}/needs/{uid | anonToken}  PublishedNeeds (flags only)
+trips/{tripId}/meta/comfort             ComfortZone {minTier, epoch, publishedCount} — no uid, no amount
+invites/{code}                          { tripId } — the code is the capability
+users/{uid}                             public profile (name, avatar, vibes)
+local/…                                 device-only (photo originals) — never enters the outbox
+(keystore)                              BudgetCap, Needs notes — no Firestore path exists
+```
+
+Security rules: [`firestore.rules`](../firestore.rules). TTL: [`firestore.indexes.json`](../firestore.indexes.json).
+
+## Sync, step by step
+
+```mermaid
+sequenceDiagram
+    participant UI as Screen
+    participant S as Service
+    participant D as DocStore
+    participant Q as SQLite (docs + outbox)
+    participant F as Firestore
+    UI->>S: addExpense(draft)
+    S->>S: Validator (syntactic + semantic)
+    S->>D: set(path, doc)
+    D-->>UI: subscribers re-render instantly
+    D->>Q: persist doc + enqueue op (coalesced per path)
+    Note over Q,F: offline? the op waits, banner shows "1 change waiting"
+    Q->>F: setDoc(path, fullDoc) when online
+    F-->>Q: ack → op removed from outbox
+    F-->>D: snapshot from other phones → applyRemote (last-write-wins)
+```
+
+## Modes
+
+| | Demo mode (no Firebase keys) | Cloud mode (keys in `app.json`) |
+|---|---|---|
+| Accounts | On-device, salted SHA-256 passwords | Firebase Auth (email + Google) |
+| Data | One shared SQLite DB — several demo travelers on one phone can create and join each other's trips | Per-user SQLite cache + outbox, synced with Firestore |
+| Network | Never needed (the venue backup plan) | Optional; everything works offline and syncs later |
+
+## Quality gates
+
+`npm test` (Jest, pure logic + seed + licenses) · `npm run typecheck` (strict TS, tests included) ·
+`npm run lint` (ESLint 9 + Expo config + React Compiler rules) · `npx expo export --platform android`
+(full Metro/Hermes bundle).

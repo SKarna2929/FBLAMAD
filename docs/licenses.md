@@ -1,0 +1,115 @@
+# Licenses, credits and copyright
+
+Together We Go — FBLA 2026-27 Mobile Application Development. This file is checked by
+`__tests__/licenses.test.ts`: every package in `package.json` must be listed here, so the list can
+never fall out of date. The table is generated from each installed package's own `license` field.
+
+## Visual assets
+
+| Asset | Source | License / permission |
+|---|---|---|
+| Travel photography (`assets/images/*.jpg`: Kyoto, Amalfi, Cappadocia, Rome, Maldives) | Original images generated for this project with an AI image tool; no stock photos, no real people | Created by the team for this entry |
+| App icon, adaptive icon, splash, favicon (`assets/*.png`, `design/icon.svg`) | Drawn by the team in SVG (route-and-dots motif), rendered with resvg | Created by the team |
+| Avatars | “Avataaars” by Pablo Stanley, rendered with DiceBear (`@dicebear/avataaars`) | Avataaars: free for personal and commercial use; DiceBear: MIT |
+| Icons | Ionicons via `@expo/vector-icons` | MIT |
+| Typeface (text) | Plus Jakarta Sans via `@expo-google-fonts/plus-jakarta-sans` | SIL Open Font License 1.1 |
+| Typeface (display) | Instrument Serif via `@expo-google-fonts/instrument-serif` | SIL Open Font License 1.1 |
+| Activity artwork | System emoji on category gradients, drawn in code | — |
+
+## Online data services (used only when online)
+
+| Service | Used for | License / terms |
+|---|---|---|
+| Photon by Komoot (`photon.komoot.io`) | Destination search autocomplete | Free public API; data © OpenStreetMap contributors, Open Database License (ODbL). Attribution is shown under the search results. |
+| Wikipedia / Wikimedia Commons (`en.wikipedia.org`) | Place photos and famous sights near a destination | Text CC BY-SA 4.0; images under their individual free licenses (mostly CC BY-SA). The app credits “Photo: Wikimedia Commons” wherever these photos appear (search results, trip covers, swipe cards). |
+
+| Apple Maps (iOS) / Google Maps (Android) via `react-native-maps` | The map on the stay search screen | Map tiles and data © Apple / Google and their data providers; the map shows its own legal attribution. Only the map's position is sent, never trip or user data. |
+
+Only what the user types into the destination search (and the chosen place's coordinates) is sent to these
+services. No account, name, trip or location data is ever sent.
+
+## Trademarks
+
+Instagram is a trademark of Meta Platforms, Inc. TikTok is a trademark of ByteDance Ltd. Google is a
+trademark of Google LLC. They are named only to identify share destinations and sign-in; their logos come
+from the Ionicons set. This project is not affiliated with or endorsed by any of them.
+
+## Written content
+
+Flight and stay results are **sample data generated on the phone**: the airlines (Skylark Air, Northwind Airways, Bluefin Air,
+Lumen Airways, Paper Crane Air), flight numbers, hotels and rentals are fictional and invented on purpose so they cannot be
+mistaken for a real company or property. Airport codes and coordinates (`src/data/airports.ts`) are public IATA facts.
+
+All app copy, destination catalog descriptions (`src/data/catalog.ts`), demo data and documentation were
+written by the team. Prices in the catalogs are rough estimates for planning, not quotes.
+
+## Runtime dependencies
+
+| Package | Version | License |
+|---|---|---|
+| `@dicebear/avataaars` | 9.4.2 | Code: MIT · Design: “Avataaars” by Pablo Stanley, free for personal and commercial use |
+| `@dicebear/core` | 9.4.3 | MIT |
+| `@expo-google-fonts/plus-jakarta-sans` | 0.4.2 | MIT AND OFL-1.1 |
+| `@expo-google-fonts/instrument-serif` | 0.4.1 | MIT AND OFL-1.1 |
+| `@expo/metro-runtime` | 58.0.17 | MIT |
+| `@expo/vector-icons` | 15.1.1 | MIT |
+| `@react-native-async-storage/async-storage` | 2.2.0 | MIT |
+| `@react-native-community/netinfo` | 12.0.1 | MIT |
+| `@react-navigation/bottom-tabs` | 7.21.0 | MIT |
+| `@react-navigation/elements` | 2.9.45 | MIT |
+| `@react-navigation/native` | 7.5.1 | MIT |
+| `@react-navigation/native-stack` | 7.21.0 | MIT |
+| `expo` | 58.0.23 | MIT |
+| `expo-auth-session` | 58.0.17 | MIT |
+| `expo-blur` | 58.0.5 | MIT |
+| `expo-camera` | 58.0.14 | MIT |
+| `expo-clipboard` | 58.0.4 | MIT |
+| `expo-constants` | 58.0.15 | MIT |
+| `expo-crypto` | 58.0.7 | MIT |
+| `expo-file-system` | 58.0.13 | MIT |
+| `expo-font` | 58.0.11 | MIT |
+| `expo-haptics` | 58.0.7 | MIT |
+| `expo-image` | 58.0.18 | MIT |
+| `expo-image-manipulator` | 58.0.16 | MIT |
+| `expo-image-picker` | 58.0.10 | MIT |
+| `expo-intent-launcher` | 58.0.3 | MIT |
+| `expo-linear-gradient` | 58.0.3 | MIT |
+| `expo-linking` | 58.0.16 | MIT |
+| `expo-secure-store` | 58.0.2 | MIT |
+| `expo-sharing` | 58.0.22 | MIT |
+| `expo-splash-screen` | 58.0.13 | MIT |
+| `expo-sqlite` | 58.0.15 | MIT |
+| `expo-status-bar` | 58.0.4 | MIT |
+| `expo-web-browser` | 58.0.7 | MIT |
+| `firebase` | 13.2.0 | Apache-2.0 |
+| `react` | 19.3.0 | MIT |
+| `react-dom` | 19.3.0 | MIT |
+| `react-native` | 0.88.1 | MIT |
+| `react-native-gesture-handler` | 3.3.0 | MIT |
+| `react-native-maps` | 1.29.11 | MIT |
+| `react-native-qrcode-svg` | 6.3.54 | MIT |
+| `react-native-reanimated` | 4.7.1 | MIT |
+| `react-native-safe-area-context` | 5.11.1 | MIT |
+| `react-native-share` | 12.3.1 | MIT |
+| `react-native-screens` | 4.30.1 | MIT |
+| `react-native-svg` | 15.16.0 | MIT |
+| `react-native-view-shot` | 6.1.1 | MIT |
+| `react-native-web` | 0.21.4 | MIT |
+| `react-native-worklets` | 0.13.0 | MIT |
+| `zustand` | 4.5.7 | MIT |
+
+## Development dependencies
+
+| Package | Version | License |
+|---|---|---|
+| `@babel/core` | 7.29.13 | MIT |
+| `@react-native/jest-preset` | 0.88.1 | MIT |
+| `@types/jest` | 30.0.0 | MIT |
+| `@types/react` | 19.3.0 | MIT |
+| `babel-plugin-module-resolver` | 5.0.3 | MIT |
+| `eslint` | 9.39.5 | MIT |
+| `eslint-config-expo` | 58.0.4 | MIT |
+| `jest` | 30.5.2 | MIT |
+| `jest-expo` | 58.0.14 | MIT |
+| `ts-jest` | 29.4.15 | MIT |
+| `typescript` | 6.0.3 | Apache-2.0 |

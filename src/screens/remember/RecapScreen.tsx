@@ -1,0 +1,112 @@
+import { useRef, useState } from 'react';
+import { Platform, StyleSheet, Text, View, ViewInstance } from 'react-native';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+
+import { AvatarStack } from '@/components/AvatarStack';
+import { BrandMark } from '@/components/BrandMark';
+import { InlineError } from '@/components/InlineError';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { Screen } from '@/components/Screen';
+import { TopBar } from '@/components/TopBar';
+import { formatRange } from '@/logic/dates';
+import { recapStats } from '@/logic/storyBoard';
+import type { RootScreenProps } from '@/navigation/types';
+import { haptic } from '@/services/haptics';
+import { errorMessage } from '@/services/me';
+import { canShareStoriesOnIos, captureCard, shareSheet, shareToInstagramStories } from '@/services/socialShareService';
+import { toast } from '@/stores/toastStore';
+import { brand } from '@/theme/colors';
+import { covers, tripCover } from '@/theme/images';
+import { useTheme } from '@/theme/theme';
+import { useTripData } from '@/viewmodels/useTripData';
+
+/**
+ * The trip recap: a 9:16 card rendered from a real view (react-native-view-shot) and sent
+ * straight into the Instagram Stories composer — or to TikTok and anything else via the share
+ * sheet.
+ */
+export default function RecapScreen({ route }: RootScreenProps<'Recap'>) {
+  const { colors, type } = useTheme();
+  const data = useTripData(route.params.tripId);
+  const cardRef = useRef<ViewInstance>(null);
+  const [busy, setBusy] = useState<'ig' | 'sheet' | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  if (!data) return null;
+  const stats = recapStats(data.posts, data.trip);
+  const photos = data.posts.filter((p) => p.thumbBase64 || p.coverKey).slice(0, 3);
+
+  const share = async (target: 'ig' | 'sheet') => {
+    setError(null);
+    setBusy(target);
+    try {
+      const uri = await captureCard(cardRef);
+      const result = target === 'ig' ? await shareToInstagramStories(uri) : await shareSheet(uri, 'Share to TikTok, Instagram or anywhere');
+      if (result === 'unavailable') setError('Sharing isn’t available on this device.');
+      else if (target === 'ig' && result === 'sheet') toast('Instagram isn’t available here, so we opened the share sheet instead.');
+      haptic.success();
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <Screen>
+      <TopBar title="Share the recap" subtitle={data.trip.name} />
+      <View style={{ alignItems: 'center' }}>
+        {/* The captured card. collapsable={false} keeps it a real native view on Android. */}
+        <View ref={cardRef} collapsable={false} style={styles.card} accessible accessibilityLabel={`Recap card: ${data.trip.name}, ${stats.days} days, ${stats.photos} photos, ${stats.places} places, ${data.members.length} travelers.`}>
+          <Image source={tripCover(data.trip)} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} alt="" />
+          <LinearGradient colors={['rgba(0,0,0,0.45)', 'rgba(0,0,0,0.05)', 'rgba(0,0,0,0.92)']} locations={[0, 0.35, 1]} style={StyleSheet.absoluteFill} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16 }}>
+            <BrandMark size={26} />
+            <Text style={[type.label, { color: '#fff', marginLeft: 8 }]}>Together We Go</Text>
+          </View>
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 16 }}>
+            {photos.length > 0 ? (
+              <View style={{ flexDirection: 'row', gap: 8, marginBottom: 16 }}>
+                {photos.map((p) => (
+                  <Image key={p.id} source={p.thumbBase64 ? { uri: `data:image/jpeg;base64,${p.thumbBase64}` } : covers[p.coverKey!]} style={{ flex: 1, height: 84, borderRadius: 12, borderWidth: 2, borderColor: '#fff' }} contentFit="cover" accessible={false} alt="" />
+                ))}
+              </View>
+            ) : null}
+            <Text style={[type.overline, { color: 'rgba(255,255,255,0.86)' }]}>{data.trip.destination}</Text>
+            <Text style={[type.h1, { color: '#fff', marginTop: 4 }]}>{data.trip.name}</Text>
+            <Text style={[type.bodySm, { color: 'rgba(255,255,255,0.85)', marginTop: 4 }]}>{formatRange(data.trip.startDate, data.trip.endDate)}</Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 16 }}>
+              {[
+                [stats.days, 'days'],
+                [stats.photos, 'photos'],
+                [stats.places, 'places'],
+                [data.members.length, 'travelers'],
+              ].map(([n, l]) => (
+                <View key={l} style={{ alignItems: 'center' }}>
+                  <Text style={[type.h2, { color: brand.amber }]}>{n}</Text>
+                  <Text style={[type.caption, { color: '#fff' }]}>{l}</Text>
+                </View>
+              ))}
+            </View>
+            <View style={{ alignItems: 'center', marginTop: 16 }}>
+              <AvatarStack avatars={data.members.map((m) => m.avatar)} size={30} max={6} borderColor="#111" />
+            </View>
+          </View>
+        </View>
+      </View>
+
+      <View style={{ gap: 12, marginTop: 20 }}>
+        <PrimaryButton label="Share to Instagram Stories" icon="logo-instagram" variant="accent" busy={busy === 'ig'} onPress={() => share('ig')} />
+        <PrimaryButton label="TikTok & more" icon="logo-tiktok" variant="secondary" busy={busy === 'sheet'} onPress={() => share('sheet')} />
+      </View>
+      {error ? <View style={{ marginTop: 12 }}><InlineError message={error} /></View> : null}
+      <Text style={[type.caption, { color: colors.subtle, marginTop: 12, textAlign: 'center' }]}>
+        {Platform.OS === 'android' || canShareStoriesOnIos() ? 'Instagram opens straight into the Story composer with this card — nothing is posted until you tap Share there.' : 'Opens the share sheet — pick Instagram, TikTok or any app.'}
+      </Text>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { width: 300, height: 533, borderRadius: 28, overflow: 'hidden', backgroundColor: '#111' },
+});
