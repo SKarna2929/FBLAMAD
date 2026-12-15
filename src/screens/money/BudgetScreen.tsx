@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -16,6 +16,7 @@ import { BandButton, NoTripState, TripBand } from '@/components/TripSwitcher';
 import { useNow } from '@/data/hooks';
 import { TIERS } from '@/logic/comfortZone';
 import { addDays, daysInRange, formatDay, isoFromEpoch, weekday } from '@/logic/dates';
+import { capActionLabel } from '@/logic/budgetLabels';
 import { formatCents } from '@/logic/money';
 import { netBalances, settleUp } from '@/logic/settleUp';
 import { byCategory, byDay, categorize, groupByDay, safeCents, shareOf, SPEND_CATEGORIES, summarize } from '@/logic/spending';
@@ -30,8 +31,8 @@ import { useCurrentTrip } from '@/viewmodels/useTrips';
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 /**
- * Budgeting — a deep header band naming the trip, then the money at a glance: a row of total
- * tiles, the four money actions, what you owe, how each day sits against the group's comfort
+ * Budgeting — a deep header band naming the trip, then the money at a glance: your share with the
+ * group's totals beneath it, the three money actions, what you owe, how each day sits against the group's comfort
  * zone, where the money went, and every expense as its own ticket.
  */
 export default function BudgetScreen() {
@@ -75,9 +76,9 @@ export default function BudgetScreen() {
       ) : (
         <>
           <SafeSection name="Your summary" resetKey={data.trip.id}>
-            <Totals data={data} cap={cap} />
+            <Totals data={data} />
           </SafeSection>
-          <QuickActions data={data} />
+          <QuickActions data={data} cap={cap} />
           <SafeSection name="Your balance" resetKey={data.trip.id}>
             <BalanceCard data={data} />
           </SafeSection>
@@ -98,88 +99,75 @@ export default function BudgetScreen() {
 
 /* ───────────────────────────── Totals ───────────────────────────── */
 
-/** The trip's money in four tiles. Your own share leads, as the solid brand tile. */
-function Totals({ data, cap }: { data: TripData; cap: number | null }) {
-  const navigation = useNavigation<Nav>();
-  const { colors, type, spacing } = useTheme();
+/**
+ * The trip's money at a glance: your own share leads as one solid brand card, with the group's
+ * numbers in a single row beneath it. The comfort zone sits under the card; your private cap
+ * lives in the action row (one place to set it).
+ */
+function Totals({ data }: { data: TripData }) {
+  const { colors, type, shadows } = useTheme();
   const s = summarize(data.expenses, data.payments, data.memberUids, data.uid);
   const zone = data.comfort && data.comfort.publishedCount > 0 ? (TIERS[data.comfort.minTier] ?? null) : null;
+  const soft = 'rgba(255,255,255,0.82)';
   return (
     <Animated.View entering={riseIn()}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -spacing.screen, marginVertical: -12 }} contentContainerStyle={{ paddingHorizontal: spacing.screen, paddingVertical: 12, gap: 8 }}>
-        <TotalTile icon="wallet" label="Your share" hint="So far" value={formatCents(s.myShare)} lead />
-        <TotalTile icon="people" label="Group total" hint="Everyone" value={formatCents(s.groupTotal, { whole: true })} />
-        <TotalTile icon="card" label="You paid" hint="Up front" value={formatCents(s.iPaid, { whole: true })} />
-        <TotalTile icon="receipt" label="Expenses" hint="Logged" value={String(data.expenses.length)} />
-      </ScrollView>
+      <View style={[styles.hero, { backgroundColor: colors.primary, boxShadow: shadows.glow }]}>
+        <View accessible accessibilityLabel={`Your share so far: ${formatCents(s.myShare)}`}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Ionicons name="wallet" size={16} color={colors.onPrimary} style={{ marginRight: 8 }} />
+            <Text style={[type.label, { color: colors.onPrimary }]}>Your share so far</Text>
+          </View>
+          <Text style={[type.display, { color: colors.onPrimary, marginTop: 8 }]}>{formatCents(s.myShare)}</Text>
+        </View>
+        <View style={[styles.heroStats, { borderTopColor: 'rgba(255,255,255,0.22)' }]}>
+          <HeroStat label="Group total" value={formatCents(s.groupTotal, { whole: true })} soft={soft} />
+          <HeroStat label="You paid" value={formatCents(s.iPaid, { whole: true })} soft={soft} />
+          <HeroStat label="Expenses" value={String(data.expenses.length)} soft={soft} />
+        </View>
+      </View>
       <View style={styles.limits}>
         <View accessible accessibilityLabel={zone ? `Comfort zone ${zone.label}` : 'Comfort zone not set yet'} style={[styles.pill, { backgroundColor: colors.successSoft }]}>
           <View style={[styles.dot, { backgroundColor: colors.success }]} />
           <Text style={[type.caption, { color: colors.text }]}>{zone ? `Comfort zone ${zone.symbol} · ${zone.label}` : 'Comfort zone not set yet'}</Text>
         </View>
-        <PressableScale
-          onPress={() => navigation.navigate('BudgetCap', { tripId: data.trip.id })}
-          scaleTo={0.95}
-          feedback="select"
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel={cap != null ? `Your private cap is ${formatCents(cap, { whole: true })} a day. Change it.` : 'Set your private daily cap'}
-          style={[styles.pill, { backgroundColor: colors.accentSoft }]}
-        >
-          <Ionicons name="lock-closed" size={12} color={colors.accentText} style={{ marginRight: 8 }} />
-          <Text style={[type.caption, { color: colors.accentText }]}>{cap != null ? `My cap ${formatCents(cap, { whole: true })}/day` : 'Set your cap'}</Text>
-        </PressableScale>
       </View>
     </Animated.View>
   );
 }
 
-function TotalTile({ icon, label, hint, value, lead = false }: { icon: keyof typeof Ionicons.glyphMap; label: string; hint: string; value: string; lead?: boolean }) {
-  const { colors, type, isDark, highContrast, shadows, textScale } = useTheme();
-  const fg = lead ? colors.onPrimary : colors.text;
-  const soft = lead ? 'rgba(255,255,255,0.82)' : colors.subtle;
+function HeroStat({ label, value, soft }: { label: string; value: string; soft: string }) {
+  const { colors, type, textScale } = useTheme();
+  // Three across at normal text; with large text the row wraps rather than cutting a number short.
   return (
-    <View
-      accessible
-      accessibilityLabel={`${label} ${hint.toLowerCase()}: ${value}`}
-      style={[
-        styles.total,
-        // Tiles grow with the text size, so amounts are never cut short.
-        { minWidth: Math.round(144 * textScale) },
-        {
-          backgroundColor: lead ? colors.primary : colors.surface,
-          borderColor: highContrast ? colors.outline : lead ? 'transparent' : colors.glassBorder,
-          boxShadow: lead ? shadows.glow : isDark ? undefined : shadows.soft,
-        },
-      ]}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Ionicons name={icon} size={16} color={lead ? colors.onPrimary : colors.accentText} style={{ marginRight: 8 }} />
-        <Text style={[type.label, { color: fg, flexShrink: 1 }]}>
-          {label}
-        </Text>
-      </View>
-      <Text style={[type.caption, { color: soft, marginTop: 12 }]}>{hint}</Text>
-      <Text style={[type.h2, { color: fg, marginTop: 2 }]}>
+    <View accessible accessibilityLabel={`${label}: ${value}`} style={{ flexGrow: 1, flexBasis: 0, minWidth: Math.round(88 * textScale) }}>
+      <Text style={[type.caption, { color: soft }]} numberOfLines={1}>
+        {label}
+      </Text>
+      <Text style={[type.h3, { color: colors.onPrimary, marginTop: 2 }]}>
         {value}
       </Text>
     </View>
   );
 }
 
-function QuickActions({ data }: { data: TripData }) {
+/** The three money actions. Settle up lives on the balance card, right under what you owe. */
+function QuickActions({ data, cap }: { data: TripData; cap: number | null }) {
   const navigation = useNavigation<Nav>();
   const { colors, type, isDark, highContrast, shadows } = useTheme();
-  const actions: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }[] = [
-    { icon: 'add', label: 'Add', onPress: () => navigation.navigate('AddExpense', { tripId: data.trip.id }) },
-    { icon: 'qr-code', label: 'Scan bill', onPress: () => navigation.navigate('ScanReceipt', { tripId: data.trip.id }) },
-    { icon: 'swap-horizontal', label: 'Settle up', onPress: () => navigation.navigate('SettleUp', { tripId: data.trip.id }) },
-    { icon: 'lock-closed', label: 'My cap', onPress: () => navigation.navigate('BudgetCap', { tripId: data.trip.id }) },
+  const actions: { icon: keyof typeof Ionicons.glyphMap; label: string; a11y: string; onPress: () => void }[] = [
+    { icon: 'add', label: 'Add', a11y: 'Add an expense', onPress: () => navigation.navigate('AddExpense', { tripId: data.trip.id }) },
+    { icon: 'qr-code', label: 'Scan bill', a11y: 'Scan a bill', onPress: () => navigation.navigate('ScanReceipt', { tripId: data.trip.id }) },
+    {
+      icon: 'lock-closed',
+      label: capActionLabel(cap),
+      a11y: cap != null ? `Your private cap is ${formatCents(cap, { whole: true })} a day. Change it.` : 'Set your private daily cap',
+      onPress: () => navigation.navigate('BudgetCap', { tripId: data.trip.id }),
+    },
   ];
   return (
     <View style={[styles.actions, { backgroundColor: colors.surface, borderColor: highContrast ? colors.outline : colors.glassBorder, boxShadow: isDark ? undefined : shadows.soft }]}>
       {actions.map((a) => (
-        <PressableScale key={a.label} onPress={a.onPress} scaleTo={0.92} accessibilityRole="button" accessibilityLabel={a.label} style={styles.action}>
+        <PressableScale key={a.label} onPress={a.onPress} scaleTo={0.92} accessibilityRole="button" accessibilityLabel={a.a11y} style={styles.action}>
           <View style={[styles.actionIcon, { backgroundColor: colors.accentSoft }]}>
             <Ionicons name={a.icon} size={20} color={colors.accentText} />
           </View>
@@ -327,7 +315,7 @@ function Transactions({ data }: { data: TripData }) {
   const groups = groupByDay(data.expenses);
   return (
     <>
-      <SectionTitle title="Transactions" action={{ label: 'Scan a bill', onPress: () => navigation.navigate('ScanReceipt', { tripId: data.trip.id }) }} />
+      <SectionTitle title="Transactions" />
       {groups.length === 0 ? (
         <Card style={styles.panel}>
           <Text style={[type.body, { color: colors.subtle }]}>No expenses yet. Tap + to log one — leave it open and the crew can scan its QR to join.</Text>
@@ -391,7 +379,8 @@ function TxTicket({ e, data, onPress }: { e: Expense; data: TripData; onPress: (
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
-  total: { padding: 12, borderRadius: 16, borderWidth: 1 },
+  hero: { padding: 20, borderRadius: 24 },
+  heroStats: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12, columnGap: 12, marginTop: 16, paddingTop: 16, borderTopWidth: StyleSheet.hairlineWidth },
   limits: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 },
   pill: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8, minHeight: 44, borderRadius: 22 },
   dot: { width: 8, height: 8, borderRadius: 4, marginRight: 8 },
