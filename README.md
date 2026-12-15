@@ -2,7 +2,7 @@
 
 FBLA 2026-27 **Mobile Application Development** entry.
 Android / iOS (Expo Go or EAS build) · Expo SDK 58 · React Native 0.88 · TypeScript (strict) ·
-offline-first SQLite + Firestore sync · 269 Jest tests.
+offline-first SQLite + Firestore sync · 284 Jest tests.
 
 > Group trips fail in four predictable ways: the loudest voice decides, money gets awkward, someone
 > ghosts, and the memories scatter. Together We Go is **one trip that moves through four stages —
@@ -22,7 +22,7 @@ offline-first SQLite + Firestore sync · 269 Jest tests.
 | Organization | Shared packing list with assignees and a progress ring · booking details (check-in/out, confirmation codes) | Feed → Checklist · items |
 | Trip management | Trips, organizer/traveler roles, 6-character invite codes, lifecycle home with Upcoming / Ongoing / Past | Trips |
 | Planning → completion | Stage-morphing trip page; **Story Board** sorted by day and place; **Trip Burn** auto-deletes sensitive data | Trip page |
-| Social media | Recap card **straight into Instagram Stories**; TikTok and others via the share sheet; paste a TikTok/Instagram link to add it to the deck | Recap · Plan → Paste link |
+| Social media | Recap card **straight into Instagram Stories**; invites and recaps **straight into WhatsApp and X** (works in Expo Go on iPhone and Android); TikTok and others via the share sheet; paste a TikTok/Instagram link to add it to the deck | Recap · Trip page → Invite code · Plan → Paste link |
 | Accessibility | **Easy mode** (larger text, 56 pt buttons, stronger contrast, calm motion in one tap) plus separate Text size, Bigger buttons, Stronger contrast, Reduce motion and Haptics settings · every text colour ≥ 4.5:1 (checked by a test) · 16 pt body text, nothing under 12 pt · VoiceOver/TalkBack labels and states · traveler **Needs** (private by default) | Profile → Display & accessibility |
 
 The in-app **Help** screen explains all of this to users.
@@ -67,7 +67,7 @@ and offline-safe, and syncs when a connection is available (the banner says what
 ## Quality checks
 
 ```powershell
-npm test               # 269 unit tests (pure logic, booking, contrast, seed, licenses, safety guards)
+npm test               # 284 unit tests (pure logic, booking, contrast, seed, licenses, safety guards)
 npm run typecheck      # strict TypeScript, tests included
 npm run lint           # ESLint 9 + Expo + React Compiler rules
 npx expo export --platform android   # full production bundle
@@ -105,6 +105,7 @@ design/icon.svg  app icon source
 - [`docs/roadmap.md`](docs/roadmap.md): phases, rubric traceability, demo outline
 - [`docs/architecture.md`](docs/architecture.md): layers, patterns, sync, data model diagrams
 - [`docs/user-journey.md`](docs/user-journey.md): persona, journey map, UX and accessibility rationale
+- [`docs/design-board.md`](docs/design-board.md): the Figma board: user flow, design tokens and components, mapped to `src/theme`
 - [`docs/test-report.md`](docs/test-report.md): every test and its result (`npm run test:report` regenerates it)
 - [`docs/production-blueprint.md`](docs/production-blueprint.md): the Budget crash and its fix, plus the backend, sync, security, CI/CD and monitoring plan for a commercial release
 - [`docs/demo-script.md`](docs/demo-script.md): 7-minute script, setup checklist, Q&A bank

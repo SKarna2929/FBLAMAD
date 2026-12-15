@@ -1,0 +1,187 @@
+import { StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+
+import { Card } from '@/components/Card';
+import { Screen, ScreenHeader } from '@/components/Screen';
+import { TopBar } from '@/components/TopBar';
+import { bubbleFor } from '@/logic/avatar';
+import type { AvatarBubble } from '@/models';
+import type { RootScreenProps } from '@/navigation/types';
+import { useTheme } from '@/theme/theme';
+
+/**
+ * Permanent Help screen: maps every part of the FBLA prompt to the feature that covers it and
+ * where to find it in the app — the "correlation explained in the instructions".
+ */
+interface Item {
+  keyword: string;
+  feature: string;
+  detail: string;
+  where: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  bubble: AvatarBubble;
+}
+
+const ITEMS: Item[] = [
+  {
+    keyword: 'Planning (AI)',
+    feature: 'Trip Copilot',
+    detail: 'Describe your dream trip — type it or dictate with the keyboard mic — or take a 60-second quiz. Copilot ranks real places and drafts every day around your budget, pace, needs and travel times. It runs on your phone, privately.',
+    where: 'Plan → Trip Copilot',
+    icon: 'sparkles',
+    bubble: 'lilac',
+  },
+  {
+    keyword: 'Anywhere on Earth',
+    feature: 'Destination search with photos',
+    detail: 'Search any city, island, country or national park. New trips get a swipe deck of real, famous places nearby — with photos.',
+    where: 'Trips → New trip',
+    icon: 'earth',
+    bubble: 'sky',
+  },
+  {
+    keyword: 'Collaboration',
+    feature: 'Swipe to Shape + Consensus Map',
+    detail: 'Everyone swipes privately (yes / no / must-do) and gets two vetoes. Only group totals are shown, with an equity meter so quieter travelers still get their must-dos.',
+    where: 'Plan → Group deck',
+    icon: 'heart',
+    bubble: 'bubblegum',
+  },
+  {
+    keyword: 'Communication',
+    feature: 'Trip Feed + Ghost Prevention',
+    detail: 'The organizer pins one announcement; anyone posts updates. Questions can carry a deadline — silent members are opted out automatically so the group can move on.',
+    where: 'Feed → Messages · deadline pills',
+    icon: 'megaphone',
+    bubble: 'lilac',
+  },
+  {
+    keyword: 'Scheduling',
+    feature: 'Itinerary that can’t be impossible',
+    detail: 'Matched cards become ideas to schedule. The app blocks dates outside the trip, overlapping plans and impossible travel times, and shows the ripple effect of a cancellation.',
+    where: 'Plan',
+    icon: 'calendar',
+    bubble: 'sunbeam',
+  },
+  {
+    keyword: 'Budgeting',
+    feature: 'Quiet Budget · Expenses · Settle Up',
+    detail: 'Set a private daily limit — the group only sees a shared comfort zone. Split bills equally, by percent or by item; scan a bill’s QR to join it. Settle Up needs at most N−1 payments.',
+    where: 'Budget',
+    icon: 'wallet',
+    bubble: 'mint',
+  },
+  {
+    keyword: 'Travel booking',
+    feature: 'Booking: flights, stays, saved',
+    detail: 'Each trip has a booking section: Explore, Flights, Stays and Saved. Tap the search field to find flights one step at a time. Browse stays as a list or on a map of prices. Tap the heart to save favourites; Add to plan shares a choice with the crew. (Sample listings in this demo: nothing is booked or paid.)',
+    where: 'A trip → Getting there · Where you’ll stay',
+    icon: 'airplane',
+    bubble: 'sky',
+  },
+  {
+    keyword: 'Organization',
+    feature: 'Packing list + booking details',
+    detail: 'One shared checklist with assignees and a progress ring. Hotels and transport keep check-in times, confirmation codes and addresses in one place.',
+    where: 'Feed → Checklist · itinerary items',
+    icon: 'checkbox',
+    bubble: 'peach',
+  },
+  {
+    keyword: 'Trip management',
+    feature: 'Trips, roles, invite codes',
+    detail: 'Create a trip, share a 6-character code, and manage travelers. Organizers edit details, remove members, set Trip Burn and close the deck.',
+    where: 'Trips → a trip → ⚙',
+    icon: 'map',
+    bubble: 'sky',
+  },
+  {
+    keyword: 'Planning through completion',
+    feature: 'Dream → Plan → Go → Remember',
+    detail: 'Each trip changes with the calendar: swipe while dreaming, schedule while planning, follow today’s plan on the go, then relive the Story Board and settle up.',
+    where: 'Trips (chips: Upcoming / Ongoing / Past)',
+    icon: 'git-commit',
+    bubble: 'sand',
+  },
+  {
+    keyword: 'Important information',
+    feature: 'Pinned news · booking details · offline',
+    detail: 'Everything is stored on your phone first, so it opens instantly — even in airplane mode. The banner tells you what’s still waiting to sync.',
+    where: 'Everywhere',
+    icon: 'information-circle',
+    bubble: 'cloud',
+  },
+  {
+    keyword: 'Accessibility',
+    feature: 'Easy mode + display settings',
+    detail: 'Easy mode turns on larger text, bigger buttons, stronger contrast and calmer motion in one tap. Each can also be chosen alone, plus text size and haptics. Works with VoiceOver and TalkBack, and colour is never the only signal.',
+    where: 'Profile → Display & accessibility',
+    icon: 'accessibility',
+    bubble: 'mint',
+  },
+  {
+    keyword: 'Social media',
+    feature: 'Instagram, TikTok, WhatsApp and X',
+    detail: 'Share a recap card straight into the Instagram Stories composer, or to TikTok through the share sheet. Send trip invites and recaps straight into WhatsApp or X — the message is ready, you just tap Send. Paste a TikTok or Instagram link to add it to the swipe deck.',
+    where: 'A past trip → Share recap · Trip page → Invite code · Group deck → TikTok / IG',
+    icon: 'logo-instagram',
+    bubble: 'night',
+  },
+];
+
+const STEPS = [
+  ['Create or join', 'Make a trip and share its code, or join with a friend’s code. Sample trips show every stage.'],
+  ['Shape it together', 'Swipe the deck, set a private budget, and add your needs.'],
+  ['Lock it in', 'The organizer closes the deck; schedule the matches, find flights and a place to stay, and set deadlines.'],
+  ['Go & remember', 'Log expenses, post memories, share the recap, settle up.'],
+];
+
+export default function HelpScreen(_props: RootScreenProps<'Help'>) {
+  const { colors, type } = useTheme();
+  return (
+    <Screen ambient="top">
+      <TopBar title="How it works" />
+      <ScreenHeader overline="Together We Go" title="Plan it. Bring the crew. Go together." subtitle="A group trip planner that fixes the four ways group trips go wrong: the loudest voice wins, money gets awkward, someone ghosts, and the memories scatter." />
+
+      <Card style={{ marginBottom: 16 }}>
+        {STEPS.map(([title, body], i) => (
+          <View key={title} style={{ flexDirection: 'row', marginTop: i ? 14 : 0 }}>
+            <View style={[styles.num, { backgroundColor: colors.accentSoft }]}>
+              <Text style={[type.label, { color: colors.text }]}>{i + 1}</Text>
+            </View>
+            <View style={{ flex: 1, marginLeft: 12 }}>
+              <Text style={[type.h3, { color: colors.text }]}>{title}</Text>
+              <Text style={[type.bodySm, { color: colors.subtle, marginTop: 2 }]}>{body}</Text>
+            </View>
+          </View>
+        ))}
+      </Card>
+
+      {ITEMS.map((h) => {
+        const [c0, c1] = bubbleFor(h.bubble).colors;
+        return (
+          <Card key={h.keyword} style={{ marginBottom: 12 }}>
+            <View style={styles.row}>
+              <LinearGradient colors={[c0, c1]} style={styles.icon}>
+                <Ionicons name={h.icon} size={22} color="#111214" accessibilityElementsHidden />
+              </LinearGradient>
+              <View style={{ marginLeft: 16, flex: 1 }}>
+                <Text style={[type.overline, { color: colors.accentText }]}>{h.keyword}</Text>
+                <Text style={[type.h3, { color: colors.text, marginTop: 4 }]}>{h.feature}</Text>
+                <Text style={[type.bodySm, { color: colors.subtle, marginTop: 4 }]}>{h.detail}</Text>
+                <Text style={[type.caption, { color: colors.text, marginTop: 8 }]}>📍 {h.where}</Text>
+              </View>
+            </View>
+          </Card>
+        );
+      })}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'flex-start' },
+  icon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  num: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+});

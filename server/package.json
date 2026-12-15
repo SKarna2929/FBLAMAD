@@ -1,0 +1,43 @@
+{
+  "name": "together-we-go-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Together We Go API: auth, trips, offline-first sync, money, realtime.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "tsup",
+    "start": "node dist/main.js",
+    "migrate": "tsx src/db/migrate-cli.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/websocket": "^11.3.7",
+    "@node-rs/argon2": "^2.2.2",
+    "@sentry/node": "^11.12.0",
+    "fastify": "^5.12.8",
+    "ioredis": "^5.11.1",
+    "jose": "^6.2.17",
+    "kysely": "^0.29.9",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.16",
+    "@types/node": "^22.20.5",
+    "@types/pg": "^8.23.1",
+    "@types/ws": "^8.18.2",
+    "ioredis-mock": "^8.13.1",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9",
+    "vitest": "^5.1.0",
+    "ws": "^8.23.0"
+  }
+}

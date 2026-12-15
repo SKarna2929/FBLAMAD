@@ -1,0 +1,507 @@
+# Test report
+
+Generated from `npm run test:report` on 2026-12-15.
+All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (including Trip Copilot,
+destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
+the demo seed, automated license compliance, and source scans that guard animation threading.
+
+**284 of 284 tests passed in 21 suites.**
+
+Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
+`npx expo export --platform android` (full Hermes bundle). The same checks run in CI
+(`.github/workflows/ci.yml`). Unit tests cannot see device-only failures; run the demo script on a
+physical phone before presenting.
+
+### `__tests__/avatar.test.ts` — 11 tests
+
+
+**createRng**
+- ✅ is deterministic for the same seed
+- ✅ stays within [0, 1)
+
+**randomAvatar**
+- ✅ always produces a valid, catalog-only look
+- ✅ never rolls unfriendly faces or the eyepatch
+
+**sanitizeAvatar (semantic validation)**
+- ✅ keeps a valid config unchanged
+- ✅ replaces unknown options and malformed colors with defaults
+- ✅ handles garbage input
+
+**catalog integrity**
+- ✅ option ids are unique in every category
+- ✅ headwear detection
+
+**avatarKey / describeAvatar**
+- ✅ key changes when any field changes
+- ✅ screen-reader description names hair, extras and outfit
+
+### `__tests__/budgetLabels.test.ts` — 3 tests
+
+
+**capActionLabel**
+- ✅ asks you to set a cap when there is none
+- ✅ shows the daily cap in whole dollars
+- ✅ rounds the same way the rest of the app shows whole dollars
+
+### `__tests__/budgetSafety.test.ts` — 14 tests
+
+
+**safe money maths**
+- ✅ safeCents turns anything that is not a positive finite number into 0
+- ✅ ratio never divides by zero and stays inside 0…1
+- ✅ a share is 0 when the expense has no split table
+
+**budget analytics with no data**
+- ✅ an empty trip produces zeros, not NaN
+- ✅ a trip with nobody on it still summarizes
+
+**budget analytics with corrupt records**
+- ✅ totals ignore the corrupt amounts and stay finite
+- ✅ balances skip malformed expenses on both sides and still add up to zero
+- ✅ category shares add up to 1 and are finite
+- ✅ an unknown stored category falls back to a guess instead of undefined
+- ✅ per-day and grouped totals are finite
+
+**chart geometry can never hand the screen a NaN**
+- ✅ bar chart: no bars, all zeros, no limit, zero limit
+- ✅ bar chart: fractions stay inside 0…1 and flag days over the limit
+- ✅ donut: empty, zero-total and corrupt slices draw nothing instead of dividing by zero
+- ✅ donut: arcs are finite, ordered, and fill the circle
+
+### `__tests__/consensus.test.ts` — 21 tests
+
+
+**consensus statuses**
+- ✅ strict majority of yes/must → matched
+- ✅ a must-do with no objections and a majority → group must-do
+- ✅ a single no turns a would-be must-do into a plain match
+- ✅ half is not a majority
+- ✅ rejected early once a majority is impossible
+- ✅ a veto beats everything
+- ✅ vetoes from people who left the trip are ignored
+- ✅ pending with too few answers
+- ✅ after a deadline the denominator shrinks to respondents (ghosts can’t block)
+- ✅ swipes from non-voters are not counted
+
+**scores, ordering, near misses**
+- ✅ must-dos weigh double and results sort by status then score
+- ✅ ties break by creation time, deterministically
+- ✅ near miss = one more yes would have matched
+
+**equity meter, compromise, compatibility map**
+- ✅ equity = share of my must-dos that made it
+- ✅ anyone with zero equity is offered their best near miss
+- ✅ agreement by category over fully swiped cards
+- ✅ finished swipers are the deck decision’s respondents
+
+**deck builder**
+- ✅ skips swiped cards and interleaves categories
+- ✅ vibes put matching categories first; member/link cards surface early within a category
+- ✅ progress counts only this deck
+- ✅ two vetoes max
+
+### `__tests__/contrast.test.ts` — 19 tests
+
+
+**light**
+- ✅ every text colour is at least 4.5:1 on every background
+- ✅ text on filled controls is at least 4.5:1
+- ✅ quieter text on a primary-filled card is at least 4.5:1
+- ✅ outlines are at least 3:1 against the surfaces they separate
+
+**dark**
+- ✅ every text colour is at least 4.5:1 on every background
+- ✅ text on filled controls is at least 4.5:1
+- ✅ quieter text on a primary-filled card is at least 4.5:1
+- ✅ outlines are at least 3:1 against the surfaces they separate
+
+**light + stronger contrast**
+- ✅ every text colour is at least 4.5:1 on every background
+- ✅ text on filled controls is at least 4.5:1
+- ✅ quieter text on a primary-filled card is at least 4.5:1
+- ✅ outlines are at least 3:1 against the surfaces they separate
+
+**dark + stronger contrast**
+- ✅ every text colour is at least 4.5:1 on every background
+- ✅ text on filled controls is at least 4.5:1
+- ✅ quieter text on a primary-filled card is at least 4.5:1
+- ✅ outlines are at least 3:1 against the surfaces they separate
+
+**sizes**
+- ✅ no text style is smaller than 12 points, and body text is at least 16
+- ✅ body text has at least 1.5× line spacing
+- ✅ the standard touch target is at least 48 points
+
+### `__tests__/copilot.test.ts` — 18 tests
+
+
+**parsePrompt — understanding a typed or dictated plan**
+- ✅ interests, pace, budget and energy
+- ✅ negation: "no museums" lowers museums instead of raising them
+- ✅ who is coming implies what to avoid
+- ✅ budget words: “moderate budget” is not “on a budget”
+- ✅ keeps specific keywords for matching place names
+- ✅ empty input is harmless
+
+**buildProfile**
+- ✅ prompt overrides quiz; group comfort zone caps the budget
+- ✅ private needs become things to avoid
+- ✅ chips summarise the profile
+
+**rankSuggestions**
+- ✅ loves and keywords push cards up, with reasons
+- ✅ avoid tags and over-budget cards sink
+- ✅ group swipes count: matches rise, vetoed/rejected disappear
+- ✅ shared costs are split per person
+- ✅ different seeds can reorder near-ties but never invent cards
+
+**buildPlan**
+- ✅ fills slots that suit the pace and never creates conflicts
+- ✅ respects existing itinerary items and the day budget
+- ✅ slots nudge around existing plans instead of giving up
+- ✅ early birds start earlier than night owls; each day gets a theme
+
+### `__tests__/demoSeed.test.ts` — 7 tests
+
+
+**demo seed**
+- ✅ exactly one trip per lifecycle stage for any "now"
+- ✅ every seeded itinerary is valid: inside the trip, no overlaps, feasible travel
+- ✅ every expense split sums to its bill and only includes members
+- ✅ membership is consistent and invite codes are valid
+- ✅ the Ghost Prevention demo decision expires about 90 s after seeding
+- ✅ no private data in the seed: no budget caps anywhere
+- ✅ stable ids so two demo phones hold identical sample trips
+
+### `__tests__/flightSearch.test.ts` — 36 tests
+
+
+**time zones**
+- ✅ local time round-trips through UTC, across midnight and at fractional offsets
+- ✅ the same instant reads differently in different zones
+
+**finding airports**
+- ✅ a place near an airport takes its code and time zone, but keeps its own name
+- ✅ a place far from every airport has no code and a time zone from its longitude
+
+**sample flights**
+- ✅ the same search always returns the same flights, with unique ids
+- ✅ places too close together get no flights
+- ✅ every flight leaves on the searched day and its times agree with its duration
+- ✅ connections chain: each plane leaves after the last one lands, by the layover
+- ✅ flight time grows with distance and looks realistic
+- ✅ a small island airport has no long-haul nonstops
+- ✅ fares are whole dollars, cheapest first; business costs more than economy
+- ✅ the airlines are made up
+
+**labels**
+- ✅ stops read naturally
+
+**filters and sorting**
+- ✅ with no filters every flight is kept
+- ✅ stops, departure time and price each narrow the list
+- ✅ each sort orders the list as its name says
+- ✅ filtering never changes the list it was given
+- ✅ the filter count ignores the sort order
+- ✅ the cheapest and the fastest flights are badged
+- ✅ price limits fit the results: rising, whole $50, below the dearest flight
+
+**the search form**
+- ✅ a complete form has no problems
+- ✅ missing places, places too close, and dates outside the trip are each caught
+- ✅ a day either side of the trip is allowed, and one-way trips ignore the return
+- ✅ a day that has already passed cannot be searched, and a trip that is over has nothing left
+- ✅ problems are reported in the order the fields appear
+
+**the booking draft**
+- ✅ opening the same trip again resumes; another trip starts over
+- ✅ a round trip is ready once both legs are chosen; a one-way once the outbound is
+- ✅ changing the route, date, travelers or cabin clears both choices; changing only the return clears the return
+- ✅ moving the departure past the return moves the return along
+- ✅ a return that leaves before the outbound lands is refused, and dropped if the outbound changes
+- ✅ totals add each leg’s chosen fare and multiply by travelers
+- ✅ reset empties it
+
+**flights on the plan**
+- ✅ a chosen flight becomes a proposed, per-person flight item on the day it leaves
+- ✅ it passes the flight rules: a day of slack each side, long-haul length allowed
+- ✅ flights are not checked for overlaps or walking time with the day’s plans
+- ✅ a flight into the trip misses the plans before it lands; a flight home misses the plans after it leaves
+
+### `__tests__/itinerary.test.ts` — 24 tests
+
+
+**geo**
+- ✅ known distances within 2%
+- ✅ walking switches to transit for long hops; missing coordinates skip the check
+
+**schedule validation**
+- ✅ the spec example: Colosseum at 09:00 after the Vatican ends at 08:50
+- ✅ overlaps are refused with the other item’s times
+- ✅ travel into the NEXT item is also checked
+- ✅ no coordinates → no travel check, only overlap
+- ✅ past midnight is refused
+- ✅ lodging spans days and never clashes
+- ✅ findIssues reports every problem, including ones hidden behind a long item
+- ✅ cancelled items are ignored
+- ✅ suggests the first free slot
+- ✅ semantic validators: within trip, lodging range, durations
+- ✅ deck close turns accepted cards into unscheduled proposals, once
+
+**ghost prevention**
+- ✅ open → warning → deadline
+- ✅ deadline with silent members → auto opt-out, and they stop counting
+- ✅ deadline with everyone answered → locked; grace period ends → locked
+- ✅ derivation is pure and idempotent
+- ✅ organizer lock opts out the silent ones immediately
+- ✅ per-head cost rises when a ghost drops out (the villa demo)
+- ✅ explicit "out" always counts; per-person costs never change
+- ✅ reopen resets the lock and counts reopenings
+- ✅ deadline validators
+
+**ripple effect**
+- ✅ cancelling an item opens a gap and suggests the best near-miss that fits
+- ✅ moving an item reports newly created conflicts
+
+### `__tests__/licenses.test.ts` — 3 tests
+
+
+**licenses & credits**
+- ✅ every runtime and dev dependency is listed with a license
+- ✅ no package is listed with an unknown license
+- ✅ bundled photos and icons exist and are credited
+
+### `__tests__/lifecycle.test.ts` — 16 tests
+
+
+**deriveStage**
+- ✅ dream before anything is decided
+- ✅ plan once the deck closes, an item is confirmed, or the organizer says so
+- ✅ go from the first day through the last day
+- ✅ remember after the end date, or when the organizer ends it early
+- ✅ filters map stages to chips
+- ✅ home order: ongoing, then soonest upcoming, then most recent past
+- ✅ day number only during the trip
+
+**dates**
+- ✅ day arithmetic is DST-proof
+- ✅ validates real calendar days only
+- ✅ formats ranges and times
+
+**invite codes**
+- ✅ six characters from the unambiguous alphabet
+- ✅ every byte value maps without bias (256 is a multiple of 32)
+- ✅ normalizes what people type
+- ✅ validator rejects short or ambiguous codes with a helpful message
+
+**trip validation**
+- ✅ names and destinations
+- ✅ dates must be ordered, at most 30 days, and not already over
+
+### `__tests__/money.test.ts` — 20 tests
+
+
+**splitter**
+- ✅ equal splits always sum to the bill, for 1–9 people and awkward amounts
+- ✅ leftover cents go deterministically in uid order
+- ✅ percent split uses largest remainder
+- ✅ itemized: lines shared equally, tax/tip proportional to subtotal
+- ✅ computeSplit dispatches by mode
+- ✅ joining an open bill re-splits it among everyone
+- ✅ split validators
+
+**settle up**
+- ✅ net balances always sum to zero
+- ✅ at most N−1 transfers that clear every balance
+- ✅ deterministic and payments reduce what is owed
+- ✅ everyone even → nothing to pay
+
+**quiet budget comfort zone**
+- ✅ tier boundaries
+- ✅ the spec demo: $80 and $200 caps → "$$ · up to $100/day · 2 of 2"
+- ✅ the shared document never holds an amount or a uid
+- ✅ counted once per epoch; lowering still lowers the minimum; refresh starts over
+- ✅ stretch flags: zone for the group, your cap only for you
+- ✅ budget cap validator
+
+**receipt QR payload**
+- ✅ round-trips
+- ✅ rejects foreign trips, other apps and tampering
+
+**money display**
+- ✅ formats cents without float drift
+
+### `__tests__/motion.test.ts` — 4 tests
+
+
+**animation threading**
+- ✅ the scan actually finds UI-thread code
+- ✅ no UI-thread block calls a motion helper function
+- ✅ the motion file marks its UI-thread functions as worklets
+- ✅ no springs or bounces anywhere
+
+### `__tests__/placesAndSpending.test.ts` — 12 tests
+
+
+**destination search**
+- ✅ Photon results become clean suggestions (no streets, no duplicates)
+- ✅ a Wikipedia photo is only used when the article is really about this place
+- ✅ offline fallback searches the bundled list (accent-insensitive)
+- ✅ ranking puts the famous city above small towns with the same prefix
+- ✅ locator maps, emblems and logos are not used as place photos
+- ✅ bundled destinations keep their curated decks
+
+**nearby attractions**
+- ✅ keeps visitable places, drops stations, battles and wards
+- ✅ ranks by relevance, de-duplicates, stays within range, varies categories
+- ✅ local ideas are tailored to the destination
+
+**spending analytics**
+- ✅ categorises by explicit category, then emoji, then words
+- ✅ category totals for the group and for me
+- ✅ per-day spend and summary
+
+### `__tests__/profile.test.ts` — 11 tests
+
+
+**Validator.displayName**
+- ✅ accepts names in any language with spaces, apostrophes and hyphens
+- ✅ rejects too short, too long, digits and symbols
+- ✅ strips markup characters before validating
+
+**Validator.vibes**
+- ✅ requires 1–3 unique, known vibes
+
+**Validator.passwordStrength**
+- ✅ scores from too weak to excellent
+
+**vibe rules**
+- ✅ toggleVibe enforces the max and returns the same array when full
+- ✅ sanitizeVibes drops unknown and duplicate ids and caps the list
+- ✅ sanitizePace falls back to balanced
+
+**parseProfile**
+- ✅ returns null when there is no avatar
+- ✅ repairs a corrupted record instead of crashing
+- ✅ keeps valid data and always uses the caller’s uid
+
+### `__tests__/remember.test.ts` — 14 tests
+
+
+**needs**
+- ✅ aggregates counts and never names people who chose to stay anonymous
+- ✅ activity tags that clash with group needs get flagged
+- ✅ unknown flags from storage are dropped
+
+**checklist**
+- ✅ progress and ordering
+- ✅ templates adapt to destination and trip length
+
+**story board**
+- ✅ groups by day in time order with the first place as the chapter title
+- ✅ recap stats
+- ✅ dates outside the trip are a warning, not an error
+- ✅ thumbnail size cap
+
+**link intake**
+- ✅ accepts TikTok and Instagram links
+- ✅ rejects http, lookalike hosts and non-content pages
+
+**trip burn**
+- ✅ schedule and countdown (spec demo: "Location data deletes in 6 days")
+- ✅ story board kept by default, TTL only when the group opts out
+- ✅ policy validation
+
+### `__tests__/saved.test.ts` — 6 tests
+
+
+**saved stays and flights**
+- ✅ saves, then unsaves the same listing
+- ✅ keeps the same listing separately for different trips
+- ✅ does not confuse a stay and a flight with the same id
+- ✅ splits a trip’s items by kind, newest first
+- ✅ caps each trip and drops the oldest first
+- ✅ ignores malformed storage instead of crashing
+
+### `__tests__/socialLinks.test.ts` — 8 tests
+
+
+**socialLinks**
+- ✅ builds a WhatsApp click-to-chat link with the message encoded
+- ✅ builds an X post intent and appends cleaned hashtags
+- ✅ keeps X posts within 280 characters, hashtags included
+- ✅ caps WhatsApp prefills
+- ✅ never splits an emoji when trimming
+- ✅ collapses whitespace and rejects empty messages
+- ✅ routes by target
+- ✅ writes the invite and recap messages
+
+### `__tests__/staySearch.test.ts` — 17 tests
+
+
+**stay pricing**
+- ✅ nights run from check-in to check-out, and never drop below one
+- ✅ the total is the nightly rate times the nights, in cents
+
+**stay filters**
+- ✅ with no filters every listing is kept
+- ✅ kind, price cap and minimum rating each narrow the list, and combine
+- ✅ a price cap includes a listing priced exactly at the cap
+- ✅ sorting by price is cheapest first, by rating is best first
+- ✅ the recommended order puts a poorly rated, expensive stay last
+- ✅ filtering does not change the list it was given
+- ✅ the filter count ignores the sort order
+
+**map region**
+- ✅ every point sits inside the region
+- ✅ with no points it centres on the fallback
+- ✅ a single point still gets a usable zoom
+
+**sample listings**
+- ✅ the same search always returns the same listings
+- ✅ a different destination returns different listings
+- ✅ ids and names are unique
+- ✅ every listing is near the destination, sensibly priced and rated, and marked as a sample
+- ✅ both hotels and rentals appear
+
+### `__tests__/sync.test.ts` — 12 tests
+
+
+**outbox**
+- ✅ coalesces to the newest state per document (idempotent replay)
+- ✅ never replaces the op that is currently being sent
+- ✅ device-only paths never enter the outbox
+- ✅ FIFO: the oldest due op goes first
+- ✅ exponential backoff, capped
+- ✅ last-write-wins, but never over an unsent local change
+
+**DocStore**
+- ✅ reads are synchronous and lists are stable until the collection changes
+- ✅ local writes reach persistence and the outbox; remote writes only persistence
+- ✅ update merges and always moves updatedAt forward
+- ✅ subscribers hear about their collection only, once per batch
+- ✅ removeTree syncs deletes; dropTree forgets silently
+- ✅ remote changes respect pending local edits
+
+### `__tests__/validator.test.ts` — 8 tests
+
+
+**Validator.email**
+- ✅ accepts common formats
+- ✅ rejects malformed addresses
+
+**Validator.password**
+- ✅ requires 8+ chars with letter and number
+
+**Validator.moneyString + toCents**
+- ✅ accepts up to 2 decimals
+- ✅ rejects invalid money
+- ✅ toCents converts without floating point error
+
+**Validator.sanitize**
+- ✅ strips control chars, zero-width, and angle brackets
+
+**Validator.dateRange**
+- ✅ end must be same day or after start (ISO YYYY-MM-DD)
+
