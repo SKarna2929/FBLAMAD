@@ -55,8 +55,12 @@ export interface SearchResult {
   offline: boolean;
 }
 
-/** Live search. Falls back to the bundled popular list when the network isn't there. */
-export async function searchPlaces(query: string, signal?: AbortSignal): Promise<SearchResult> {
+/**
+ * Live search. Falls back to the bundled popular list when the network isn't there.
+ * `onEarly` gets the places as soon as they're found, before their photos arrive, so the list
+ * can appear right away instead of waiting on the slower photo request.
+ */
+export async function searchPlaces(query: string, signal?: AbortSignal, onEarly?: (places: PlaceSuggestion[]) => void): Promise<SearchResult> {
   const q = query.trim();
   if (q.length < 2) return { places: [], offline: false };
   const key = q.toLowerCase();
@@ -65,6 +69,7 @@ export async function searchPlaces(query: string, signal?: AbortSignal): Promise
   try {
     const json = await getJson(`${PHOTON}?${qs({ q, limit: 12, lang: 'en' })}`, signal);
     const found = rankPlaces(parsePhoton(json), q, POPULAR_PLACES).slice(0, 8);
+    if (found.length > 0 && !signal?.aborted) onEarly?.(found);
     const withImages = await addImages(found, signal);
     searchCache.set(key, withImages);
     return { places: withImages, offline: false };

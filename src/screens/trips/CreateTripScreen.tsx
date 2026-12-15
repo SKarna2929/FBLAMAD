@@ -197,7 +197,8 @@ function WhereStep({ selected, onPick }: { selected: PlaceSuggestion | null; onP
   const [query, setQuery] = useState(selected?.name ?? '');
   const [results, setResults] = useState<PlaceSuggestion[]>([]);
   const [popular, setPopular] = useState<PlaceSuggestion[]>([]);
-  const [loading, setLoading] = useState(false);
+  /** The query the current results belong to — while it differs from the box, we're still searching. */
+  const [resultsFor, setResultsFor] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
   const ctrl = useRef<AbortController | null>(null);
 
@@ -214,13 +215,16 @@ function WhereStep({ selected, onPick }: { selected: PlaceSuggestion | null; onP
     const c = new AbortController();
     ctrl.current = c;
     const t = setTimeout(() => {
-      setLoading(true);
-      searchPlaces(q, c.signal)
+      searchPlaces(q, c.signal, (early) => {
+        // Show the names straight away; photos fill in a moment later.
+        setResults(early);
+        setResultsFor(q);
+      })
         .then((r) => {
           if (c.signal.aborted) return;
           setResults(r.places);
           setOffline(r.offline);
-          setLoading(false);
+          setResultsFor(q);
         })
         .catch(() => undefined);
     }, 260);
@@ -231,6 +235,7 @@ function WhereStep({ selected, onPick }: { selected: PlaceSuggestion | null; onP
   }, [query]);
 
   const showPopular = query.trim().length < 2;
+  const searching = !showPopular && resultsFor !== query.trim();
 
   return (
     <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
@@ -252,7 +257,7 @@ function WhereStep({ selected, onPick }: { selected: PlaceSuggestion | null; onP
           accessibilityLabel="Search destinations"
           style={[type.body, { flex: 1, color: colors.text, paddingVertical: 16, outlineStyle: 'none' } as object]}
         />
-        {loading && !showPopular ? <ActivityIndicator color={colors.accent} /> : null}
+        {searching ? <ActivityIndicator color={colors.accent} /> : null}
         {query ? <IconButton icon="close-circle" accessibilityLabel="Clear search" onPress={() => setQuery('')} size={34} /> : null}
       </View>
 
@@ -275,7 +280,10 @@ function WhereStep({ selected, onPick }: { selected: PlaceSuggestion | null; onP
         </>
       ) : (
         <View style={{ marginTop: 16 }} accessibilityRole="list">
-          {results.length === 0 && !loading ? (
+          {results.length === 0 && searching ? (
+            <Text accessibilityLiveRegion="polite" style={[type.body, { color: colors.subtle, marginTop: 12 }]}>Searching for “{query.trim()}”…</Text>
+          ) : null}
+          {results.length === 0 && !searching ? (
             <Text style={[type.body, { color: colors.subtle, marginTop: 12 }]}>No places found for “{query.trim()}”. Check the spelling, or try a nearby city.</Text>
           ) : null}
           {results.map((p, i) => (
@@ -294,9 +302,11 @@ function WhereStep({ selected, onPick }: { selected: PlaceSuggestion | null; onP
 }
 
 function placeSource(place: PlaceSuggestion): { uri: string } | number | null {
-  if (place.imageUrl) return { uri: place.imageUrl };
+  // Our own curated photos win for the places we ship one for (Wikipedia's lead image for a
+  // country is often its flag); everywhere else uses the Wikipedia photo.
   const bundled = destinationFor(bundledKeyFor(place.name, place.country));
-  return bundled ? covers[bundled.cover] : null;
+  if (bundled) return covers[bundled.cover];
+  return place.imageUrl ? { uri: place.imageUrl } : null;
 }
 
 function PlaceThumb({ place, size }: { place: PlaceSuggestion; size: number }) {

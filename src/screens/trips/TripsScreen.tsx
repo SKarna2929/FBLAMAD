@@ -153,6 +153,8 @@ export default function TripsScreen() {
         <Divider />
         <ListRow icon="key-outline" label="Join with a code" sublabel="Got a 6-character invite code?" onPress={() => go(() => navigation.navigate('JoinTrip'))} />
         <Divider />
+        <ListRow icon="albums-outline" label="Sample trips" sublabel="Load or reset one trip for each stage" onPress={() => go(loadSamples)} />
+        <Divider />
         <ListRow icon="person-circle-outline" label="Profile and settings" onPress={() => go(() => navigation.navigate('Tabs', { screen: 'Profile' }))} />
         <Divider />
         <ListRow icon="help-circle-outline" label="Help" onPress={() => go(() => navigation.navigate('Help'))} />

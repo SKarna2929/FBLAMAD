@@ -45,7 +45,7 @@ export function TripCard({ summary, onPress }: { summary: TripSummary; onPress: 
       onPress={onPress}
       scaleTo={0.98}
       accessibilityRole="button"
-      accessibilityLabel={`${trip.name}, ${trip.destination}. ${STAGES[stage].status}, ${STAGES[stage].label} stage. ${formatRange(trip.startDate, trip.endDate)}. ${when}. ${members.length} travelers.`}
+      accessibilityLabel={`${trip.name}, ${trip.destination}. ${STAGES[stage].status}, ${STAGES[stage].label} stage. ${formatRange(trip.startDate, trip.endDate)}. ${when}. ${members.length} ${members.length === 1 ? 'traveler' : 'travelers'}.`}
       accessibilityHint="Opens the trip"
       style={[styles.card, { minHeight: Math.round(280 * textScale), borderWidth: highContrast ? 1.5 : 0, borderColor: colors.outline }]}
     >
@@ -57,7 +57,7 @@ export function TripCard({ summary, onPress }: { summary: TripSummary; onPress: 
           <Ionicons name={STAGES[stage].statusIcon} size={14} color={sand.ink} style={{ marginRight: 4 }} />
           <Text style={[type.caption, { color: sand.ink }]}>{STAGES[stage].status}</Text>
         </View>
-        <AvatarStack avatars={members.map((m) => m.avatar)} size={28} max={3} borderColor="#FFFFFF" accessibilityLabel={`${members.length} travelers`} />
+        <AvatarStack avatars={members.map((m) => m.avatar)} size={28} max={3} borderColor="#FFFFFF" accessibilityLabel={`${members.length} ${members.length === 1 ? 'traveler' : 'travelers'}`} />
       </View>
 
       <View style={styles.foot}>

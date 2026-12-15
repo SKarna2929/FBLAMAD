@@ -258,7 +258,7 @@ function StageCard({ title, children, primary, secondary }: { title: string; chi
       <View style={{ marginTop: 12 }}>{children}</View>
       <View style={{ marginTop: 16, gap: 12 }}>
         {primary}
-        {secondary ? <View style={{ flexDirection: 'row', gap: 12 }}>{secondary}</View> : null}
+        {secondary ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{secondary}</View> : null}
       </View>
     </Card>
   );
@@ -299,8 +299,8 @@ function DreamCard({ data, decisions, navigation }: { data: TripData; decisions:
       primary={<PrimaryButton label={mine.done < mine.total ? `Swipe the deck · ${mine.total - mine.done} left` : 'See what matched'} icon="heart" onPress={() => (mine.done < mine.total ? navigation.navigate('Deck', { tripId: data.trip.id }) : navigation.navigate('GroupDeck', { tripId: data.trip.id }))} />}
       secondary={
         <>
-          <PrimaryButton label="My budget" icon="lock-closed-outline" variant="secondary" size="md" style={{ flex: 1 }} onPress={() => navigation.navigate('BudgetCap', { tripId: data.trip.id })} />
-          {data.isOrganizer ? <PrimaryButton label="Close deck" icon="checkmark-done" variant="secondary" size="md" style={{ flex: 1 }} onPress={close} /> : null}
+          <PrimaryButton label="My budget" icon="lock-closed-outline" variant="secondary" size="md" style={styles.stageBtn} onPress={() => navigation.navigate('BudgetCap', { tripId: data.trip.id })} />
+          {data.isOrganizer ? <PrimaryButton label="Close deck" icon="checkmark-done" variant="secondary" size="md" style={styles.stageBtn} onPress={close} /> : null}
         </>
       }
     >
@@ -331,8 +331,8 @@ function PlanCard({ data, decisions, navigation }: { data: TripData; decisions: 
       primary={<PrimaryButton label="Open itinerary" icon="calendar" onPress={() => navigation.navigate('Tabs', { screen: 'Plan' })} />}
       secondary={
         <>
-          <PrimaryButton label="Packing list" icon="checkbox-outline" variant="secondary" size="md" style={{ flex: 1 }} onPress={() => navigation.navigate('Checklist', { tripId: data.trip.id })} />
-          <PrimaryButton label="Budget" icon="wallet-outline" variant="secondary" size="md" style={{ flex: 1 }} onPress={() => navigation.navigate('Tabs', { screen: 'Budget' })} />
+          <PrimaryButton label="Packing list" icon="checkbox-outline" variant="secondary" size="md" style={styles.stageBtn} onPress={() => navigation.navigate('Checklist', { tripId: data.trip.id })} />
+          <PrimaryButton label="Budget" icon="wallet-outline" variant="secondary" size="md" style={styles.stageBtn} onPress={() => navigation.navigate('Tabs', { screen: 'Budget' })} />
         </>
       }
     >
@@ -371,8 +371,8 @@ function GoCard({ data, navigation }: { data: TripData; navigation: Nav }) {
       primary={<PrimaryButton label="Add expense" icon="add-circle-outline" onPress={() => navigation.navigate('AddExpense', { tripId: data.trip.id })} />}
       secondary={
         <>
-          <PrimaryButton label="Check in" icon="location-outline" variant="secondary" size="md" style={{ flex: 1 }} onPress={() => navigation.navigate('AddMemory', { tripId: data.trip.id, kind: 'checkin' })} />
-          <PrimaryButton label="Memory" icon="camera-outline" variant="secondary" size="md" style={{ flex: 1 }} onPress={() => navigation.navigate('AddMemory', { tripId: data.trip.id, kind: 'photo' })} />
+          <PrimaryButton label="Check in" icon="location-outline" variant="secondary" size="md" style={styles.stageBtn} onPress={() => navigation.navigate('AddMemory', { tripId: data.trip.id, kind: 'checkin' })} />
+          <PrimaryButton label="Memory" icon="camera-outline" variant="secondary" size="md" style={styles.stageBtn} onPress={() => navigation.navigate('AddMemory', { tripId: data.trip.id, kind: 'photo' })} />
         </>
       }
     >
@@ -431,8 +431,8 @@ function RememberCard({ data, navigation }: { data: TripData; navigation: Nav })
       primary={<PrimaryButton label="Share recap" icon="logo-instagram" variant="accent" onPress={() => navigation.navigate('Recap', { tripId: data.trip.id })} />}
       secondary={
         <>
-          <PrimaryButton label="Story Board" icon="images-outline" variant="secondary" size="md" style={{ flex: 1 }} onPress={() => navigation.navigate('StoryBoard', { tripId: data.trip.id })} />
-          <PrimaryButton label="Settle up" icon="receipt-outline" variant="secondary" size="md" style={{ flex: 1 }} onPress={() => navigation.navigate('SettleUp', { tripId: data.trip.id })} />
+          <PrimaryButton label="Story Board" icon="images-outline" variant="secondary" size="md" style={styles.stageBtn} onPress={() => navigation.navigate('StoryBoard', { tripId: data.trip.id })} />
+          <PrimaryButton label="Settle up" icon="receipt-outline" variant="secondary" size="md" style={styles.stageBtn} onPress={() => navigation.navigate('SettleUp', { tripId: data.trip.id })} />
         </>
       }
     >
@@ -484,10 +484,10 @@ function FlightsCard({ data, navigation }: { data: TripData; navigation: Nav }) 
             <Ionicons name="airplane" size={20} color={colors.text} />
           </View>
           <View style={{ flex: 1, marginHorizontal: 12 }}>
-            <Text style={[type.h3, { color: colors.text }]} numberOfLines={1}>
+            <Text style={[type.h3, { color: colors.text }]} numberOfLines={2}>
               {first ? first.title : 'Find flights'}
             </Text>
-            <Text style={[type.caption, { color: colors.subtle, marginTop: 2 }]} numberOfLines={1}>
+            <Text style={[type.caption, { color: colors.subtle, marginTop: 2 }]} numberOfLines={2}>
               {first && first.day && first.startTime
                 ? `${formatDay(first.day)} · ${formatTime(first.startTime)}${info ? ` · ${info.airline}` : ''}${flights.length > 1 ? ` · +${flights.length - 1} more` : ''}`
                 : `From your city to ${data.trip.destination.split(',')[0]}`}
@@ -525,13 +525,13 @@ function StayCard({ data, navigation }: { data: TripData; navigation: Nav }) {
             <Ionicons name={first ? 'bed' : 'map-outline'} size={20} color={colors.text} />
           </View>
           <View style={{ flex: 1, marginHorizontal: 12 }}>
-            <Text style={[type.h3, { color: colors.text }]} numberOfLines={1}>
-              {first ? first.title : 'Find a place to stay'}
+            <Text style={[type.h3, { color: colors.text }]} numberOfLines={2}>
+              {first ? first.title : 'Find a stay'}
             </Text>
-            <Text style={[type.caption, { color: colors.subtle, marginTop: 2 }]} numberOfLines={1}>
+            <Text style={[type.caption, { color: colors.subtle, marginTop: 2 }]} numberOfLines={2}>
               {first
                 ? `${first.status === 'proposed' ? 'Proposed' : 'Confirmed'}${nights ? ` · ${nights} ${nights === 1 ? 'night' : 'nights'}` : ''}${stays.length > 1 ? ` · +${stays.length - 1} more` : ''}`
-                : 'Hotels and rentals near the destination, on a map'}
+                : 'Hotels and rentals on a map'}
             </Text>
           </View>
           <View style={[styles.stayGo, { backgroundColor: colors.primary }]}>
@@ -598,6 +598,8 @@ function InviteCard({ code, name }: { code: string; name: string }) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
+  // Side by side when both fit on one line (wider phones); stacked full-width otherwise, so labels never wrap.
+  stageBtn: { flexGrow: 1, flexBasis: 160 },
   stayIcon: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   stayGo: { minHeight: 40, paddingHorizontal: 16, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16 },

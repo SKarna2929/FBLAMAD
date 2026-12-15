@@ -388,7 +388,7 @@ function BudgetOverlay() {
     <GlassView tone="photo" intensity={30} style={styles.glassCard}>
       <Text style={[type.overline, { color: 'rgba(255,255,255,0.75)' }]}>Crew comfort zone</Text>
       <Text style={[type.h1, { color: '#fff', marginTop: 8 }]}>
-        €40 – €65 <Text style={[type.bodySm, { color: 'rgba(255,255,255,0.75)' }]}>/ day</Text>
+        $40 – $65 <Text style={[type.bodySm, { color: 'rgba(255,255,255,0.75)' }]}>/ day</Text>
       </Text>
       <View style={styles.meter}>
         <LinearGradient

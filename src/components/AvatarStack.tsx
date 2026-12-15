@@ -26,7 +26,7 @@ export function AvatarStack({ avatars, size = 34, max = 4, borderColor, accessib
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel={accessibilityLabel ?? `${avatars.length} travelers`}
+      accessibilityLabel={accessibilityLabel ?? `${avatars.length} ${avatars.length === 1 ? 'traveler' : 'travelers'}`}
       style={{ flexDirection: 'row', alignItems: 'center' }}
     >
       {shown.map((a, i) => (
