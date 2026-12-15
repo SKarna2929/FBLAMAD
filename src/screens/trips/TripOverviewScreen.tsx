@@ -128,9 +128,6 @@ export default function TripOverviewScreen({ navigation, route }: RootScreenProp
           {stage === 'go' ? <GoCard data={data} navigation={navigation} /> : null}
           {stage === 'remember' ? <RememberCard data={data} navigation={navigation} /> : null}
 
-          {stage !== 'remember' ? <FlightsCard data={data} navigation={navigation} /> : null}
-          {stage !== 'remember' ? <StayCard data={data} navigation={navigation} /> : null}
-
           <ComingUp data={data} navigation={navigation} />
 
           {open.length > 0 ? (
@@ -142,6 +139,10 @@ export default function TripOverviewScreen({ navigation, route }: RootScreenProp
             </>
           ) : null}
 
+          {/* Decisions come before travel: they have deadlines. Travel isn't shown once the trip is over. */}
+          {stage !== 'remember' ? <TravelCard data={data} navigation={navigation} /> : null}
+
+          <SectionTitle title="Your crew" />
           <InviteCard code={trip.inviteCode} name={trip.name} />
 
           {needs.length > 0 ? (
@@ -464,86 +465,104 @@ function RememberCard({ data, navigation }: { data: TripData; navigation: Nav })
 
 /* ───────────────────────────── Getting there ───────────────────────────── */
 
-/** The trip's flights if any are on the plan, otherwise an invitation to search. Opens flight search. */
-function FlightsCard({ data, navigation }: { data: TripData; navigation: Nav }) {
-  const { colors, type } = useTheme();
+/**
+ * Travel & stay: one card, two rows. The flights row shows the trip's flights if any are on the plan,
+ * otherwise an invitation to search; the stay row does the same for where the crew is sleeping.
+ * Each row is its own button and opens that search.
+ */
+function TravelCard({ data, navigation }: { data: TripData; navigation: Nav }) {
+  const { colors } = useTheme();
+  return (
+    <>
+      <SectionTitle title="Travel & stay" />
+      <Card padded={false}>
+        <FlightsRow data={data} navigation={navigation} />
+        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginHorizontal: 16 }} />
+        <StayRow data={data} navigation={navigation} />
+      </Card>
+    </>
+  );
+}
+
+function FlightsRow({ data, navigation }: { data: TripData; navigation: Nav }) {
+  const { colors, type, spacing } = useTheme();
   const flights = data.items
     .filter((i) => isFlight(i) && i.status !== 'cancelled' && i.day && i.startTime)
     .sort((a, b) => `${a.day} ${a.startTime}`.localeCompare(`${b.day} ${b.startTime}`));
   const first = flights[0];
   const info = first?.details?.flight;
   return (
-    <>
-      <SectionTitle title="Getting there" />
-      <Card
-        onPress={() => navigation.navigate('Book', { tripId: data.trip.id, tab: 'Flights' })}
-        accessibilityLabel={first ? `${first.title}, ${first.status}. ${flights.length > 1 ? `${flights.length} flights on the plan. ` : ''}Search flights.` : 'No flights yet. Search flights.'}
-      >
-        <View style={styles.row}>
-          <View style={[styles.stayIcon, { backgroundColor: colors.surfaceRaised }]}>
-            <Ionicons name="airplane" size={20} color={colors.text} />
-          </View>
-          <View style={{ flex: 1, marginHorizontal: 12 }}>
-            <Text style={[type.h3, { color: colors.text }]} numberOfLines={2}>
-              {first ? first.title : 'Find flights'}
-            </Text>
-            <Text style={[type.caption, { color: colors.subtle, marginTop: 2 }]} numberOfLines={2}>
-              {first && first.day && first.startTime
-                ? `${formatDay(first.day)} · ${formatTime(first.startTime)}${info ? ` · ${info.airline}` : ''}${flights.length > 1 ? ` · +${flights.length - 1} more` : ''}`
-                : `From your city to ${data.trip.destination.split(',')[0]}`}
-            </Text>
-          </View>
-          <View style={[styles.stayGo, { backgroundColor: colors.primary }]}>
-            <Text style={[type.label, { color: colors.onPrimary }]}>{first ? 'Browse' : 'Search'}</Text>
-          </View>
+    <PressableScale
+      style={{ padding: spacing.card }}
+      accessibilityRole="button"
+      onPress={() => navigation.navigate('Book', { tripId: data.trip.id, tab: 'Flights' })}
+      accessibilityLabel={first ? `${first.title}, ${first.status}. ${flights.length > 1 ? `${flights.length} flights on the plan. ` : ''}Search flights.` : 'No flights yet. Search flights.'}
+    >
+      <View style={styles.row}>
+        <View style={[styles.stayIcon, { backgroundColor: colors.surfaceRaised }]}>
+          <Ionicons name="airplane" size={20} color={colors.text} />
         </View>
-      </Card>
-    </>
+        <View style={{ flex: 1, marginHorizontal: 12 }}>
+          <Text style={[type.h3, { color: colors.text }]} numberOfLines={2}>
+            {first ? first.title : 'Find flights'}
+          </Text>
+          <Text style={[type.caption, { color: colors.subtle, marginTop: 2 }]} numberOfLines={2}>
+            {first && first.day && first.startTime
+              ? `${formatDay(first.day)} · ${formatTime(first.startTime)}${info ? ` · ${info.airline}` : ''}${flights.length > 1 ? ` · +${flights.length - 1} more` : ''}`
+              : `From your city to ${data.trip.destination.split(',')[0]}`}
+          </Text>
+        </View>
+        <GoPill label={first ? 'Browse' : 'Search'} />
+      </View>
+    </PressableScale>
   );
 }
 
-/* ───────────────────────────── Stay ───────────────────────────── */
-
-/**
- * Where the crew is sleeping: the booked or proposed stay if there is one, otherwise an invitation
- * to search stays on the map. Either way it opens the stay search.
- */
-function StayCard({ data, navigation }: { data: TripData; navigation: Nav }) {
-  const { colors, type } = useTheme();
+/** Where the crew is sleeping: the booked or proposed stay, otherwise an invitation to search stays on the map. */
+function StayRow({ data, navigation }: { data: TripData; navigation: Nav }) {
+  const { colors, type, spacing } = useTheme();
   const stays = data.items.filter((i) => i.kind === 'lodging' && i.status !== 'cancelled');
   const first = stays[0];
   const nights = first?.day && first.endDay ? Math.max(1, diffDays(first.day, first.endDay)) : null;
   return (
-    <>
-      <SectionTitle title="Where you’ll stay" />
-      <Card
-        onPress={() => navigation.navigate('Book', { tripId: data.trip.id, tab: 'Stays' })}
-        accessibilityLabel={first ? `Stay: ${first.title}, ${first.status}. Find another stay on the map.` : 'No stay yet. Find hotels and rentals on the map.'}
-      >
-        <View style={styles.row}>
-          <View style={[styles.stayIcon, { backgroundColor: colors.surfaceRaised }]}>
-            <Ionicons name={first ? 'bed' : 'map-outline'} size={20} color={colors.text} />
-          </View>
-          <View style={{ flex: 1, marginHorizontal: 12 }}>
-            <Text style={[type.h3, { color: colors.text }]} numberOfLines={2}>
-              {first ? first.title : 'Find a stay'}
-            </Text>
-            <Text style={[type.caption, { color: colors.subtle, marginTop: 2 }]} numberOfLines={2}>
-              {first
-                ? `${first.status === 'proposed' ? 'Proposed' : 'Confirmed'}${nights ? ` · ${nights} ${nights === 1 ? 'night' : 'nights'}` : ''}${stays.length > 1 ? ` · +${stays.length - 1} more` : ''}`
-                : 'Hotels and rentals on a map'}
-            </Text>
-          </View>
-          <View style={[styles.stayGo, { backgroundColor: colors.primary }]}>
-            <Text style={[type.label, { color: colors.onPrimary }]}>{first ? 'Browse' : 'Search'}</Text>
-          </View>
+    <PressableScale
+      style={{ padding: spacing.card }}
+      accessibilityRole="button"
+      onPress={() => navigation.navigate('Book', { tripId: data.trip.id, tab: 'Stays' })}
+      accessibilityLabel={first ? `Stay: ${first.title}, ${first.status}. Find another stay on the map.` : 'No stay yet. Find hotels and rentals on the map.'}
+    >
+      <View style={styles.row}>
+        <View style={[styles.stayIcon, { backgroundColor: colors.surfaceRaised }]}>
+          <Ionicons name={first ? 'bed' : 'map-outline'} size={20} color={colors.text} />
         </View>
-      </Card>
-    </>
+        <View style={{ flex: 1, marginHorizontal: 12 }}>
+          <Text style={[type.h3, { color: colors.text }]} numberOfLines={2}>
+            {first ? first.title : 'Find a stay'}
+          </Text>
+          <Text style={[type.caption, { color: colors.subtle, marginTop: 2 }]} numberOfLines={2}>
+            {first
+              ? `${first.status === 'proposed' ? 'Proposed' : 'Confirmed'}${nights ? ` · ${nights} ${nights === 1 ? 'night' : 'nights'}` : ''}${stays.length > 1 ? ` · +${stays.length - 1} more` : ''}`
+              : 'Hotels and rentals on a map'}
+          </Text>
+        </View>
+        <GoPill label={first ? 'Browse' : 'Search'} />
+      </View>
+    </PressableScale>
   );
 }
 
 /* ───────────────────────────── Bits ───────────────────────────── */
+
+/** The row's call to action: a 'Browse'/'Search' pill, or just a chevron when large text needs the room. */
+function GoPill({ label }: { label: string }) {
+  const { colors, type, textScale } = useTheme();
+  if (textScale > 1.1) return <Ionicons name="chevron-forward" size={20} color={colors.subtle} />;
+  return (
+    <View style={[styles.stayGo, { backgroundColor: colors.primary }]}>
+      <Text style={[type.label, { color: colors.onPrimary }]}>{label}</Text>
+    </View>
+  );
+}
 
 function DecisionRow({ entry, onPress }: { entry: DecisionEntry; onPress: () => void }) {
   const { colors, type } = useTheme();
@@ -556,7 +575,9 @@ function DecisionRow({ entry, onPress }: { entry: DecisionEntry; onPress: () => 
 }
 
 function InviteCard({ code, name }: { code: string; name: string }) {
-  const { colors, type } = useTheme();
+  const { colors, type, textScale } = useTheme();
+  const roomy = textScale <= 1.1;
+  const hint = 'Opens WhatsApp or X with the invite ready to send.';
   const message = inviteMessage(name, formatInviteCode(code));
   const share = () => {
     void Share.share({ message });
@@ -574,24 +595,32 @@ function InviteCard({ code, name }: { code: string; name: string }) {
     haptic.success();
     toast('Invite code copied');
   };
+  const copyAndShare = (
+    <>
+      <IconButton icon="copy-outline" accessibilityLabel="Copy invite code" onPress={copy} />
+      <View style={{ width: roomy ? 10 : 0 }} />
+      <IconButton icon="share-social-outline" accessibilityLabel="Share invite with any app (SMS, Instagram DM…)" onPress={share} variant="accent" />
+    </>
+  );
   return (
     <Card style={{ marginTop: 16 }}>
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
           <Text style={[type.overline, { color: colors.subtle }]}>Invite code</Text>
-          <Text accessibilityLabel={`Invite code ${code.split('').join(' ')}`} style={[type.display, { color: colors.text, letterSpacing: 3, marginTop: 4 }]}>
+          <Text accessibilityLabel={`Invite code ${code.split('').join(' ')}`} style={[type.display, { color: colors.text, letterSpacing: roomy ? 3 : 1, marginTop: 4 }]}>
             {formatInviteCode(code)}
           </Text>
         </View>
-        <IconButton icon="copy-outline" accessibilityLabel="Copy invite code" onPress={copy} />
-        <View style={{ width: 10 }} />
-        <IconButton icon="share-social-outline" accessibilityLabel="Share invite with any app (SMS, Instagram DM…)" onPress={share} variant="accent" />
+        {roomy ? copyAndShare : null}
       </View>
+      {/* With large text the code gets the full width, and every button moves to one row beneath it. */}
       <View style={[styles.row, { marginTop: 12, gap: 10 }]}>
+        {roomy ? null : copyAndShare}
         <IconButton icon="logo-whatsapp" accessibilityLabel="Send the invite in WhatsApp" onPress={() => void sendTo('whatsapp')} />
         <IconButton icon="logo-x" accessibilityLabel="Post the invite on X" onPress={() => void sendTo('x')} />
-        <Text style={[type.caption, { color: colors.subtle, flex: 1 }]}>Opens WhatsApp or X with the invite ready to send.</Text>
+        {roomy ? <Text style={[type.caption, { color: colors.subtle, flex: 1 }]}>{hint}</Text> : null}
       </View>
+      {roomy ? null : <Text style={[type.caption, { color: colors.subtle, marginTop: 8 }]}>{hint}</Text>}
     </Card>
   );
 }
