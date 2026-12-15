@@ -26,7 +26,7 @@ can do, usually on the day).
 | Requirement | Status | Evidence |
 |---|---|---|
 | Platform stated (Android / iOS / Windows Phone) | ✅ | Android **and** iOS from one React Native / Expo codebase — README first line |
-| Runs standalone with no programming errors | ✅ / 👤 | Strict typecheck, lint and 277 unit tests pass; the full Android production bundle builds (`npx expo export --platform android`). 👤 For a true standalone install, build the APK with `npx eas build -p android --profile preview` (free Expo account) and test it on the demo phones. |
+| Runs standalone with no programming errors | ✅ / 👤 | Strict typecheck, lint and 280 unit tests pass; the full Android production bundle builds (`npx expo export --platform android`). 👤 For a true standalone install, build the APK with `npx eas build -p android --profile preview` (free Expo account) and test it on the demo phones. |
 | Smartphone-deployable | ✅ | Runs on iPhone and Android phones (Expo Go today; APK via EAS) |
 | Store listing not required | ✅ | Not published; nothing needed |
 | Usability and functionality demonstrated | 👤 | `docs/demo-script.md` — 7-minute script, timings, speakers |

@@ -2,7 +2,7 @@
 
 FBLA 2026-27 **Mobile Application Development** entry.
 Android / iOS (Expo Go or EAS build) · Expo SDK 58 · React Native 0.88 · TypeScript (strict) ·
-offline-first SQLite + Firestore sync · 277 Jest tests.
+offline-first SQLite + Firestore sync · 280 Jest tests.
 
 > Group trips fail in four predictable ways: the loudest voice decides, money gets awkward, someone
 > ghosts, and the memories scatter. Together We Go is **one trip that moves through four stages —
@@ -67,7 +67,7 @@ and offline-safe, and syncs when a connection is available (the banner says what
 ## Quality checks
 
 ```powershell
-npm test               # 277 unit tests (pure logic, booking, contrast, seed, licenses, safety guards)
+npm test               # 280 unit tests (pure logic, booking, contrast, seed, licenses, safety guards)
 npm run typecheck      # strict TypeScript, tests included
 npm run lint           # ESLint 9 + Expo + React Compiler rules
 npx expo export --platform android   # full production bundle

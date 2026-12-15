@@ -5,7 +5,7 @@ All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (incl
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**277 of 277 tests passed in 20 suites.**
+**280 of 280 tests passed in 21 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
@@ -35,6 +35,14 @@ physical phone before presenting.
 **avatarKey / describeAvatar**
 - ✅ key changes when any field changes
 - ✅ screen-reader description names hair, extras and outfit
+
+### `__tests__/budgetLabels.test.ts` — 3 tests
+
+
+**capActionLabel**
+- ✅ asks you to set a cap when there is none
+- ✅ shows the daily cap in whole dollars
+- ✅ rounds the same way the rest of the app shows whole dollars
 
 ### `__tests__/budgetSafety.test.ts` — 14 tests
 

@@ -16,7 +16,7 @@ flowchart TB
         VMH["useTripData · useMyTrips · useConsensus · useDecisions"]
         ZS["Zustand stores<br/>auth · profile · settings · toast · flightDraft"]
     end
-    subgraph D["Domain — src/logic, src/models, validator (pure TypeScript, 277 Jest tests)"]
+    subgraph D["Domain — src/logic, src/models, validator (pure TypeScript, 280 Jest tests)"]
         L["consensus · ghostPrevention · schedule · geo · splitter · settleUp<br/>comfortZone · needs · storyBoard · tripBurn · ripple · outbox · lifecycle<br/>flightSearch · flightBooking · staySearch"]
     end
     subgraph SV["Services — src/services (write operations, validation at the boundary)"]
