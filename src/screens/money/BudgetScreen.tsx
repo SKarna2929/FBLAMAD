@@ -108,7 +108,6 @@ function Totals({ data }: { data: TripData }) {
   const { colors, type, shadows } = useTheme();
   const s = summarize(data.expenses, data.payments, data.memberUids, data.uid);
   const zone = data.comfort && data.comfort.publishedCount > 0 ? (TIERS[data.comfort.minTier] ?? null) : null;
-  const soft = 'rgba(255,255,255,0.82)';
   return (
     <Animated.View entering={riseIn()}>
       <View style={[styles.hero, { backgroundColor: colors.primary, boxShadow: shadows.glow }]}>
@@ -119,10 +118,11 @@ function Totals({ data }: { data: TripData }) {
           </View>
           <Text style={[type.display, { color: colors.onPrimary, marginTop: 8 }]}>{formatCents(s.myShare)}</Text>
         </View>
-        <View style={[styles.heroStats, { borderTopColor: 'rgba(255,255,255,0.22)' }]}>
-          <HeroStat label="Group total" value={formatCents(s.groupTotal, { whole: true })} soft={soft} />
-          <HeroStat label="You paid" value={formatCents(s.iPaid, { whole: true })} soft={soft} />
-          <HeroStat label="Expenses" value={String(data.expenses.length)} soft={soft} />
+        <View style={[styles.heroRule, { backgroundColor: colors.onPrimary }]} />
+        <View style={styles.heroStats}>
+          <HeroStat label="Group total" value={formatCents(s.groupTotal, { whole: true })} />
+          <HeroStat label="You paid" value={formatCents(s.iPaid, { whole: true })} />
+          <HeroStat label="Expenses" value={String(data.expenses.length)} />
         </View>
       </View>
       <View style={styles.limits}>
@@ -135,12 +135,12 @@ function Totals({ data }: { data: TripData }) {
   );
 }
 
-function HeroStat({ label, value, soft }: { label: string; value: string; soft: string }) {
+function HeroStat({ label, value }: { label: string; value: string }) {
   const { colors, type, textScale } = useTheme();
   // Three across at normal text; with large text the row wraps rather than cutting a number short.
   return (
     <View accessible accessibilityLabel={`${label}: ${value}`} style={{ flexGrow: 1, flexBasis: 0, minWidth: Math.round(88 * textScale) }}>
-      <Text style={[type.caption, { color: soft }]} numberOfLines={1}>
+      <Text style={[type.caption, { color: colors.onPrimarySubtle }]} numberOfLines={1}>
         {label}
       </Text>
       <Text style={[type.h3, { color: colors.onPrimary, marginTop: 2 }]}>
@@ -380,7 +380,8 @@ function TxTicket({ e, data, onPress }: { e: Expense; data: TripData; onPress: (
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   hero: { padding: 20, borderRadius: 24 },
-  heroStats: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12, columnGap: 12, marginTop: 16, paddingTop: 16, borderTopWidth: StyleSheet.hairlineWidth },
+  heroRule: { height: StyleSheet.hairlineWidth, marginTop: 16, opacity: 0.22 },
+  heroStats: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12, columnGap: 12, marginTop: 16 },
   limits: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 },
   pill: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8, minHeight: 44, borderRadius: 22 },
   dot: { width: 8, height: 8, borderRadius: 4, marginRight: 8 },

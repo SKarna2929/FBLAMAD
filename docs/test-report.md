@@ -5,7 +5,7 @@ All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (incl
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**280 of 280 tests passed in 21 suites.**
+**284 of 284 tests passed in 21 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
@@ -101,27 +101,31 @@ physical phone before presenting.
 - ✅ progress counts only this deck
 - ✅ two vetoes max
 
-### `__tests__/contrast.test.ts` — 15 tests
+### `__tests__/contrast.test.ts` — 19 tests
 
 
 **light**
 - ✅ every text colour is at least 4.5:1 on every background
 - ✅ text on filled controls is at least 4.5:1
+- ✅ quieter text on a primary-filled card is at least 4.5:1
 - ✅ outlines are at least 3:1 against the surfaces they separate
 
 **dark**
 - ✅ every text colour is at least 4.5:1 on every background
 - ✅ text on filled controls is at least 4.5:1
+- ✅ quieter text on a primary-filled card is at least 4.5:1
 - ✅ outlines are at least 3:1 against the surfaces they separate
 
 **light + stronger contrast**
 - ✅ every text colour is at least 4.5:1 on every background
 - ✅ text on filled controls is at least 4.5:1
+- ✅ quieter text on a primary-filled card is at least 4.5:1
 - ✅ outlines are at least 3:1 against the surfaces they separate
 
 **dark + stronger contrast**
 - ✅ every text colour is at least 4.5:1 on every background
 - ✅ text on filled controls is at least 4.5:1
+- ✅ quieter text on a primary-filled card is at least 4.5:1
 - ✅ outlines are at least 3:1 against the surfaces they separate
 
 **sizes**

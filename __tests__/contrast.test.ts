@@ -79,6 +79,11 @@ describe.each(THEMES)('%s', (_name, c) => {
     expect(contrast(c.onPrimary, c.primary)).toBeGreaterThanOrEqual(4.5);
   });
 
+  test('quieter text on a primary-filled card is at least 4.5:1', () => {
+    // The Budget hero: "Group total", "You paid" and "Expenses" sit on the primary colour.
+    expect(contrast(over(c.onPrimarySubtle, c.primary), c.primary)).toBeGreaterThanOrEqual(4.5);
+  });
+
   test('outlines are at least 3:1 against the surfaces they separate', () => {
     for (const bg of [c.bg, c.surface, c.surfaceRaised]) expect(contrast(c.outline, bg)).toBeGreaterThanOrEqual(3);
   });

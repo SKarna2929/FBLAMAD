@@ -81,6 +81,8 @@ export interface ThemeColors {
   accentSoft: string;
   primary: string;
   onPrimary: string;
+  /** Quieter text on a primary-filled card (the labels under the Budget total). */
+  onPrimarySubtle: string;
   pill: string;
   onPill: string;
   /** Glass over photography: always dark so white text stays ≥ 7:1 in both themes. */
@@ -137,6 +139,7 @@ export const lightColors: ThemeColors = {
   accentSoft: 'rgba(122,90,56,0.08)',
   primary: sand.espresso,
   onPrimary: sand.paper,
+  onPrimarySubtle: 'rgba(244,241,236,0.82)',
   pill: '#FFFFFF',
   onPill: sand.espresso,
   photoGlass: 'rgba(38,30,22,0.44)',
@@ -187,6 +190,7 @@ export const darkColors: ThemeColors = {
   accentSoft: 'rgba(255,255,255,0.08)',
   primary: '#F3F4F6',
   onPrimary: brand.ink,
+  onPrimarySubtle: 'rgba(17,18,20,0.72)',
   pill: '#FFFFFF',
   onPill: brand.ink,
   photoGlass: 'rgba(12,13,16,0.52)',
