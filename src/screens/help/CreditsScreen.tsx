@@ -44,6 +44,8 @@ const SECTIONS: { title: string; rows: [string, string][] }[] = [
     rows: [
       ['Instagram', 'A trademark of Meta Platforms, Inc. Used only to name the share destination.'],
       ['TikTok', 'A trademark of ByteDance Ltd. Used only to name the share destination.'],
+      ['WhatsApp', 'A trademark of WhatsApp LLC (Meta). Used only to name the share destination.'],
+      ['X', 'A trademark of X Corp. Used only to name the share destination.'],
       ['Google', 'Sign-in button follows Google’s branding guidance.'],
     ],
   },

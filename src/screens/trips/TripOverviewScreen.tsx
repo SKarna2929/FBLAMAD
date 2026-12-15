@@ -26,6 +26,7 @@ import { deckProgress } from '@/logic/deckBuilder';
 import { clockOf, diffDays, formatDay, formatDuration, formatRange, formatTime, isoFromEpoch, minToTime, relativeDays, timeToMin } from '@/logic/dates';
 import { finishedSwipers } from '@/logic/consensus';
 import { formatInviteCode } from '@/logic/inviteCode';
+import { inviteMessage, type SocialTarget } from '@/logic/socialLinks';
 import { STAGE_ORDER, STAGES, tripDayNumber, tripLengthDays } from '@/logic/lifecycle';
 import { formatCents } from '@/logic/money';
 import { summaryText } from '@/logic/needs';
@@ -38,6 +39,7 @@ import type { RootScreenProps } from '@/navigation/types';
 import { confirmAction } from '@/services/dialog';
 import { haptic } from '@/services/haptics';
 import { errorMessage } from '@/services/me';
+import { shareToSocialApp } from '@/services/socialShareService';
 import { closeDeck } from '@/services/tripService';
 import { toast } from '@/stores/toastStore';
 import { COVER_LABELS, covers, tripCover } from '@/theme/images';
@@ -555,8 +557,17 @@ function DecisionRow({ entry, onPress }: { entry: DecisionEntry; onPress: () => 
 
 function InviteCard({ code, name }: { code: string; name: string }) {
   const { colors, type } = useTheme();
+  const message = inviteMessage(name, formatInviteCode(code));
   const share = () => {
-    void Share.share({ message: `Join my trip “${name}” on Together We Go! Open the app → Join a trip → code ${formatInviteCode(code)}` });
+    void Share.share({ message });
+  };
+  const sendTo = async (target: SocialTarget) => {
+    try {
+      await shareToSocialApp(target, message, target === 'x' ? ['TogetherWeGo'] : []);
+      haptic.tap();
+    } catch (e) {
+      toast(errorMessage(e));
+    }
   };
   const copy = async () => {
     await Clipboard.setStringAsync(code);
@@ -574,7 +585,12 @@ function InviteCard({ code, name }: { code: string; name: string }) {
         </View>
         <IconButton icon="copy-outline" accessibilityLabel="Copy invite code" onPress={copy} />
         <View style={{ width: 10 }} />
-        <IconButton icon="share-social-outline" accessibilityLabel="Share invite (SMS, WhatsApp, Instagram DM…)" onPress={share} variant="accent" />
+        <IconButton icon="share-social-outline" accessibilityLabel="Share invite with any app (SMS, Instagram DM…)" onPress={share} variant="accent" />
+      </View>
+      <View style={[styles.row, { marginTop: 12, gap: 10 }]}>
+        <IconButton icon="logo-whatsapp" accessibilityLabel="Send the invite in WhatsApp" onPress={() => void sendTo('whatsapp')} />
+        <IconButton icon="logo-x" accessibilityLabel="Post the invite on X" onPress={() => void sendTo('x')} />
+        <Text style={[type.caption, { color: colors.subtle, flex: 1 }]}>Opens WhatsApp or X with the invite ready to send.</Text>
       </View>
     </Card>
   );

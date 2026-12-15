@@ -22,7 +22,7 @@ Sizing: S ≈ a weekend, M ≈ two weeks of evenings, L ≈ a month. Phases 3, 5
 **Phases 2–9 are implemented.** Every MUST and SHOULD feature (F1–F11) and the F12 Ripple Effect are in
 the app; F13 Split & Regroup (COULD tier) is the only planned feature not built. Added after the plan: **F14 travel booking**
 (flight search and stays on a map) and a full **accessibility pass** (Easy mode, text size, bigger buttons, stronger contrast,
-reduce motion, haptics, WCAG AA contrast test). All gates are green: 269 tests, strict typecheck, lint, Android production bundle,
+reduce motion, haptics, WCAG AA contrast test). All gates are green: 277 tests, strict typecheck, lint, Android production bundle,
 and scripted click-throughs plus an axe-core accessibility audit of the web build.
 
 Deviations from the plan below, and why:

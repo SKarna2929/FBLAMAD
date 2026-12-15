@@ -26,7 +26,7 @@ can do, usually on the day).
 | Requirement | Status | Evidence |
 |---|---|---|
 | Platform stated (Android / iOS / Windows Phone) | ✅ | Android **and** iOS from one React Native / Expo codebase — README first line |
-| Runs standalone with no programming errors | ✅ / 👤 | Strict typecheck, lint and 269 unit tests pass; the full Android production bundle builds (`npx expo export --platform android`). 👤 For a true standalone install, build the APK with `npx eas build -p android --profile preview` (free Expo account) and test it on the demo phones. |
+| Runs standalone with no programming errors | ✅ / 👤 | Strict typecheck, lint and 277 unit tests pass; the full Android production bundle builds (`npx expo export --platform android`). 👤 For a true standalone install, build the APK with `npx eas build -p android --profile preview` (free Expo account) and test it on the demo phones. |
 | Smartphone-deployable | ✅ | Runs on iPhone and Android phones (Expo Go today; APK via EAS) |
 | Store listing not required | ✅ | Not published; nothing needed |
 | Usability and functionality demonstrated | 👤 | `docs/demo-script.md` — 7-minute script, timings, speakers |
@@ -36,7 +36,7 @@ can do, usually on the day).
 | Copyright and sources documented | ✅ | `docs/licenses.md`, `docs/sources.md`, in-app Profile → Credits & licenses |
 | Presentation covers Design and Code Quality | ✅ | `docs/architecture.md`, demo-script 0:30–1:15 |
 | Presentation covers User Experience (journey, rationale, accessibility) | ✅ | `docs/user-journey.md`, demo-script 5:30–6:30 |
-| Presentation covers Social media integrations | ✅ | Recap → Instagram Stories / TikTok; TikTok / Instagram link intake; demo-script 4:30–5:30 |
+| Presentation covers Social media integrations | ✅ | Recap → Instagram Stories / TikTok / WhatsApp / X; invites straight into WhatsApp or X; TikTok / Instagram link intake; demo-script 4:30–5:30 |
 
 ## 3. Rating sheet (110 points)
 
@@ -51,7 +51,7 @@ can do, usually on the day).
 | **Icons / graphics consistent (5)** | ✅ | Custom route-and-dots icon (three travelers on one route) reused as the in-app logo; one monochrome design system | `design/icon.svg`, `assets/icon.png`, `BrandMark` |
 | **Input validated (5)** | ✅ | Syntactic (email, amounts, lengths, codes, links) **and** semantic (trip dates, overlaps, travel time, split sums, veto limits, flight dates, stays within the trip) | `src/services/validator.ts`; try adding an overlapping plan |
 | **Addresses all of the prompt (10)** | ✅ | Every prompt word covered (table §1) and the correlation explained in the in-app Help screen | Help screen |
-| **Social media (5)** | ✅ / 👤 | Works directly with Instagram: the recap opens straight in the Instagram Stories composer (Android; iPhone in the app's own build with a Meta App ID); TikTok via the share sheet; paste a TikTok / Instagram link to add it to the deck | Past trip → Share recap. 👤 Show the Stories beat on an **Android** phone with Instagram installed. On iPhone it goes direct only in an EAS build with `metaAppId` set; in Expo Go it opens the share sheet. |
+| **Social media (5)** | ✅ / 👤 | Four platforms, three of them direct. Works directly with Instagram: the recap opens straight in the Instagram Stories composer (Android; iPhone in the app's own build with a Meta App ID). Works directly with **WhatsApp and X on every phone, Expo Go included**: trip invites and recaps open those apps with the message ready (`src/logic/socialLinks.ts`, 8 tests). TikTok via the share sheet; paste a TikTok / Instagram link to add it to the deck | Past trip → Share recap; trip page → invite code → WhatsApp / X. 👤 Show the Stories beat on an **Android** phone with Instagram installed. On iPhone in Expo Go, show **WhatsApp** (opens straight into a chat with the recap) — Stories there needs an EAS build with `metaAppId`. |
 | **Data handling and storage (5)** | ✅ | Offline-first SQLite + outbox, integer cents, validation at the boundary, private budget caps in the OS keystore (never synced), Firestore member-only rules, Trip Burn auto-deletion, settings kept on the device | `docs/architecture.md`, `firestore.rules` |
 | **Documentation and copyright (5)** | ✅ | Every package, font, image, map and trademark credited; sources listed; a test fails if a package is missing | `docs/licenses.md`, `docs/sources.md`, in-app Credits |
 | **Well-organized statements (10)** | 👤 | Script walks one trip Dream → Remember in a logical order | `docs/demo-script.md` |

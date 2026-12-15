@@ -14,7 +14,8 @@ import { recapStats } from '@/logic/storyBoard';
 import type { RootScreenProps } from '@/navigation/types';
 import { haptic } from '@/services/haptics';
 import { errorMessage } from '@/services/me';
-import { canShareStoriesOnIos, captureCard, shareSheet, shareToInstagramStories } from '@/services/socialShareService';
+import { recapMessage, type SocialTarget } from '@/logic/socialLinks';
+import { canShareStoriesOnIos, captureCard, shareSheet, shareToInstagramStories, shareToSocialApp } from '@/services/socialShareService';
 import { toast } from '@/stores/toastStore';
 import { brand } from '@/theme/colors';
 import { covers, tripCover } from '@/theme/images';
@@ -49,6 +50,25 @@ export default function RecapScreen({ route }: RootScreenProps<'Recap'>) {
       setError(errorMessage(e));
     } finally {
       setBusy(null);
+    }
+  };
+
+  /** WhatsApp / X: the recap as text, opened straight in that app (works in Expo Go too). */
+  const post = async (target: SocialTarget) => {
+    setError(null);
+    const message = recapMessage({
+      name: data.trip.name,
+      destination: data.trip.destination,
+      days: stats.days,
+      photos: stats.photos,
+      places: stats.places,
+      travelers: data.members.length,
+    });
+    try {
+      await shareToSocialApp(target, message, target === 'x' ? ['TogetherWeGo', 'GroupTravel'] : []);
+      haptic.success();
+    } catch (e) {
+      setError(errorMessage(e));
     }
   };
 
@@ -98,10 +118,18 @@ export default function RecapScreen({ route }: RootScreenProps<'Recap'>) {
       <View style={{ gap: 12, marginTop: 20 }}>
         <PrimaryButton label="Share to Instagram Stories" icon="logo-instagram" variant="accent" busy={busy === 'ig'} onPress={() => share('ig')} />
         <PrimaryButton label="TikTok & more" icon="logo-tiktok" variant="secondary" busy={busy === 'sheet'} onPress={() => share('sheet')} />
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <PrimaryButton label="WhatsApp" icon="logo-whatsapp" variant="secondary" onPress={() => void post('whatsapp')} accessibilityHint="Opens WhatsApp with the trip recap ready to send" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <PrimaryButton label="Post on X" icon="logo-x" variant="secondary" onPress={() => void post('x')} accessibilityHint="Opens X with the trip recap ready to post" />
+          </View>
+        </View>
       </View>
       {error ? <View style={{ marginTop: 12 }}><InlineError message={error} /></View> : null}
       <Text style={[type.caption, { color: colors.subtle, marginTop: 12, textAlign: 'center' }]}>
-        {Platform.OS === 'android' || canShareStoriesOnIos() ? 'Instagram opens straight into the Story composer with this card — nothing is posted until you tap Share there.' : 'Opens the share sheet — pick Instagram, TikTok or any app.'}
+        {Platform.OS === 'android' || canShareStoriesOnIos() ? 'Instagram opens straight into the Story composer with this card; WhatsApp & X open with the recap ready — nothing is posted until you tap Share or Send there.' : 'Instagram & TikTok: opens the share sheet. WhatsApp & X open straight into a ready message — nothing is posted until you tap Send.'}
       </Text>
     </Screen>
   );

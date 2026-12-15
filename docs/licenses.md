@@ -30,7 +30,7 @@ services. No account, name, trip or location data is ever sent.
 
 ## Trademarks
 
-Instagram is a trademark of Meta Platforms, Inc. TikTok is a trademark of ByteDance Ltd. Google is a
+Instagram is a trademark of Meta Platforms, Inc. WhatsApp is a trademark of WhatsApp LLC. X is a trademark of X Corp. TikTok is a trademark of ByteDance Ltd. Google is a
 trademark of Google LLC. They are named only to identify share destinations and sign-in; their logos come
 from the Ionicons set. This project is not affiliated with or endorsed by any of them.
 

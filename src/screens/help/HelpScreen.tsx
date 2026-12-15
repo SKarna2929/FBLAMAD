@@ -122,9 +122,9 @@ const ITEMS: Item[] = [
   },
   {
     keyword: 'Social media',
-    feature: 'Instagram Stories + TikTok',
-    detail: 'Share a recap card straight into the Instagram Stories composer, or to TikTok through the share sheet. Paste a TikTok or Instagram link to add it to the swipe deck.',
-    where: 'A past trip → Share recap · Group deck → TikTok / IG',
+    feature: 'Instagram, TikTok, WhatsApp and X',
+    detail: 'Share a recap card straight into the Instagram Stories composer, or to TikTok through the share sheet. Send trip invites and recaps straight into WhatsApp or X — the message is ready, you just tap Send. Paste a TikTok or Instagram link to add it to the swipe deck.',
+    where: 'A past trip → Share recap · Trip page → Invite code · Group deck → TikTok / IG',
     icon: 'logo-instagram',
     bubble: 'night',
   },

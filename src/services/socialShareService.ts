@@ -6,6 +6,8 @@ import * as Sharing from 'expo-sharing';
 import { getContentUriAsync } from 'expo-file-system/legacy';
 import { captureRef } from 'react-native-view-shot';
 
+import { socialShareUrl, type SocialTarget } from '@/logic/socialLinks';
+
 import { ActionError } from './me';
 
 /**
@@ -20,6 +22,8 @@ import { ActionError } from './me';
  *     Needs (1) a Meta App ID in app.json → extra.metaAppId, (2) `instagram-stories` in
  *     ios.infoPlist.LSApplicationQueriesSchemes, and (3) the app's own build (EAS) — Expo Go doesn't
  *     contain the native module, so there it uses the share sheet.
+ *   WhatsApp & X (direct, both platforms, Expo Go included): their documented share links open the
+ *     app straight into a pre-filled message — trip invites and the recap text.
  *   TikTok & everything else: the system share sheet (TikTok appears as a target).
  *   Inbound: pasted TikTok / Instagram links become deck cards (see logic/linkIntake).
  *
@@ -103,6 +107,24 @@ export async function shareSheet(fileUri: string, dialogTitle: string): Promise<
   if (!(await Sharing.isAvailableAsync())) return 'unavailable';
   await Sharing.shareAsync(fileUri, { mimeType: 'image/png', dialogTitle, UTI: 'public.png' });
   return 'sheet';
+}
+
+/**
+ * Opens WhatsApp or X straight into a pre-filled message (see logic/socialLinks). The app opens if
+ * it's installed, otherwise the platform's website does. Works in Expo Go on iPhone and Android.
+ */
+export async function shareToSocialApp(target: SocialTarget, message: string, hashtags: string[] = []): Promise<void> {
+  let url: string;
+  try {
+    url = socialShareUrl(target, message, hashtags);
+  } catch {
+    throw new ActionError('There’s nothing to share yet.');
+  }
+  try {
+    await Linking.openURL(url);
+  } catch {
+    throw new ActionError(target === 'whatsapp' ? 'Couldn’t open WhatsApp.' : 'Couldn’t open X.');
+  }
 }
 
 /** Opens a pasted social link in its app (or the browser). */

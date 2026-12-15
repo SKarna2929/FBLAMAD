@@ -16,6 +16,8 @@ Standards, platform documentation and background reading used while designing an
 - Firebase, *Cloud Firestore Security Rules* and *Time-to-live (TTL) policies*. https://firebase.google.com/docs/firestore
 - Firebase, *Authentication with Google on Expo / React Native*. https://firebase.google.com/docs/auth
 - Meta for Developers, *Sharing to Stories* (Android intent `com.instagram.share.ADD_TO_STORY`). https://developers.facebook.com/docs/instagram-platform/sharing-to-stories/
+- WhatsApp Help Center, *How to use click to chat* (`https://wa.me/?text=` share links). https://faq.whatsapp.com/5913398998672934
+- X Developer Platform, *Web Intents* (`https://twitter.com/intent/tweet?text=`). https://developer.x.com/en/docs/x-for-websites/tweet-button/guides/web-intent
 - TikTok for Developers, link and share guidelines. https://developers.tiktok.com/
 
 ## Travel booking

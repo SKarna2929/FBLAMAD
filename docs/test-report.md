@@ -1,11 +1,11 @@
 # Test report
 
-Generated from `npm run test:report` on 2026-11-19.
+Generated from `npm run test:report` on 2026-12-15.
 All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (including Trip Copilot,
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**269 of 269 tests passed in 19 suites.**
+**277 of 277 tests passed in 20 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
@@ -411,6 +411,19 @@ physical phone before presenting.
 - ✅ splits a trip’s items by kind, newest first
 - ✅ caps each trip and drops the oldest first
 - ✅ ignores malformed storage instead of crashing
+
+### `__tests__/socialLinks.test.ts` — 8 tests
+
+
+**socialLinks**
+- ✅ builds a WhatsApp click-to-chat link with the message encoded
+- ✅ builds an X post intent and appends cleaned hashtags
+- ✅ keeps X posts within 280 characters, hashtags included
+- ✅ caps WhatsApp prefills
+- ✅ never splits an emoji when trimming
+- ✅ collapses whitespace and rejects empty messages
+- ✅ routes by target
+- ✅ writes the invite and recap messages
 
 ### `__tests__/staySearch.test.ts` — 17 tests
 
