@@ -84,6 +84,14 @@ describe.each(THEMES)('%s', (_name, c) => {
     expect(contrast(over(c.onPrimarySubtle, c.primary), c.primary)).toBeGreaterThanOrEqual(4.5);
   });
 
+  test('the tour spotlight stands out from the dimmed screen', () => {
+    // The ring around the explained element is at least 3:1 against everything dimmed around it.
+    expect(contrast(c.spotlightRing, over(c.scrim, c.bg))).toBeGreaterThanOrEqual(3);
+    expect(contrast(c.spotlightRing, over(c.scrim, c.surface))).toBeGreaterThanOrEqual(3);
+    // On a light screen the dim itself is plainly visible (a dark screen can't get much darker).
+    if (luminance(c.bg) > 0.5) expect(contrast(over(c.scrim, c.bg), c.bg)).toBeGreaterThanOrEqual(3);
+  });
+
   test('outlines are at least 3:1 against the surfaces they separate', () => {
     for (const bg of [c.bg, c.surface, c.surfaceRaised]) expect(contrast(c.outline, bg)).toBeGreaterThanOrEqual(3);
   });

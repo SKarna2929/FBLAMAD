@@ -17,6 +17,7 @@ import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from '@
 
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ToastHost } from '@/components/ToastHost';
+import { TourOverlay } from '@/components/tour/TourOverlay';
 import { closeSession, openSession } from '@/data/session';
 import { RootNavigator } from '@/navigation/RootNavigator';
 import { runTripBurn } from '@/services/burnService';
@@ -139,6 +140,7 @@ export default function App() {
         <ErrorBoundary>
           <NavigationContainer theme={navTheme}>
             <RootNavigator />
+            <TourOverlay />
           </NavigationContainer>
           <ToastHost />
         </ErrorBoundary>
