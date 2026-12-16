@@ -17,7 +17,7 @@ offline-first SQLite + Firestore sync · 284 Jest tests.
 | Collaboration | **Swipe to Shape** — private yes / no / must-do swipes, two vetoes each, a Consensus Map that shows totals only, a preference-equity meter and a compatibility map | Plan → Deck / Consensus |
 | Communication | **Feed** — the trip's group chat with one pinned announcement · **Ghost Prevention** deadlines that auto-opt-out silent members | Feed · deadline pills |
 | Scheduling | **Itinerary** with semantic validation (trip dates, overlaps, travel time between real coordinates) · **Ripple Effect** when a plan is cancelled | Plan → Itinerary |
-| Budgeting | Wallet-style **Budgeting** tab: your share, spend-by-day chart against your comfort zone, category donut, transactions by day · **Quiet Budget** (private cap → shared tier) · splits to the cent · **QR bill joining** · **Settle Up** in ≤ N−1 payments | Budget |
+| Budgeting | Wallet-style **Budgeting** tab: your share, spend-by-day chart against your comfort zone, category donut, transactions by day · **Quiet Budget** (private cap → shared tier) · splits to the cent · **Receipt scanning** (snap a receipt; the exact total, tax, tip and items are read on the phone and filled in for you to check) · **QR bill joining** · **Settle Up** in ≤ N−1 payments | Budget |
 | Travel booking | A **booking section** per trip with its own tabs — **Explore · Flights · Stays · Saved**. Flights: one compact search field that opens a 3-step search (where → when → who), then results with stops, times, fares, layovers and time zones. Stays: a calm list **or** a full map of price tags (floating List / Map switch); tapping a tag slides up a preview. Hearts keep a private shortlist; Add to plan shares a choice with the crew. *Sample listings in this build — nothing is booked or paid.* | Trip page → Getting there · Where you'll stay |
 | Organization | Shared packing list with assignees and a progress ring · booking details (check-in/out, confirmation codes) | Feed → Checklist · items |
 | Trip management | Trips, organizer/traveler roles, 6-character invite codes, lifecycle home with Upcoming / Ongoing / Past | Trips |
@@ -68,7 +68,7 @@ and offline-safe, and syncs when a connection is available (the banner says what
 ## Quality checks
 
 ```powershell
-npm test               # 353 unit tests (pure logic, booking, guided tour, contrast, seed, licenses, safety guards)
+npm test               # 391 unit tests (pure logic, booking, receipts, guided tour, contrast, seed, licenses, safety guards)
 npm run typecheck      # strict TypeScript, tests included
 npm run lint           # ESLint 9 + Expo + React Compiler rules
 npx expo export --platform android   # full production bundle

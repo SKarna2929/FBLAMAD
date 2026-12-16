@@ -82,6 +82,15 @@ on the first four). `useTheme()` folds them into one cached theme object (`type`
 every component adapts without its own logic. Motion presets read a module flag set from the settings, and `useCalmMotion()`
 combines it with the phone's Reduce Motion.
 
+## Receipt scanning
+
+`services/receiptScanner.ts` takes or picks a photo (expo-image-picker), shrinks it to 1600 px wide, and runs Google ML Kit text
+recognition on the phone (`@infinitered/react-native-mlkit-text-recognition`). The native module is loaded only when the build
+includes it, so Expo Go and the web explain instead of crashing. The pure `logic/receipt.ts` puts recognized text back into rows by
+its position, reads prices (dot or comma decimals, thousands separators, minus signs), sorts rows into items, subtotal, tax, tip,
+total, payments and discounts, and marks the total *checked* when the parts add up exactly. `ReceiptScanSheet` shows the photo
+beside what was read; nothing reaches the expense until the person taps **Use**.
+
 ## Guided tour and first-visit tips
 
 - **Content:** `src/logic/tourContent.ts` is one registry of every tip set (the intro plus one set per feature screen): each step names a

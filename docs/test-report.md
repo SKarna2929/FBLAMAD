@@ -5,7 +5,7 @@ All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (incl
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**353 of 353 tests passed in 25 suites.**
+**391 of 391 tests passed in 26 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
@@ -390,6 +390,55 @@ physical phone before presenting.
 - ✅ repairs a corrupted record instead of crashing
 - ✅ keeps valid data and always uses the caller’s uid
 
+### `__tests__/receipt.test.ts` — 38 tests
+
+
+**parseAmount**
+- ✅ reads 12.00 as 1200 cents
+- ✅ reads $47.80 as 4780 cents
+- ✅ reads $ 1,234.56 as 123456 cents
+- ✅ reads 12,50 as 1250 cents
+- ✅ reads € 9,90 as 990 cents
+- ✅ reads 1.234,56 as 123456 cents
+- ✅ reads TOTAL USD 18.00 as 1800 cents
+- ✅ reads Total: 18.00 as 1800 cents
+- ✅ reads -2.00 as -200 cents
+- ✅ reads 2.00- as -200 cents
+- ✅ reads Qty 2 100.00 as 10000 cents
+- ✅ finds no price in 12/14/2026 19:32
+- ✅ finds no price in 14.12.2026
+- ✅ finds no price in Tel 555-0123
+- ✅ finds no price in TAX 8.25%
+- ✅ finds no price in Table 12
+- ✅ finds no price in Order #4471
+- ✅ finds no price in 
+- ✅ takes the right-most price on a row
+
+**parseReceipt**
+- ✅ finds the exact total
+- ✅ confirms the total because subtotal and tax add up to it
+- ✅ lists the items in order, with quantities kept readable
+- ✅ names the place from the top line, skipping address, phone and date
+- ✅ pairs names and prices even when the photo is a little tilted
+- ✅ ignores cash handed over and change given back
+- ✅ uses the total after the tip when the receipt has both
+- ✅ does not mistake "total savings" or an item count for the total
+- ✅ reads a total written as "Amount due" with tax included
+- ✅ reads OCR that turned the O in TOTAL into a zero
+- ✅ adds subtotal, tax and tip when there is no total line
+- ✅ falls back to the sum of the items when nothing else is printed
+- ✅ handles comma decimals on a European receipt
+- ✅ finds nothing in a photo with no prices
+- ✅ finds nothing in an empty photo
+
+**receiptNote**
+- ✅ says the total adds up when the parts match it
+- ✅ asks for a check when the total could not be confirmed
+- ✅ explains when nothing was found
+
+****
+- ✅ receiptNote does not count tax twice when the item prices already include it
+
 ### `__tests__/remember.test.ts` — 14 tests
 
 
@@ -567,7 +616,7 @@ physical phone before presenting.
 
 
 ****
-- ✅ there are 27 mini-demos, each with its own id
+- ✅ there are 28 mini-demos, each with its own id
 
 ### `__tests__/tourStore.test.ts` — 11 tests
 
