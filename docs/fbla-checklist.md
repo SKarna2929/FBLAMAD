@@ -26,7 +26,7 @@ can do, usually on the day).
 | Requirement | Status | Evidence |
 |---|---|---|
 | Platform stated (Android / iOS / Windows Phone) | ✅ | Android **and** iOS from one React Native / Expo codebase — README first line |
-| Runs standalone with no programming errors | ✅ / 👤 | Strict typecheck, lint and 284 unit tests pass; the full Android production bundle builds (`npx expo export --platform android`). 👤 For a true standalone install, build the APK with `npx eas build -p android --profile preview` (free Expo account) and test it on the demo phones. |
+| Runs standalone with no programming errors | ✅ / 👤 | Strict typecheck, lint and 353 unit tests pass; the full Android production bundle builds (`npx expo export --platform android`). 👤 For a true standalone install, build the APK with `npx eas build -p android --profile preview` (free Expo account) and test it on the demo phones. |
 | Smartphone-deployable | ✅ | Runs on iPhone and Android phones (Expo Go today; APK via EAS) |
 | Store listing not required | ✅ | Not published; nothing needed |
 | Usability and functionality demonstrated | 👤 | `docs/demo-script.md` — 7-minute script, timings, speakers |
@@ -46,7 +46,7 @@ can do, usually on the day).
 | **Classes, modules, components (5)** | ✅ | Pure domain modules in `src/logic` (consensus, splitter, settleUp, ghostPrevention, flightSearch, flightBooking, staySearch…), a reusable component library, one store per domain | `src/logic`, `src/components` |
 | **Architectural patterns (5)** | ✅ | MVVM, Repository (DocStore), Strategy (`AuthBackend`, `Persistence`, `BookingProvider`), Reducer state machine (flight booking), write-ahead outbox, Observer | `docs/architecture.md` → Design patterns |
 | **Innovation and creativity (5)** | ✅ | Swipe to Shape with vetoes, Quiet Budget, Ghost Prevention, on-device Trip Copilot, lifecycle home, Trip Burn, Ripple Effect, flight-clash warnings | Demo beats 1:15–4:30 |
-| **UX design: journey, rationale, accessibility (5)** | ✅ | Persona and journey map; design rationale; Easy mode + text size, bigger buttons, stronger contrast, reduce motion, haptics; WCAG AA contrast checked by a test; the full flow laid out screen by screen on the Figma board | `docs/user-journey.md`, `docs/design-board.md`; Profile → Display & accessibility |
+| **UX design: journey, rationale, accessibility (5)** | ✅ | Persona and journey map; design rationale; Easy mode + text size, bigger buttons, stronger contrast, reduce motion, haptics; WCAG AA contrast checked by a test; the full flow laid out screen by screen on the Figma board; a skippable guided tour after sign-up and first-visit spotlight tips with mini-demos on every feature screen | `docs/user-journey.md`, `docs/design-board.md`; Profile → Display & accessibility · Help & features |
 | **Intuitive UI / clear instructions (5)** | ✅ | 4-slide introduction, Help screen mapping every prompt word to a feature and its location, "?" explainers, empty states with the next step, Undo | Profile → Help & features |
 | **Icons / graphics consistent (5)** | ✅ | Custom route-and-dots icon (three travelers on one route) reused as the in-app logo; one monochrome design system | `design/icon.svg`, `assets/icon.png`, `BrandMark` |
 | **Input validated (5)** | ✅ | Syntactic (email, amounts, lengths, codes, links) **and** semantic (trip dates, overlaps, travel time, split sums, veto limits, flight dates, stays within the trip) | `src/services/validator.ts`; try adding an overlapping plan |
