@@ -1,0 +1,85 @@
+import { cutout, EMPTY_TOUR, isDue, markSeen, parseTourState, placeCard, showAllAgain, skipAll, targetVisible } from '@/logic/tour';
+
+const PHONE = { width: 390, height: 844, top: 47, bottom: 34 };
+
+describe('which tips are due', () => {
+  test('an unseen set is due, and not after it is seen', () => {
+    expect(isDue(EMPTY_TOUR, 'trips')).toBe(true);
+    expect(isDue(markSeen(EMPTY_TOUR, 'trips'), 'trips')).toBe(false);
+  });
+
+  test('skip all turns every set off, show all again turns them back on', () => {
+    const off = skipAll(markSeen(EMPTY_TOUR, 'trips'));
+    expect(isDue(off, 'trips')).toBe(false);
+    expect(isDue(off, 'budget')).toBe(false);
+    const back = showAllAgain(off);
+    expect(back).toEqual({ introDone: true, off: false, seen: [] });
+    expect(isDue(back, 'trips')).toBe(true);
+  });
+
+  test('markSeen is idempotent and does not mutate its input', () => {
+    const once = markSeen(EMPTY_TOUR, 'plan');
+    expect(markSeen(once, 'plan').seen).toEqual(['plan']);
+    expect(EMPTY_TOUR.seen).toEqual([]);
+  });
+});
+
+describe('reading stored state', () => {
+  test('tolerates nothing stored and junk', () => {
+    expect(parseTourState(null)).toEqual(EMPTY_TOUR);
+    expect(parseTourState('{bad')).toEqual(EMPTY_TOUR);
+    expect(parseTourState('{"seen":"x"}').seen).toEqual([]);
+  });
+
+  test('a valid state round-trips', () => {
+    const s = { introDone: true, off: false, seen: ['intro', 'trips'] };
+    expect(parseTourState(JSON.stringify(s))).toEqual(s);
+  });
+});
+
+describe('where the tip card goes', () => {
+  const card = { width: 360, height: 300 };
+
+  test('below a target near the top', () => {
+    const p = placeCard({ x: 20, y: 100, width: 100, height: 44 }, PHONE, card);
+    expect(p.side).toBe('below');
+    expect(p.y).toBe(100 + 44 + 12);
+  });
+
+  test('above a target near the bottom', () => {
+    const p = placeCard({ x: 20, y: 760, width: 100, height: 44 }, PHONE, card);
+    expect(p.side).toBe('above');
+    expect(p.y).toBe(760 - 12 - 300);
+  });
+
+  test('centred when there is no target', () => {
+    expect(placeCard(null, PHONE, card).side).toBe('center');
+  });
+
+  test('a tall Easy-mode card on a short phone stays on screen', () => {
+    const short = { width: 390, height: 667, top: 20, bottom: 0 };
+    const p = placeCard({ x: 20, y: 300, width: 100, height: 44 }, short, { width: 360, height: 520 });
+    expect(p.y).toBeGreaterThanOrEqual(short.top);
+    expect(p.y + 520).toBeLessThanOrEqual(667 - short.bottom);
+  });
+
+  test('x centres on the target but stays inside the screen', () => {
+    const narrow = { width: 300, height: 200 };
+    expect(placeCard({ x: 0, y: 100, width: 40, height: 40 }, PHONE, narrow).x).toBe(16);
+    expect(placeCard({ x: 360, y: 100, width: 30, height: 40 }, PHONE, narrow).x).toBe(390 - 16 - 300);
+    // Too wide to keep both margins: centred on the screen.
+    expect(placeCard({ x: 360, y: 100, width: 30, height: 40 }, PHONE, card).x).toBe(15);
+  });
+});
+
+describe('the spotlight window', () => {
+  test('pads the target and caps the corner radius', () => {
+    expect(cutout({ x: 10, y: 10, width: 40, height: 40 }, 8)).toEqual({ x: 2, y: 2, width: 56, height: 56, r: 16 });
+  });
+
+  test('a target counts as visible only when most of it is on screen', () => {
+    expect(targetVisible({ x: 0, y: 900, width: 100, height: 100 }, PHONE)).toBe(false);
+    expect(targetVisible({ x: 0, y: 810 - 50, width: 100, height: 100 }, PHONE)).toBe(false);
+    expect(targetVisible({ x: 0, y: 810 - 70, width: 100, height: 100 }, PHONE)).toBe(true);
+  });
+});
