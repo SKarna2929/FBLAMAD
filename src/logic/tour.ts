@@ -1,3 +1,8 @@
+import type { DemoId } from '@/components/tour/demos/ids';
+
+/** Names one looping mini-demo (the list lives in `src/components/tour/demos/ids.ts`). */
+export type { DemoId };
+
 /**
  * The guided tour's rules, kept pure so they can be tested without a phone: which tip sets are due,
  * how "seen" and "skip all" are remembered, where the tip card goes, and the shape of the spotlight.
@@ -5,9 +10,6 @@
 
 export type Rect = { x: number; y: number; width: number; height: number };
 
-/** Names one looping mini-demo. Narrowed to the real list in `src/components/tour/demos/ids.ts`. */
-export type { DemoId } from '@/components/tour/demos/ids';
-import type { DemoId } from '@/components/tour/demos/ids';
 
 /** One stop. With no `target` the card sits in the middle of the screen and nothing is cut out. */
 export interface TipStep {
