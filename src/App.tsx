@@ -24,6 +24,7 @@ import { useAppStore } from '@/stores/appStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useProfileStore } from '@/stores/profileStore';
 import { useSettingsStore } from '@/stores/settingsStore';
+import { useTourStore } from '@/stores/tourStore';
 import { darkColors, lightColors } from '@/theme/colors';
 import { useIsDark } from '@/theme/theme';
 import { setCalmMotion } from '@/theme/motion';
@@ -75,6 +76,11 @@ export default function App() {
   const hydrateSettings = useSettingsStore((s) => s.hydrate);
 
   useEffect(() => bootstrap(), [bootstrap]);
+  // Each account has its own record of which guided-tour tips it has seen.
+  const uid = user?.uid ?? null;
+  useEffect(() => {
+    void useTourStore.getState().hydrate(uid);
+  }, [uid]);
   useEffect(() => {
     void hydrateApp();
     void hydrateSettings();
