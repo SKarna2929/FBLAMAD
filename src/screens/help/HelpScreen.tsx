@@ -3,11 +3,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { Card } from '@/components/Card';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import { Screen, ScreenHeader } from '@/components/Screen';
 import { TopBar } from '@/components/TopBar';
 import { bubbleFor } from '@/logic/avatar';
 import type { AvatarBubble } from '@/models';
 import type { RootScreenProps } from '@/navigation/types';
+import { useToastStore } from '@/stores/toastStore';
+import { useTourStore } from '@/stores/tourStore';
 import { useTheme } from '@/theme/theme';
 
 /**
@@ -24,6 +27,14 @@ interface Item {
 }
 
 const ITEMS: Item[] = [
+  {
+    keyword: 'Guided tour',
+    feature: 'Guided tour · first-visit tips',
+    detail: 'After you sign up, a short tour shows you around. The first time you open each screen, a few tips dim everything else and play a tiny demo of what that part does. Skip any time.',
+    where: 'Help & features → Take the tour',
+    icon: 'sparkles-outline',
+    bubble: 'mint',
+  },
   {
     keyword: 'Planning (AI)',
     feature: 'Trip Copilot',
@@ -137,12 +148,31 @@ const STEPS = [
   ['Go & remember', 'Log expenses, post memories, share the recap, settle up.'],
 ];
 
-export default function HelpScreen(_props: RootScreenProps<'Help'>) {
+export default function HelpScreen({ navigation }: RootScreenProps<'Help'>) {
   const { colors, type } = useTheme();
+  const replay = () => {
+    useTourStore.getState().replayIntro();
+    navigation.navigate('Tabs', { screen: 'Trips' });
+  };
+  const showAll = () => {
+    useTourStore.getState().showAllAgain();
+    useToastStore.getState().show('Tips are back on', { tone: 'success' });
+  };
   return (
     <Screen ambient="top">
       <TopBar title="How it works" />
       <ScreenHeader overline="Together We Go" title="Plan it. Bring the crew. Go together." subtitle="A group trip planner that fixes the four ways group trips go wrong: the loudest voice wins, money gets awkward, someone ghosts, and the memories scatter." />
+
+      <Card style={{ marginBottom: 16 }}>
+        <Text accessibilityRole="header" style={[type.h3, { color: colors.text }]}>
+          Take the tour
+        </Text>
+        <Text style={[type.bodySm, { color: colors.subtle, marginTop: 4 }]}>A 30-second look around the app, or bring back the tips on every screen.</Text>
+        <View style={{ gap: 10, marginTop: 14 }}>
+          <PrimaryButton label="Replay the tour" icon="play-outline" onPress={replay} />
+          <PrimaryButton label="Show all tips again" icon="bulb-outline" variant="secondary" onPress={showAll} />
+        </View>
+      </Card>
 
       <Card style={{ marginBottom: 16 }}>
         {STEPS.map(([title, body], i) => (

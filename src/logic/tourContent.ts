@@ -14,7 +14,7 @@ export const TIP_SETS: TipSet[] = [
   // ── Intro (after sign-up) ──────────────────────────────────────────────
   {
     id: 'intro',
-    covers: ['Collaboration', 'Trip management', 'Planning through completion'],
+    covers: ['Guided tour', 'Collaboration', 'Trip management', 'Planning through completion'],
     steps: [
       tip(undefined, 'Welcome to Together We Go', 'Plan trips with your crew in one place: ideas, plans, money and memories. Here’s a 30-second look around.', 'crew'),
       tip('trips.newTrip', 'Start a trip', 'Tap here to pick a place and dates. Then invite your crew to plan it with you.', 'destination'),

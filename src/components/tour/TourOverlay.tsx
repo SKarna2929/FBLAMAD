@@ -74,12 +74,9 @@ export function TourOverlay() {
     const find = async (): Promise<Rect | null> => {
       if (!step.target || !hasTarget(step.target)) return null;
       const screen = { width, height, top: insets.top, bottom: insets.bottom };
-      let r = await measureTarget(step.target);
-      if (!r || !targetVisible(r, screen)) {
-        scrollTargetIntoView(step.target);
-        await new Promise((res) => setTimeout(res, SCROLL_SETTLE_MS));
-        r = await measureTarget(step.target);
-      }
+      // Asking costs nothing when it's already clear of the edges and the tab bar.
+      if (await scrollTargetIntoView(step.target)) await new Promise((res) => setTimeout(res, SCROLL_SETTLE_MS));
+      const r = await measureTarget(step.target);
       return r && targetVisible(r, screen) ? r : null;
     };
 

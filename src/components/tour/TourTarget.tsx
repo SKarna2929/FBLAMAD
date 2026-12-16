@@ -1,13 +1,15 @@
-import { ReactNode, useEffect, useRef } from 'react';
+import { ReactNode, useContext, useEffect, useRef } from 'react';
 import { StyleProp, View, ViewInstance, ViewStyle } from 'react-native';
 
+import { TourScrollContext } from './scrollHost';
 import { registerTarget } from './targets';
 
 interface Props {
   id: string;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
-  /** For an element inside a scroll view: bring it on screen so the tour can frame it. */
+  /** Overrides how to bring the element on screen. Inside `Screen` (or a scroll view that provides
+   * `TourScrollContext`) this happens on its own. */
   scrollIntoView?: () => void;
 }
 
@@ -15,8 +17,11 @@ interface Props {
 export function TourTarget({ id, children, style, scrollIntoView }: Props) {
   const ref = useRef<ViewInstance>(null);
   const scrollRef = useRef(scrollIntoView);
+  const host = useContext(TourScrollContext);
+  const hostRef = useRef(host);
   useEffect(() => {
     scrollRef.current = scrollIntoView;
+    hostRef.current = host;
   });
 
   useEffect(
@@ -28,7 +33,13 @@ export function TourTarget({ id, children, style, scrollIntoView }: Props) {
             if (!node) return resolve(null);
             node.measureInWindow((x, y, width, height) => resolve(width > 0 && height > 0 ? { x, y, width, height } : null));
           }),
-        scrollIntoView: () => scrollRef.current?.(),
+        scrollIntoView: async () => {
+          if (scrollRef.current) {
+            scrollRef.current();
+            return true;
+          }
+          return hostRef.current && ref.current ? hostRef.current(ref.current) : false;
+        },
       }),
     [id],
   );

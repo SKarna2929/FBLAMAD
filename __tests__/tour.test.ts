@@ -1,4 +1,4 @@
-import { cutout, EMPTY_TOUR, isDue, markSeen, parseTourState, placeCard, showAllAgain, skipAll, targetVisible } from '@/logic/tour';
+import { cutout, EMPTY_TOUR, isDue, markSeen, parseTourState, placeCard, scrollOffsetFor, showAllAgain, skipAll, targetVisible } from '@/logic/tour';
 
 const PHONE = { width: 390, height: 844, top: 47, bottom: 34 };
 
@@ -81,5 +81,23 @@ describe('the spotlight window', () => {
     expect(targetVisible({ x: 0, y: 900, width: 100, height: 100 }, PHONE)).toBe(false);
     expect(targetVisible({ x: 0, y: 810 - 50, width: 100, height: 100 }, PHONE)).toBe(false);
     expect(targetVisible({ x: 0, y: 810 - 70, width: 100, height: 100 }, PHONE)).toBe(true);
+  });
+});
+
+describe('scrollOffsetFor', () => {
+  const view = { top: 100, height: 600 };
+  test('leaves the scroll alone when the element is already comfortably in view', () => {
+    expect(scrollOffsetFor({ y: 300, height: 50 }, view, 0)).toBe(0);
+  });
+  test('scrolls down so an element below the fold sits a third of the way down', () => {
+    // Element at window y 1000 with the view scrolled to 0 → content y 900; a third of 600 is 200.
+    expect(scrollOffsetFor({ y: 1000, height: 50 }, view, 0)).toBe(700);
+  });
+  test('scrolls up for an element above the view, never past the top', () => {
+    expect(scrollOffsetFor({ y: 20, height: 50 }, view, 300)).toBe(20);
+    expect(scrollOffsetFor({ y: -400, height: 50 }, view, 100)).toBe(0);
+  });
+  test('a tall element is brought to the top of the view', () => {
+    expect(scrollOffsetFor({ y: 900, height: 700 }, view, 0)).toBe(800);
   });
 });

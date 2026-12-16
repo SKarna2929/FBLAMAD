@@ -7,7 +7,8 @@ import type { Rect } from '@/logic/tour';
  */
 interface Entry {
   measure: () => Promise<Rect | null>;
-  scrollIntoView?: () => void;
+  /** Resolves true if it had to scroll. */
+  scrollIntoView?: () => Promise<boolean>;
 }
 
 const registry = new Map<string, Entry[]>();
@@ -44,6 +45,11 @@ export async function measureTarget(id: string): Promise<Rect | null> {
   }
 }
 
-export function scrollTargetIntoView(id: string): void {
-  current(id)?.scrollIntoView?.();
+/** Brings an element on screen if it's scrolled out of view; resolves true if anything moved. */
+export async function scrollTargetIntoView(id: string): Promise<boolean> {
+  try {
+    return (await current(id)?.scrollIntoView?.()) ?? false;
+  } catch {
+    return false;
+  }
 }

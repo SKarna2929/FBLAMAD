@@ -117,3 +117,15 @@ export function targetVisible(target: Rect, screen: Screen): boolean {
   if (w <= 0 || h <= 0) return false;
   return (w * h) / area >= 0.6;
 }
+
+/**
+ * Where to scroll a scroll view so an element is in view: left alone when it already fits, else
+ * brought to a third of the way down (or to the top when it's taller than the view). `el.y` is in
+ * window coordinates, `view` is the scroll view's frame in the window, `offset` its current scroll.
+ */
+export function scrollOffsetFor(el: { y: number; height: number }, view: { top: number; height: number }, offset: number): number {
+  if (el.y >= view.top && el.y + el.height <= view.top + view.height) return offset;
+  const contentY = el.y - view.top + offset;
+  const lead = el.height > view.height ? 0 : Math.round(view.height / 3);
+  return Math.max(0, contentY - lead);
+}

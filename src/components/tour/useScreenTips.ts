@@ -14,9 +14,10 @@ const RETRY_MS = 300;
 const GIVE_UP_MS = 3000;
 
 /**
- * Runs this screen's tips the first time it's opened. It waits for the screen to settle and for the
- * first tip's element to be on screen, and gives up quietly (without marking anything seen) if that
- * never happens, for example when a sheet is open.
+ * Runs this screen's tips the first time it's opened. It waits for the screen to settle, for any
+ * other tips or sheet to finish, and for the first tip's element to be on screen. If that element
+ * never shows up it gives up quietly, without marking anything seen; time spent waiting behind
+ * another set or a sheet doesn't count towards giving up.
  */
 export function useScreenTips(setId: string): void {
   const insets = useSafeAreaInsets();
@@ -24,7 +25,7 @@ export function useScreenTips(setId: string): void {
     useCallback(() => {
       let cancelled = false;
       let timer: ReturnType<typeof setTimeout> | undefined;
-      const started = Date.now();
+      let waited = 0;
 
       const due = () => {
         const s = useTourStore.getState();
@@ -37,15 +38,16 @@ export function useScreenTips(setId: string): void {
         const s = useTourStore.getState();
         const set = tipSet(setId);
         if (!set || (s.loaded && !due())) return;
-        if (Date.now() - started > GIVE_UP_MS) return;
+        if (waited > GIVE_UP_MS) return;
         if (canStart(s)) {
+          waited += RETRY_MS;
           const first = set.steps[0]?.target;
           let ready = !first;
           if (first && hasTarget(first)) {
             const rect = await measureTarget(first);
             const { width, height } = Dimensions.get('window');
             ready = !!rect && targetVisible(rect, { width, height, top: insets.top, bottom: insets.bottom });
-            if (!ready) scrollTargetIntoView(first);
+            if (!ready) void scrollTargetIntoView(first);
           }
           if (cancelled) return;
           if (ready && useTourStore.getState().start(setId)) return;
