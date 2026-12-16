@@ -3,7 +3,7 @@ import type { ComponentType } from 'react';
 import { FeedDemo, ChecklistDemo, BookingDemo, FlightsDemo } from './feedDemos';
 import type { DemoId } from './ids';
 import { MemoryDemo, RecapShareDemo } from './memoryDemos';
-import { BudgetDemo, ExpenseSplitDemo, PrivateCapDemo, ScanBillDemo, SettleUpDemo } from './moneyDemos';
+import { BudgetDemo, ExpenseSplitDemo, PrivateCapDemo, ReceiptPhotoDemo, ScanBillDemo, SettleUpDemo } from './moneyDemos';
 import { ClashDemo, CopilotDemo, DecisionDemo, GroupDeckDemo, ItineraryDemo, SwipeDemo } from './planDemos';
 import { EasyModeDemo, NeedsDemo } from './profileDemos';
 import { CrewDemo, DestinationDemo, InviteDemo, JoinCodeDemo, ReplayDemo, RolesDemo, StagesDemo, TabsDemo } from './tripsDemos';
@@ -29,6 +29,7 @@ export const DEMOS: Record<DemoId, ComponentType<DemoProps>> = {
   privateCap: PrivateCapDemo,
   expenseSplit: ExpenseSplitDemo,
   scanBill: ScanBillDemo,
+  receiptPhoto: ReceiptPhotoDemo,
   settleUp: SettleUpDemo,
   feed: FeedDemo,
   checklist: ChecklistDemo,
