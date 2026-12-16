@@ -6,6 +6,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
+import { TourScrollView } from '@/components/tour/TourScrollView';
 import { AmbientBackground } from '@/components/AmbientBackground';
 import { CardArt } from '@/components/CardArt';
 import { IconButton } from '@/components/IconButton';
@@ -46,6 +49,7 @@ const EXAMPLES = [
  * group deck. Nothing you type leaves your phone.
  */
 export default function CopilotScreen({ navigation, route }: RootScreenProps<'Copilot'>) {
+  useScreenTips('copilot');
   const { colors } = useTheme();
   const data = useTripData(route.params.tripId);
   const decisions = useDecisions(data, 60_000);
@@ -170,14 +174,22 @@ function VoiceInput({
   const heard = useMemo(() => parsePrompt(prompt).heard, [prompt]);
   return (
     <View style={{ flex: 1 }}>
-      <Header onClose={onClose} right={<PrimaryButton label="Quiz" icon="list" variant="ghost" size="md" onPress={onQuiz} />} />
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+      <Header
+        onClose={onClose}
+        right={
+          <TourTarget id="copilot.quiz">
+            <PrimaryButton label="Quiz" icon="list" variant="ghost" size="md" onPress={onQuiz} />
+          </TourTarget>
+        }
+      />
+      <TourScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
         <CopilotBadge />
         <Text accessibilityRole="header" style={[type.hero, { color: colors.text, marginTop: 16 }]}>
           Describe your perfect {destination.split(',')[0]} trip.
         </Text>
         <Text style={[type.body, { color: colors.subtle, marginTop: 8 }]}>Talk like you would to a friend — what you love, your pace, your budget, who’s coming, anything to avoid.</Text>
 
+        <TourTarget id="copilot.prompt">
         <View style={[styles.prompt, { backgroundColor: colors.glass, borderColor: colors.accent, borderRadius: radii.xl }]}>
           <TextInput
             value={prompt}
@@ -200,6 +212,7 @@ function VoiceInput({
             <Text style={[type.caption, { color: colors.subtle }]}>{prompt.length}/600</Text>
           </View>
         </View>
+        </TourTarget>
 
         {heard.length > 0 ? (
           <Animated.View entering={FadeIn.duration(DURATION.base).easing(EASE)} style={{ marginTop: 16 }} accessibilityLiveRegion="polite">
@@ -230,7 +243,7 @@ function VoiceInput({
             <InlineError message={error} />
           </View>
         ) : null}
-      </ScrollView>
+      </TourScrollView>
       <CtaBar>
         <PrimaryButton label="Plan it" icon="sparkles" disabled={prompt.trim().length < 6} onPress={onRun} />
       </CtaBar>

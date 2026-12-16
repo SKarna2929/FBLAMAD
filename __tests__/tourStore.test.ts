@@ -101,3 +101,20 @@ describe('screen tips', () => {
     expect(store().start('trips')).toBe(false);
   });
 });
+
+describe('leaving a screen mid-tips', () => {
+  test('stops that screen’s tips without marking them seen, so they play next visit', async () => {
+    await store().hydrate('u3');
+    expect(store().start('budget')).toBe(true);
+    store().interrupt('budget');
+    expect(store().active).toBeNull();
+    expect(store().start('budget')).toBe(true);
+  });
+
+  test('leaves another screen’s running tips alone', async () => {
+    await store().hydrate('u4');
+    store().start('feed');
+    store().interrupt('budget');
+    expect(store().active?.setId).toBe('feed');
+  });
+});

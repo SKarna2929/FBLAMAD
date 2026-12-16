@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
+import { TourScrollView } from '@/components/tour/TourScrollView';
 import { Avatar } from '@/components/Avatar';
 import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
@@ -36,6 +39,7 @@ const PRESETS = [
  * stayed silent is opted out automatically, so one quiet person can't stall the group.
  */
 export default function DecisionScreen({ navigation, route }: RootScreenProps<'Decision'>) {
+  useScreenTips('decision');
   const { colors, type } = useTheme();
   const data = useTripData(route.params.tripId);
   const decisions = useDecisions(data);
@@ -71,7 +75,7 @@ export default function DecisionScreen({ navigation, route }: RootScreenProps<'D
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <ModalHeader title={entry ? 'Decision' : 'Set a deadline'} onClose={() => navigation.goBack()} />
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }}>
+        <TourScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }}>
           {error ? <InlineError message={error} /> : null}
           {entry ? (
             <>
@@ -80,7 +84,10 @@ export default function DecisionScreen({ navigation, route }: RootScreenProps<'D
                 Deadline {formatInstant(entry.decision.deadlineAt)}
                 {entry.decision.reopenCount > 0 ? ` · reopened ${entry.decision.reopenCount}×` : ''}
               </Text>
-              <CountdownPill entry={entry} />
+              <TourTarget id="decision.deadline" style={{ alignSelf: 'flex-start' }}>
+                <CountdownPill entry={entry} />
+              </TourTarget>
+              <TourTarget id="decision.silence">
               <Card style={{ marginTop: 16 }}>
                 <Text style={[type.overline, { color: colors.subtle, marginBottom: 12 }]}>Answers (who, not what)</Text>
                 {data.members.map((m) => {
@@ -95,6 +102,7 @@ export default function DecisionScreen({ navigation, route }: RootScreenProps<'D
                   );
                 })}
               </Card>
+              </TourTarget>
               {isOrganizer ? (
                 <>
                   <Text style={[type.overline, { color: colors.accentText, marginTop: 20, marginBottom: 8 }]}>Reopen with a new deadline</Text>
@@ -123,11 +131,13 @@ export default function DecisionScreen({ navigation, route }: RootScreenProps<'D
               </Text>
               <ValidatedInput label="Question" value={title} onChangeText={setTitle} validator={(v) => Validator.shortText(v, 'Question')} maxLength={60} />
               <Text style={[type.overline, { color: colors.accentText, marginBottom: 8 }]}>Answer within</Text>
-              <Presets value={preset} onChange={setPreset} />
+              <TourTarget id="decision.deadline">
+                <Presets value={preset} onChange={setPreset} />
+              </TourTarget>
               {itemStart ? <Text style={[type.caption, { color: colors.subtle, marginTop: 8 }]}>Must end before the activity starts ({formatInstant(itemStart)}).</Text> : null}
             </>
           )}
-        </ScrollView>
+        </TourScrollView>
         {!entry && isOrganizer ? (
           <CtaBar>
             <PrimaryButton label="Start the countdown" icon="alarm" onPress={create} />

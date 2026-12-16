@@ -129,3 +129,9 @@ export function scrollOffsetFor(el: { y: number; height: number }, view: { top: 
   const lead = el.height > view.height ? 0 : Math.round(view.height / 3);
   return Math.max(0, contentY - lead);
 }
+
+/** True when two measurements are within a pixel of each other: the element has stopped moving. */
+export function sameRect(a: Rect | null, b: Rect | null): boolean {
+  if (!a || !b) return false;
+  return Math.abs(a.x - b.x) <= 1 && Math.abs(a.y - b.y) <= 1 && Math.abs(a.width - b.width) <= 1 && Math.abs(a.height - b.height) <= 1;
+}

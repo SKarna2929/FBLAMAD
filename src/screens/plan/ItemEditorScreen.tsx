@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
+import { TourScrollView } from '@/components/tour/TourScrollView';
 import { Chip } from '@/components/Chip';
 import { DayStrip } from '@/components/DayStrip';
 import { EmptyState } from '@/components/EmptyState';
@@ -35,6 +38,7 @@ const KINDS: { id: ItemKind; label: string; emoji: string }[] = [
 ];
 
 export default function ItemEditorScreen({ navigation, route }: RootScreenProps<'ItemEditor'>) {
+  useScreenTips('itemEditor');
   const { colors, type } = useTheme();
   const data = useTripData(route.params.tripId);
   const existing = data?.items.find((i) => i.id === route.params.itemId);
@@ -135,7 +139,7 @@ export default function ItemEditorScreen({ navigation, route }: RootScreenProps<
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <ModalHeader title={existing ? (existing.day ? 'Edit item' : 'Schedule idea') : 'Add to itinerary'} onClose={() => navigation.goBack()} />
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+        <TourScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
           <ValidatedInput label="What" value={title} onChangeText={setTitle} validator={(v) => Validator.shortText(v, 'Title')} showErrors={showErrors} placeholder="e.g. Vatican Museums" maxLength={60} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
             {KINDS.map((k) => (
@@ -152,10 +156,10 @@ export default function ItemEditorScreen({ navigation, route }: RootScreenProps<
             </>
           ) : null}
 
-          <View style={{ marginTop: 16 }}>
+          <TourTarget id="itemEditor.time" style={{ marginTop: 16 }}>
             <TimeField label={lodging ? 'Check-in time' : 'Starts at'} value={startTime} onChange={setStartTime} />
             {lodging ? <TimeField label="Check-out time" value={checkOut} onChange={setCheckOut} /> : null}
-          </View>
+          </TourTarget>
           {!lodging ? (
             <>
               <Stepper label="Takes" value={duration} min={15} max={720} step={15} format={formatDuration} onChange={setDuration} />
@@ -212,7 +216,7 @@ export default function ItemEditorScreen({ navigation, route }: RootScreenProps<
           {showErrors && liveError ? <InlineError message={liveError} /> : liveError && day && startTime && title ? <InlineError message={liveError} /> : null}
           {saveError ? <InlineError message={saveError} /> : null}
           {!data.isOrganizer && !existing ? <InlineError tone="info" message="You’re proposing this. It shows as “proposed” until the organizer confirms it." /> : null}
-        </ScrollView>
+        </TourScrollView>
         <CtaBar>
           <PrimaryButton label={existing ? 'Save changes' : 'Add to itinerary'} icon="checkmark" onPress={save} />
         </CtaBar>

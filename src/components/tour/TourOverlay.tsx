@@ -3,7 +3,7 @@ import { BackHandler, LayoutChangeEvent, Platform, StyleSheet, useWindowDimensio
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { cutout, placeCard, Rect, targetVisible, TipStep } from '@/logic/tour';
+import { cutout, placeCard, Rect, sameRect, targetVisible, TipStep } from '@/logic/tour';
 import { tipSet } from '@/logic/tourContent';
 import { useTourStore } from '@/stores/tourStore';
 import { DURATION, EASE, GLIDE, INSTANT, isCalmMotion } from '@/theme/motion';
@@ -13,7 +13,9 @@ import { SpotlightMask } from './SpotlightMask';
 import { hasTarget, measureTarget, scrollTargetIntoView } from './targets';
 import { TipCard } from './TipCard';
 
-const SCROLL_SETTLE_MS = 320;
+/** How often to re-measure after a scroll, and the longest to wait for it to stop. */
+const SETTLE_POLL_MS = 100;
+const SETTLE_MAX_MS = 1500;
 const MAX_CARD_WIDTH = 380;
 
 /**
@@ -75,8 +77,17 @@ export function TourOverlay() {
       if (!step.target || !hasTarget(step.target)) return null;
       const screen = { width, height, top: insets.top, bottom: insets.bottom };
       // Asking costs nothing when it's already clear of the edges and the tab bar.
-      if (await scrollTargetIntoView(step.target)) await new Promise((res) => setTimeout(res, SCROLL_SETTLE_MS));
-      const r = await measureTarget(step.target);
+      let r = await measureTarget(step.target);
+      if (await scrollTargetIntoView(step.target)) {
+        // A long scroll takes a while; measure until the element stops moving.
+        for (let t = 0; t < SETTLE_MAX_MS && !cancelled; t += SETTLE_POLL_MS) {
+          await new Promise((res) => setTimeout(res, SETTLE_POLL_MS));
+          const next = await measureTarget(step.target);
+          const settled = t > 0 && sameRect(r, next);
+          r = next;
+          if (settled) break;
+        }
+      }
       return r && targetVisible(r, screen) ? r : null;
     };
 

@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
 import { Avatar } from '@/components/Avatar';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -21,6 +23,7 @@ import { nameOf, useTripData } from '@/viewmodels/useTripData';
 
 /** Settle Up: everyone's balance, and a short list of payments (never more than N−1) that evens it all out. */
 export default function SettleUpScreen({ route }: RootScreenProps<'SettleUp'>) {
+  useScreenTips('settleUp');
   const { colors, type } = useTheme();
   const data = useTripData(route.params.tripId);
   const net = useMemo(() => (data ? netBalances(data.expenses, data.payments, data.memberUids) : {}), [data]);
@@ -38,6 +41,7 @@ export default function SettleUpScreen({ route }: RootScreenProps<'SettleUp'>) {
     <Screen>
       <TopBar title="Settle up" subtitle={data.trip.name} />
 
+      <TourTarget id="settleUp.list">
       <Card>
         <Text style={[type.overline, { color: colors.subtle }]}>Balances</Text>
         {data.members.map((m) => {
@@ -57,6 +61,7 @@ export default function SettleUpScreen({ route }: RootScreenProps<'SettleUp'>) {
           );
         })}
       </Card>
+      </TourTarget>
 
       <SectionTitle title={transfers.length ? `Settle in ${transfers.length} ${transfers.length === 1 ? 'payment' : 'payments'}` : 'All square'} />
       {transfers.length === 0 ? (

@@ -57,15 +57,16 @@ export const TIP_SETS: TipSet[] = [
       tip('tripOverview.stage', 'Where the trip is at', 'Every trip moves from Dream to Plan to Go to Remember. This card shows what to do next.', 'stages'),
       tip('tripOverview.decisions', 'Open decisions', 'Votes with a deadline. Answer before time runs out so plans don’t stall.', 'decision'),
       tip('tripOverview.invite', 'Bring your crew', 'Copy or share the invite code, or send it straight to WhatsApp or X.', 'invite'),
-      tip('tripOverview.settings', 'Trip settings', 'The organizer edits details, closes the deck and sets Trip Burn here.', 'roles'),
+      tip('tripOverview.settings', 'Trip settings', 'See who’s on the trip. Organizers edit details, set Trip Burn and move the trip along here.', 'roles'),
     ],
   },
   {
     id: 'tripSettings',
     covers: ['Collaboration'],
     steps: [
-      tip('tripSettings.lifecycle', 'Move the trip along', 'Move to Plan when the swipes are in: the crew’s matches become ideas to schedule.', 'stages'),
-      tip('tripSettings.burn', 'Trip Burn', 'Choose what gets deleted after the trip, like location data. Keep the Story Board if you like.', 'privateCap'),
+      tip('tripSettings.travelers', 'Who’s on the trip', 'Everyone on the trip, with the organizer marked. Organizers can remove a traveler here.', 'roles'),
+      tip('tripSettings.burn', 'Trip Burn', 'Organizers choose when location and personal data delete themselves after the trip.', 'privateCap'),
+      tip('tripSettings.lifecycle', 'Move the trip along', 'Organizers can jump to Plan, end the trip early or reopen the swipe deck.', 'stages'),
     ],
   },
 
@@ -80,7 +81,7 @@ export const TIP_SETS: TipSet[] = [
     covers: ['Collaboration'],
     steps: [
       tip('groupDeck.paste', 'Add your own ideas', 'Paste a TikTok or Instagram link and it turns into a card for the crew to swipe.', 'groupDeck'),
-      tip('groupDeck.map', 'Where the crew agrees', 'Only group totals show, so you see what everyone likes without anyone being singled out.', 'groupDeck'),
+      tip('groupDeck.agree', 'Where the crew agrees', 'Only group totals show, so you see what everyone likes without anyone being singled out.', 'groupDeck'),
     ],
   },
   {
@@ -121,7 +122,7 @@ export const TIP_SETS: TipSet[] = [
     steps: [
       tip('budget.summary', 'Your share at a glance', 'What you’ve spent and what you owe, worked out for you.', 'budget'),
       tip('budget.cap', 'A private cap', 'Set a daily limit only you can see. The crew sees just a comfort zone.', 'privateCap'),
-      tip('budget.add', 'Add or scan', 'Log an expense by hand, or scan the bill and let the app read it.', 'scanBill'),
+      tip('budget.add', 'Add or scan', 'Log an expense, or scan the QR on a friend’s bill to join their split.', 'scanBill'),
       tip('budget.settle', 'Settle up', 'When the trip’s done, pay back in the fewest payments.', 'settleUp'),
     ],
   },
@@ -133,7 +134,7 @@ export const TIP_SETS: TipSet[] = [
   {
     id: 'scanReceipt',
     covers: ['Budgeting'],
-    steps: [tip('scanReceipt.camera', 'Point at the bill', 'Hold the bill flat in the frame. The total is read for you to check.', 'scanBill')],
+    steps: [tip('scanReceipt.camera', 'Scan a bill’s QR', 'Point at the QR code on a friend’s bill to join that split. No typing needed.', 'scanBill')],
   },
   {
     id: 'budgetCap',
@@ -152,31 +153,31 @@ export const TIP_SETS: TipSet[] = [
     covers: ['Communication', 'Important information', 'Organization'],
     steps: [
       tip('feed.messages', 'Talk it through', 'Your trip’s chat. Everyone in the crew sees it.', 'feed'),
-      tip('feed.deadlines', 'Nobody gets left on read', 'Questions with a deadline show a pill, so decisions don’t go quiet.', 'decision'),
-      tip('feed.pinned', 'Pinned news', 'Important updates stay pinned at the top.', 'feed'),
-      tip('feed.checklist', 'The checklist', 'Packing and bookings, ticked off together.', 'checklist'),
+      tip('feed.composer', 'Post an update', 'Write to the whole crew. Organizers can pin a message as the trip’s announcement.', 'feed'),
+      tip('feed.pinned', 'Pinned news', 'The one announcement that matters stays pinned at the top.', 'feed'),
+      tip('feed.checklist', 'The checklist', 'Packing and to-dos, ticked off together. The ring shows how ready the crew is.', 'checklist'),
     ],
   },
   {
     id: 'checklist',
     covers: ['Organization', 'Important information'],
-    steps: [tip('checklist.items', 'Tick it off', 'Packing items and booking details in one list the crew shares.', 'checklist')],
+    steps: [tip('checklist.items', 'Tick it off', 'Packing and to-dos in one shared list. Claim an item so everyone knows who’s on it.', 'checklist')],
   },
   {
     id: 'book',
     covers: ['Travel booking', 'Anywhere on Earth'],
     steps: [
-      tip('book.tabs', 'Flights, stays and more', 'Switch between Flights, Stays, Explore and what you’ve saved.', 'booking'),
-      tip('book.map', 'Browse on the map', 'Prices show on the map so you can pick by area.', 'booking'),
-      tip('book.save', 'Save for later', 'Tap the heart to save a place for the crew to see.', 'booking'),
+      tip('book.tabs', 'Flights, stays and more', 'Explore ideas, search flights one step at a time, and browse stays, all in one place.', 'booking'),
+      tip('book.stays', 'Stays on a map', 'Browse stays as a list, or switch to a map of prices to pick by area.', 'booking'),
+      tip('book.saved', 'Save for later', 'Tap the heart on a flight or stay to save it. Your saves wait here.', 'booking'),
     ],
   },
   {
     id: 'flightResults',
     covers: ['Travel booking'],
     steps: [
-      tip('flightResults.list', 'Compare flights', 'Times and prices side by side.', 'flights'),
-      tip('flightResults.add', 'Add it to the plan', 'Pick a flight and it lands on the right day of your plan.', 'flights'),
+      tip('flightResults.days', 'Pick the day', 'Slide along the strip to see flights on other days of the trip.', 'itinerary'),
+      tip('flightResults.list', 'Compare and choose', 'Times and prices side by side. Tap a flight for its fares, then choose it to add it to your plan.', 'flights'),
     ],
   },
 
@@ -185,8 +186,8 @@ export const TIP_SETS: TipSet[] = [
     id: 'storyBoard',
     covers: ['Social media'],
     steps: [
-      tip('storyBoard.add', 'Add a memory', 'Post photos and notes from the trip. They build the story.', 'memory'),
-      tip('storyBoard.board', 'The trip’s story', 'Everyone’s memories, in order, in one place.', 'memory'),
+      tip('storyBoard.add', 'Add a memory', 'Post a photo, a check-in or a note. Everyone’s memories build the story.', 'memory'),
+      tip('storyBoard.board', 'The trip’s story', 'Memories from the whole crew, sorted by day and place.', 'memory'),
     ],
   },
   {
@@ -204,7 +205,7 @@ export const TIP_SETS: TipSet[] = [
     covers: ['Accessibility'],
     steps: [
       tip('profile.display', 'Make it easier to use', 'Easy mode turns on bigger text, bigger buttons, stronger contrast and calmer motion in one tap.', 'easyMode'),
-      tip('profile.needs', 'Needs and vibes', 'Tell your crew what matters to you, like food or access needs.', 'needs'),
+      tip('profile.needs', 'Your needs', 'Tell your crew what matters to you, like food or access needs. Private unless you share it.', 'needs'),
       tip('profile.help', 'Help & features', 'Replay the tour or turn tips back on here.', 'replay'),
     ],
   },

@@ -178,18 +178,18 @@ export function ReplayDemo(props: DemoProps) {
   );
 }
 
-/** Roles: the organizer's crown, and who can do what. */
+/** Who's on the trip: one organizer, everyone else a traveler (as in Trip settings). */
 export function RolesDemo(props: DemoProps) {
   const p = useLoop(props);
   const rows = [
     { i: 0, role: 'Organizer', icon: 'ribbon' as const, tone: 'dark' as const },
-    { i: 1, role: 'Planner', icon: 'create' as const, tone: 'accent' as const },
+    { i: 1, role: 'Traveler', icon: 'person' as const, tone: 'plain' as const },
     { i: 3, role: 'Traveler', icon: 'person' as const, tone: 'plain' as const },
   ];
   return (
     <Stage size={props.size}>
       {rows.map((r, k) => (
-        <Reveal key={r.role} p={p} at={0.08 + k * 0.15} from="left" style={[styles.row, { width: 210, marginVertical: 3 }]}>
+        <Reveal key={r.i} p={p} at={0.08 + k * 0.15} from="left" style={[styles.row, { width: 210, marginVertical: 3 }]}>
           <Face i={r.i} size={28} />
           <View style={{ flex: 1 }} />
           <Chip label={r.role} icon={r.icon} tone={r.tone} />

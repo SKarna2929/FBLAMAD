@@ -6,6 +6,7 @@ import Animated from 'react-native-reanimated';
 import { sheetIn } from '@/theme/motion';
 import { useTheme } from '@/theme/theme';
 import { IconButton } from './IconButton';
+import { useTourBlock } from './tour/useTourBlock';
 
 interface Props {
   visible: boolean;
@@ -23,6 +24,7 @@ interface Props {
  */
 export function Sheet({ visible, onClose, title, subtitle, children, footer }: Props) {
   const { colors, type, radii } = useTheme();
+  useTourBlock(visible);
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>

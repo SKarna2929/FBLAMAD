@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
+import { TourScrollView } from '@/components/tour/TourScrollView';
 import { AmbientBackground } from '@/components/AmbientBackground';
 import { InlineError } from '@/components/InlineError';
 import { PrimaryButton } from '@/components/PrimaryButton';
@@ -18,6 +21,7 @@ import { useTheme } from '@/theme/theme';
 const VIBE_IDS = VIBES.map((v) => v.id);
 
 export default function EditVibesScreen({ navigation }: RootScreenProps<'EditVibes'>) {
+  useScreenTips('editVibes');
   const { colors, type } = useTheme();
   const profile = useProfileStore((s) => s.profile);
   const update = useProfileStore((s) => s.update);
@@ -42,15 +46,19 @@ export default function EditVibesScreen({ navigation }: RootScreenProps<'EditVib
       <AmbientBackground variant="top" />
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <ModalHeader title="Travel vibe" onClose={() => navigation.goBack()} />
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 20 }} showsVerticalScrollIndicator={false}>
+        <TourScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 20 }} showsVerticalScrollIndicator={false}>
           <Text style={[type.body, { color: colors.subtle, marginTop: 8, marginBottom: 16 }]}>
             Your vibes seed the activities you’ll swipe on, and your pace helps the crew balance busy and chill days.
           </Text>
           {showError && error ? <InlineError message={error} /> : null}
-          <VibePicker vibes={vibes} onChangeVibes={setVibes} pace={pace} onChangePace={setPace} />
-        </ScrollView>
+          <TourTarget id="editVibes.list">
+            <VibePicker vibes={vibes} onChangeVibes={setVibes} pace={pace} onChangePace={setPace} />
+          </TourTarget>
+        </TourScrollView>
         <CtaBar>
-          <PrimaryButton label="Save vibes" icon="checkmark" onPress={save} />
+          <TourTarget id="editVibes.save">
+            <PrimaryButton label="Save vibes" icon="checkmark" onPress={save} />
+          </TourTarget>
         </CtaBar>
       </SafeAreaView>
     </View>

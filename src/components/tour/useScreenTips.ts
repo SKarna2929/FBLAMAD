@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { Dimensions } from 'react-native';
+import { Dimensions, Keyboard } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,9 +15,15 @@ const GIVE_UP_MS = 3000;
 
 /**
  * Runs this screen's tips the first time it's opened. It waits for the screen to settle, for any
- * other tips or sheet to finish, and for the first tip's element to be on screen. If that element
- * never shows up it gives up quietly, without marking anything seen; time spent waiting behind
- * another set or a sheet doesn't count towards giving up.
+ * other tips or sheet to finish, and for the first tip's element to exist (it may appear later, say
+ * once sample trips load). If the element exists but can't be brought on screen it gives up quietly
+ * after a few seconds, without marking anything seen; it tries again next time the screen opens.
+ *
+ * Leaving the screen while its tips are showing stops them (they'd point at a screen that's gone);
+ * they play again next visit.
+ *
+ * Tips never play under the keyboard. A keyboard that opened by itself as the screen appeared
+ * (an autofocused field) is closed so the tips can show first; one the person opened is waited out.
  */
 export function useScreenTips(setId: string): void {
   const insets = useSafeAreaInsets();
@@ -26,6 +32,7 @@ export function useScreenTips(setId: string): void {
       let cancelled = false;
       let timer: ReturnType<typeof setTimeout> | undefined;
       let waited = 0;
+      let firstTry = true;
 
       const due = () => {
         const s = useTourStore.getState();
@@ -39,15 +46,23 @@ export function useScreenTips(setId: string): void {
         const set = tipSet(setId);
         if (!set || (s.loaded && !due())) return;
         if (waited > GIVE_UP_MS) return;
-        if (canStart(s)) {
-          waited += RETRY_MS;
+        const keyboardUp = Keyboard.isVisible();
+        // Only once we know the tips are due (loaded), so a seen screen keeps its autofocus.
+        if (s.loaded) {
+          if (keyboardUp && firstTry) Keyboard.dismiss();
+          firstTry = false;
+        }
+        if (canStart(s) && !keyboardUp) {
           const first = set.steps[0]?.target;
           let ready = !first;
           if (first && hasTarget(first)) {
             const rect = await measureTarget(first);
             const { width, height } = Dimensions.get('window');
             ready = !!rect && targetVisible(rect, { width, height, top: insets.top, bottom: insets.bottom });
-            if (!ready) void scrollTargetIntoView(first);
+            if (!ready) {
+              waited += RETRY_MS;
+              void scrollTargetIntoView(first);
+            }
           }
           if (cancelled) return;
           if (ready && useTourStore.getState().start(setId)) return;
@@ -59,6 +74,7 @@ export function useScreenTips(setId: string): void {
       return () => {
         cancelled = true;
         if (timer) clearTimeout(timer);
+        useTourStore.getState().interrupt(setId);
       };
     }, [setId, insets.top, insets.bottom]),
   );

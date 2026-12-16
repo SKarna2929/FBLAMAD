@@ -6,6 +6,8 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
 import { AmbientBackground } from '@/components/AmbientBackground';
 import { Avatar } from '@/components/Avatar';
 import { IconButton } from '@/components/IconButton';
@@ -36,6 +38,7 @@ type Nav = NativeStackNavigationProp<RootStackParamList>;
  * composer at the bottom. The shared checklist lives one tap away (top right).
  */
 export default function FeedScreen() {
+  useScreenTips('feed');
   const { colors, type } = useTheme();
   const navigation = useNavigation<Nav>();
   const current = useCurrentTrip();
@@ -52,6 +55,7 @@ export default function FeedScreen() {
             current={current}
             right={
               data && p ? (
+                <TourTarget id="feed.checklist">
                 <PressableScale
                   onPress={() => navigation.navigate('Checklist', { tripId: data.trip.id })}
                   scaleTo={0.94}
@@ -62,6 +66,7 @@ export default function FeedScreen() {
                   <ProgressRing ratio={p.ratio} label={`${p.done}/${p.total}`} size={50} />
                   <Text style={[type.micro, { color: colors.subtle, marginTop: 4 }]}>Checklist</Text>
                 </PressableScale>
+                </TourTarget>
               ) : undefined
             }
           />
@@ -150,6 +155,7 @@ function Chat({ data }: { data: TripData }) {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
       {pinned ? (
+        <TourTarget id="feed.pinned">
         <View accessible accessibilityLabel={`Pinned announcement from ${nameOf(data, pinned.authorUid)}: ${pinned.text}`} style={[styles.pinned, { backgroundColor: colors.surface, borderColor: highContrast ? colors.outline : 'transparent', boxShadow: isDark ? undefined : shadows.soft }]}>
           <Ionicons name="pin" size={16} color={colors.accentText} style={{ marginRight: 12, marginTop: 2 }} />
           <View style={{ flex: 1 }}>
@@ -158,8 +164,10 @@ function Chat({ data }: { data: TripData }) {
           </View>
           {data.isOrganizer ? <IconButton icon="close" accessibilityLabel="Unpin announcement" onPress={() => pinMessage(data.trip, null)} size={32} /> : null}
         </View>
+        </TourTarget>
       ) : null}
 
+      <TourTarget id="feed.messages" style={{ flex: 1 }}>
       <ScrollView
         ref={scroll}
         style={{ flex: 1 }}
@@ -185,7 +193,9 @@ function Chat({ data }: { data: TripData }) {
           ),
         )}
       </ScrollView>
+      </TourTarget>
 
+      <TourTarget id="feed.composer">
       <View style={[styles.composer, { marginBottom: keyboard ? 8 : tabInset - 16 }]}>
         {data.isOrganizer ? (
           <IconButton icon={pin ? 'pin' : 'pin-outline'} accessibilityLabel={pin ? 'Will pin as the announcement. Tap to cancel.' : 'Pin as announcement'} onPress={() => setPin((x) => !x)} size={48} variant={pin ? 'accent' : 'surface'} />
@@ -204,6 +214,7 @@ function Chat({ data }: { data: TripData }) {
         </View>
         <IconButton icon="arrow-up" accessibilityLabel="Send message" onPress={send} variant="accent" size={48} disabled={!text.trim()} />
       </View>
+      </TourTarget>
     </KeyboardAvoidingView>
   );
 }

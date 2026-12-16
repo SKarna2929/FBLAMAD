@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
+import { TourScrollView } from '@/components/tour/TourScrollView';
 import { FlightCard } from '@/components/booking/FlightCard';
 import { FlightDetailsSheet } from '@/components/booking/FlightDetailsSheet';
 import { Chip } from '@/components/Chip';
@@ -46,6 +49,7 @@ const WINDOW_IDS = ['any', 'night', 'morning', 'afternoon', 'evening'] as const;
  * goes on to the return; choosing the last leg goes on to review.
  */
 export default function FlightResultsScreen({ navigation, route }: RootScreenProps<'FlightResults'>) {
+  useScreenTips('flightResults');
   const { colors, type } = useTheme();
   const insets = useSafeAreaInsets();
   const { tripId, leg } = route.params;
@@ -109,8 +113,9 @@ export default function FlightResultsScreen({ navigation, route }: RootScreenPro
         />
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: insets.bottom + 24, gap: 12 }} showsVerticalScrollIndicator={false}>
+      <TourScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: insets.bottom + 24, gap: 12 }} showsVerticalScrollIndicator={false}>
         {round ? <Steps leg={leg} /> : null}
+        <TourTarget id="flightResults.days">
         <DayStrip
           start={leg === 'out' ? first : form.departDay}
           end={leg === 'out' ? (data.trip.endDate > first ? data.trip.endDate : first) : last}
@@ -118,6 +123,7 @@ export default function FlightResultsScreen({ navigation, route }: RootScreenPro
           onChange={(d) => dispatch({ type: 'edit', patch: leg === 'out' ? { departDay: d } : { returnDay: d } })}
           today={todayIso()}
         />
+        </TourTarget>
 
         <View style={styles.countRow}>
           <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[type.h2, { color: colors.text, flex: 1 }]}>
@@ -155,13 +161,33 @@ export default function FlightResultsScreen({ navigation, route }: RootScreenPro
           </View>
         ) : null}
         {status === 'ready'
-          ? visible.map((f) => <FlightCard key={f.id} flight={f} badges={results.badges[f.id]} selected={chosen?.flight.id === f.id} fareId={chosen?.flight.id === f.id ? chosen.fareId : undefined} onPress={() => setOpen(f)} saved={isSaved(savedItems, tripId, 'flight', f.id)} onToggleSave={() => {
-                const was = isSaved(savedItems, tripId, 'flight', f.id);
-                toggleSaved({ kind: 'flight', tripId, flight: f, passengers: form.passengers, savedAt: Date.now() });
-                announce(was ? `${f.airline} ${f.flightNumber} removed from Saved.` : `${f.airline} ${f.flightNumber} saved.`);
-              }} />)
+          ? visible.map((f, i) => {
+              const card = (
+                <FlightCard
+                  key={f.id}
+                  flight={f}
+                  badges={results.badges[f.id]}
+                  selected={chosen?.flight.id === f.id}
+                  fareId={chosen?.flight.id === f.id ? chosen.fareId : undefined}
+                  onPress={() => setOpen(f)}
+                  saved={isSaved(savedItems, tripId, 'flight', f.id)}
+                  onToggleSave={() => {
+                    const was = isSaved(savedItems, tripId, 'flight', f.id);
+                    toggleSaved({ kind: 'flight', tripId, flight: f, passengers: form.passengers, savedAt: Date.now() });
+                    announce(was ? `${f.airline} ${f.flightNumber} removed from Saved.` : `${f.airline} ${f.flightNumber} saved.`);
+                  }}
+                />
+              );
+              return i === 0 ? (
+                <TourTarget key={f.id} id="flightResults.list">
+                  {card}
+                </TourTarget>
+              ) : (
+                card
+              );
+            })
           : null}
-      </ScrollView>
+      </TourScrollView>
 
       <FlightDetailsSheet
         key={open?.id ?? 'none'}

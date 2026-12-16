@@ -3,6 +3,7 @@ import { Modal, Platform, ScrollView, StyleSheet, Text, View } from 'react-nativ
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useTourBlock } from '@/components/tour/useTourBlock';
 import { AIRPORTS } from '@/data/airports';
 import { todayIso } from '@/logic/dates';
 import { endpointFor, endpointLabel, MAX_PASSENGERS } from '@/logic/flightSearch';
@@ -39,6 +40,7 @@ const STEPS = [
  * the search. Everything typed lives in the flight draft, so closing and reopening keeps it.
  */
 export function FlightSearchModal({ visible, vm, onClose, onSearch }: { visible: boolean; vm: FlightFormVM; onClose: () => void; onSearch: () => void }) {
+  useTourBlock(visible);
   const { colors, type, highContrast } = useTheme();
   const insets = useSafeAreaInsets();
   const calm = useCalmMotion();

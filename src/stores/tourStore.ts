@@ -24,6 +24,8 @@ interface TourStore {
   back: () => void;
   finish: () => void;
   skip: () => void;
+  /** Stops a set whose screen was left mid-way, without marking it seen. */
+  interrupt: (setId: string) => void;
   skipAll: () => void;
   showAllAgain: () => void;
   replayIntro: () => void;
@@ -95,6 +97,10 @@ export const useTourStore = create<TourStore>((set, get) => {
     },
 
     skip: () => get().finish(),
+
+    interrupt: (setId) => {
+      if (get().active?.setId === setId) set({ active: null });
+    },
 
     skipAll: () => {
       set({ active: null, introPending: false, introFor: null });

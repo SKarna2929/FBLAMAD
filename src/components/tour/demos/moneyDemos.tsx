@@ -1,4 +1,5 @@
 import { Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { useTheme } from '@/theme/theme';
@@ -79,7 +80,7 @@ export function ExpenseSplitDemo(props: DemoProps) {
   );
 }
 
-/** Scanning a bill: a line sweeps the receipt and the total is picked out. */
+/** Scanning a bill's QR: a line sweeps the code and you join that split. */
 export function ScanBillDemo(props: DemoProps) {
   const p = useLoop(props);
   const { colors } = useTheme();
@@ -87,16 +88,13 @@ export function ScanBillDemo(props: DemoProps) {
   return (
     <Stage size={props.size}>
       <View style={[styles.row, { gap: 14 }]}>
-        <Tile style={{ width: 96, height: 110, paddingVertical: 8 }}>
-          {['Pasta 18', 'Pizza 16', 'Wine 24', 'Total 58'].map((l, i) => (
-            <Line key={l} bold={i === 3} tone={i === 3 ? 'text' : 'subtle'} style={{ marginVertical: 2 }}>
-              {l}
-            </Line>
-          ))}
-          <Animated.View style={[{ position: 'absolute', left: 4, right: 4, top: 6, height: 2, backgroundColor: colors.success }, sweep]} />
+        <Tile style={{ width: 110, height: 110, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="qr-code" size={72} color={colors.text} />
+          <Animated.View style={[{ position: 'absolute', left: 6, right: 6, top: 6, height: 2, backgroundColor: colors.success }, sweep]} />
         </Tile>
-        <Reveal p={p} at={0.56} from="left">
-          <Chip label="$58 found" icon="scan" tone="good" />
+        <Reveal p={p} at={0.56} from="left" style={{ gap: 6 }}>
+          <Chip label="Dinner · $58" icon="receipt" />
+          <Chip label="You joined the split" icon="checkmark" tone="good" />
         </Reveal>
       </View>
     </Stage>

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
 import { InlineError } from '@/components/InlineError';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { CtaBar, ModalHeader } from '@/components/Screen';
@@ -19,6 +21,7 @@ import { toast } from '@/stores/toastStore';
 import { useTheme } from '@/theme/theme';
 
 export default function JoinTripScreen({ navigation, route }: RootScreenProps<'JoinTrip'>) {
+  useScreenTips('joinTrip');
   const { colors, type } = useTheme();
   const [code, setCode] = useState(route.params?.code ?? '');
   const [busy, setBusy] = useState(false);
@@ -59,6 +62,7 @@ export default function JoinTripScreen({ navigation, route }: RootScreenProps<'J
           <Text style={[type.body, { color: colors.subtle, marginTop: 8, marginBottom: 20 }]}>
             Ask your organizer for the 6-character code on their trip page. Letters O and I and digits 0 and 1 are never used, so there’s nothing to mix up.
           </Text>
+          <TourTarget id="joinTrip.code">
           <ValidatedInput
             label="Invite code"
             icon="key-outline"
@@ -75,13 +79,16 @@ export default function JoinTripScreen({ navigation, route }: RootScreenProps<'J
             onSubmitEditing={submit}
             hint={code.length >= 6 ? `Looks like ${formatInviteCode(code.replace(/[\s-]/g, '').toUpperCase())}` : undefined}
           />
+          </TourTarget>
           {error ? <InlineError message={error} /> : null}
           {mode === 'demo' ? (
             <InlineError tone="info" message="Demo mode: codes work for trips on this phone. Sign in as another traveler (Profile → Sign out) and join a trip you created to see multi-user collaboration." />
           ) : null}
         </ScrollView>
         <CtaBar>
-          <PrimaryButton label="Join trip" icon="enter-outline" busy={busy} onPress={submit} />
+          <TourTarget id="joinTrip.submit">
+            <PrimaryButton label="Join trip" icon="enter-outline" busy={busy} onPress={submit} />
+          </TourTarget>
         </CtaBar>
       </SafeAreaView>
     </View>

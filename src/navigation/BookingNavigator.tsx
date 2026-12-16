@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useScreenTips } from '@/components/tour/useScreenTips';
 import { BookingTripContext } from '@/screens/booking/bookingShared';
 import ExploreTab from '@/screens/booking/ExploreTab';
 import FlightsTab from '@/screens/booking/FlightsTab';
@@ -20,6 +21,7 @@ const Tab = createBottomTabNavigator<BookingTabParamList>();
  * Opened from the trip page ("Getting there", "Where you'll stay") or the plan; back leaves it.
  */
 export default function BookScreen({ route }: RootScreenProps<'Book'>) {
+  useScreenTips('book');
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const calm = useCalmMotion();

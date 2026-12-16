@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { TourTarget } from '@/components/tour/TourTarget';
 import { PressableScale } from '@/components/PressableScale';
 import { useTheme } from '@/theme/theme';
 
@@ -24,6 +25,7 @@ export function BookingTabBar({ state, descriptors, navigation }: BottomTabBarPr
   const h = Math.max(56, touch + 8);
   const d = Math.max(48, touch);
   return (
+    <TourTarget id="book.tabs">
     <View
       accessibilityRole="tablist"
       style={[styles.bar, { backgroundColor: colors.bg, borderColor: highContrast ? colors.outline : colors.border, paddingBottom: Math.max(insets.bottom, 8) }]}
@@ -37,7 +39,7 @@ export function BookingTabBar({ state, descriptors, navigation }: BottomTabBarPr
           const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
           if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);
         };
-        return (
+        const tab = (
           <PressableScale
             key={route.key}
             onPress={onPress}
@@ -65,8 +67,22 @@ export function BookingTabBar({ state, descriptors, navigation }: BottomTabBarPr
             ) : null}
           </PressableScale>
         );
+        if (route.name === 'Stays')
+          return (
+            <TourTarget key={route.key} id="book.stays" style={{ flex: 1 }}>
+              {tab}
+            </TourTarget>
+          );
+        if (route.name === 'Saved')
+          return (
+            <TourTarget key={route.key} id="book.saved" style={{ flex: 1 }}>
+              {tab}
+            </TourTarget>
+          );
+        return tab;
       })}
     </View>
+    </TourTarget>
   );
 }
 

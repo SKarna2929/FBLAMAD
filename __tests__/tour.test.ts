@@ -1,4 +1,4 @@
-import { cutout, EMPTY_TOUR, isDue, markSeen, parseTourState, placeCard, scrollOffsetFor, showAllAgain, skipAll, targetVisible } from '@/logic/tour';
+import { cutout, EMPTY_TOUR, isDue, markSeen, parseTourState, placeCard, sameRect, scrollOffsetFor, showAllAgain, skipAll, targetVisible } from '@/logic/tour';
 
 const PHONE = { width: 390, height: 844, top: 47, bottom: 34 };
 
@@ -99,5 +99,17 @@ describe('scrollOffsetFor', () => {
   });
   test('a tall element is brought to the top of the view', () => {
     expect(scrollOffsetFor({ y: 900, height: 700 }, view, 0)).toBe(800);
+  });
+});
+
+describe('sameRect', () => {
+  test('treats rects within a pixel as the same, so a finished scroll counts as settled', () => {
+    expect(sameRect({ x: 10, y: 20, width: 48, height: 48 }, { x: 10.4, y: 20.6, width: 48, height: 48 })).toBe(true);
+  });
+  test('a rect still moving is not the same', () => {
+    expect(sameRect({ x: 10, y: 20, width: 48, height: 48 }, { x: 10, y: 140, width: 48, height: 48 })).toBe(false);
+  });
+  test('a missing rect is never the same', () => {
+    expect(sameRect(null, { x: 0, y: 0, width: 1, height: 1 })).toBe(false);
   });
 });

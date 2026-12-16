@@ -66,7 +66,32 @@ test('every Help & features area is covered by a tip', () => {
 });
 
 describe('wiring (source scan)', () => {
-  test.todo('every set except the intro is started by exactly one useScreenTips call');
-  test.todo('every step target is wrapped by a TourTarget');
-  test.todo('no TourTarget id goes unused');
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (p.endsWith('.tsx')) files.push(p);
+    }
+  };
+  walk(path.join(ROOT, 'src'));
+  const source = files.map((p) => fs.readFileSync(p, 'utf8')).join('\n');
+  const started = [...source.matchAll(/useScreenTips\('([^']+)'\)/g)].map((m) => m[1]);
+  const wrapped = new Set([...source.matchAll(/<TourTarget[^>]*\bid="([^"]+)"/g)].map((m) => m[1]));
+  const targets = new Set(TIP_SETS.flatMap((s) => s.steps.map((st) => st.target).filter((t): t is string => !!t)));
+
+  test('every set is started by exactly one useScreenTips call', () => {
+    const counts = new Map<string, number>();
+    for (const id of started) counts.set(id, (counts.get(id) ?? 0) + 1);
+    expect(TIP_SETS.map((s) => s.id).filter((id) => counts.get(id) !== 1)).toEqual([]);
+    expect(started.filter((id) => !tipSet(id))).toEqual([]);
+  });
+
+  test('every step target is wrapped by a TourTarget', () => {
+    expect([...targets].filter((t) => !wrapped.has(t))).toEqual([]);
+  });
+
+  test('no TourTarget id goes unused', () => {
+    expect([...wrapped].filter((t) => !targets.has(t))).toEqual([]);
+  });
 });

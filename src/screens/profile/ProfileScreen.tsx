@@ -1,10 +1,12 @@
-import { Fragment } from 'react';
+import { Fragment, ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Constants from 'expo-constants';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
 import { Avatar } from '@/components/Avatar';
 import { Card } from '@/components/Card';
 import { LoadingView } from '@/components/EmptyState';
@@ -26,6 +28,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
  * plain row with a chevron.
  */
 export default function ProfileScreen() {
+  useScreenTips('profile');
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { colors, type } = useTheme();
   const profile = useProfileStore((s) => s.profile);
@@ -149,6 +152,14 @@ interface RowProps {
   danger?: boolean;
 }
 
+/** The settings rows the profile tips point at. */
+function withTip(label: string, row: ReactNode): ReactNode {
+  if (label === 'Display & accessibility') return <TourTarget id="profile.display">{row}</TourTarget>;
+  if (label === 'My needs') return <TourTarget id="profile.needs">{row}</TourTarget>;
+  if (label === 'Help & features') return <TourTarget id="profile.help">{row}</TourTarget>;
+  return row;
+}
+
 /** A grouped list: one white card, hairlines between rows that start under the text. */
 function List({ rows }: { rows: RowProps[] }) {
   const { colors } = useTheme();
@@ -157,7 +168,7 @@ function List({ rows }: { rows: RowProps[] }) {
       {rows.map((r, i) => (
         <Fragment key={r.label}>
           {i > 0 ? <View style={[styles.divider, { backgroundColor: colors.border }]} /> : null}
-          <Row {...r} />
+          {withTip(r.label, <Row {...r} />)}
         </Fragment>
       ))}
     </Card>

@@ -4,6 +4,8 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
 import { Avatar } from '@/components/Avatar';
 import { Card } from '@/components/Card';
 import { CardArt } from '@/components/CardArt';
@@ -34,6 +36,7 @@ const ORDER: ConsensusStatus[] = ['mustDo', 'matched', 'contested', 'pending', '
 
 /** Everything about the shared swipe deck: progress, vetoes, cards from the crew, and the Consensus Map. */
 export default function GroupDeckScreen({ navigation, route }: RootScreenProps<'GroupDeck'>) {
+  useScreenTips('groupDeck');
   const { colors, type } = useTheme();
   const data = useTripData(route.params.tripId);
   const decisions = useDecisions(data);
@@ -72,7 +75,9 @@ export default function GroupDeckScreen({ navigation, route }: RootScreenProps<'
           <PrimaryButton label={mine.done < mine.total ? 'Start swiping' : 'Review the deck'} icon="heart" onPress={() => navigation.navigate('Deck', { tripId: data.trip.id })} />
           <View style={{ flexDirection: 'row', gap: 12 }}>
             <PrimaryButton label="Add idea" icon="add" variant="secondary" size="md" style={{ flex: 1 }} onPress={() => navigation.navigate('AddCard', { tripId: data.trip.id, mode: 'card' })} />
-            <PrimaryButton label="TikTok / IG" icon="link" variant="secondary" size="md" style={{ flex: 1 }} onPress={() => navigation.navigate('AddCard', { tripId: data.trip.id, mode: 'link' })} />
+            <TourTarget id="groupDeck.paste" style={{ flex: 1 }}>
+              <PrimaryButton label="TikTok / IG" icon="link" variant="secondary" size="md" onPress={() => navigation.navigate('AddCard', { tripId: data.trip.id, mode: 'link' })} />
+            </TourTarget>
           </View>
         </View>
       </Card>
@@ -115,6 +120,7 @@ export default function GroupDeckScreen({ navigation, route }: RootScreenProps<'
       </Card>
 
       <SectionTitle title="Where the crew agrees" />
+      <TourTarget id="groupDeck.agree">
       <Card>
         {(Object.keys(consensus.agreementByCategory) as Category[]).map((c) => {
           const a = consensus.agreementByCategory[c]!;
@@ -133,6 +139,7 @@ export default function GroupDeckScreen({ navigation, route }: RootScreenProps<'
           );
         })}
       </Card>
+      </TourTarget>
 
       <InlineError tone="info" message="Votes are shown as totals only — nobody can see how you swiped." />
 
