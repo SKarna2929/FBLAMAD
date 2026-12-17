@@ -17,6 +17,7 @@ import { formatInstant } from '@/logic/dates';
 import type { RootScreenProps } from '@/navigation/types';
 import { confirmAction } from '@/services/dialog';
 import { haptic } from '@/services/haptics';
+import { authMode } from '@/services/authService';
 import { createDecisionWithin, deleteDecision, lockNow, reopen } from '@/services/itineraryService';
 import { errorMessage } from '@/services/me';
 import { Validator } from '@/services/validator';
@@ -26,13 +27,15 @@ import { nameOf, useDecisions, useTripData } from '@/viewmodels/useTripData';
 
 const MIN = 60_000;
 const PRESETS = [
-  { label: '1 min (demo)', ms: MIN },
+  // A one-minute deadline exists only for presenting in Demo mode, never in the real app.
+  ...(authMode === 'demo' ? [{ label: '1 min (demo)', ms: MIN }] : []),
   { label: '10 min', ms: 10 * MIN },
   { label: '1 hour', ms: 60 * MIN },
   { label: '1 day', ms: 24 * 60 * MIN },
   { label: '3 days', ms: 3 * 24 * 60 * MIN },
   { label: '1 week', ms: 7 * 24 * 60 * MIN },
 ];
+const DEFAULT_PRESET = PRESETS.findIndex((p) => p.label === '1 day');
 
 /**
  * Ghost Prevention: put a deadline on a question. Before it: a countdown. After it: anyone who
@@ -46,7 +49,7 @@ export default function DecisionScreen({ navigation, route }: RootScreenProps<'D
   const entry = route.params.decisionId ? decisions.get(route.params.decisionId) : undefined;
   const item = route.params.subjectType === 'item' ? data?.items.find((i) => i.id === route.params.refId) : undefined;
   const [title, setTitle] = useState(item ? `${item.title} — are you in?` : 'Finish swiping the deck');
-  const [preset, setPreset] = useState(3);
+  const [preset, setPreset] = useState(DEFAULT_PRESET);
   const [error, setError] = useState<string | null>(null);
 
   if (!data) return null;

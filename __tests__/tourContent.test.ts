@@ -28,7 +28,7 @@ test('the intro has 6 steps, starting with a welcome that points at nothing', ()
   const intro = tipSet('intro')!;
   expect(intro.steps).toHaveLength(6);
   expect(intro.steps[0].target).toBeUndefined();
-  expect(intro.steps.slice(1).map((s) => s.target)).toEqual(['trips.newTrip', 'trips.join', 'trips.samples', 'tabs.bar', 'tabs.profile']);
+  expect(intro.steps.slice(1).map((s) => s.target)).toEqual(['trips.newTrip', 'trips.join', 'trips.menu', 'tabs.bar', 'tabs.profile']);
 });
 
 test.each(TIP_SETS.filter((s) => s.id !== 'intro').map((s) => [s.id, s] as const))('%s has 2–4 steps (or 1 where allowed)', (id, set) => {

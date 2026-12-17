@@ -19,7 +19,7 @@ export const TIP_SETS: TipSet[] = [
       tip(undefined, 'Welcome to Together We Go', 'Plan trips with your crew in one place: ideas, plans, money and memories. Here’s a 30-second look around.', 'crew'),
       tip('trips.newTrip', 'Start a trip', 'Tap here to pick a place and dates. Then invite your crew to plan it with you.', 'destination'),
       tip('trips.join', 'Join a friend’s trip', 'Got an invite code? Type it here and you’re in the trip with everyone else.', 'joinCode'),
-      tip('trips.samples', 'Look around first', 'Open the sample trips to see every stage: Dream, Plan, Go and Remember.', 'stages'),
+      tip('trips.menu', 'Everything in one place', 'New trip, join with a code, your profile and help are all in this menu.', 'stages'),
       tip('tabs.bar', 'Everything in five tabs', 'Trips, Plan, Budget, Feed and your profile. The tabs follow the trip you have open.', 'tabs'),
       tip('tabs.profile', 'Replay this anytime', 'Open your profile, then Help & features, to watch this tour again or turn tips back on.', 'replay'),
     ],

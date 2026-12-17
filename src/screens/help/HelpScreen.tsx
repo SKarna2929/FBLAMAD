@@ -11,6 +11,7 @@ import type { AvatarBubble } from '@/models';
 import type { RootScreenProps } from '@/navigation/types';
 import { useToastStore } from '@/stores/toastStore';
 import { useTourStore } from '@/stores/tourStore';
+import { features } from '@/config/features';
 import { useTheme } from '@/theme/theme';
 
 /**
@@ -142,9 +143,9 @@ const ITEMS: Item[] = [
 ];
 
 const STEPS = [
-  ['Create or join', 'Make a trip and share its code, or join with a friend’s code. Sample trips show every stage.'],
+  ['Create or join', 'Make a trip and share its code, or join with a friend’s code.'],
   ['Shape it together', 'Swipe the deck, set a private budget, and add your needs.'],
-  ['Lock it in', 'The organizer closes the deck; schedule the matches, find flights and a place to stay, and set deadlines.'],
+  ['Lock it in', 'The organizer closes the deck; schedule the matches, add where you’ll stay, and set deadlines.'],
   ['Go & remember', 'Log expenses, post memories, share the recap, settle up.'],
 ];
 
@@ -188,7 +189,7 @@ export default function HelpScreen({ navigation }: RootScreenProps<'Help'>) {
         ))}
       </Card>
 
-      {ITEMS.map((h) => {
+      {ITEMS.filter((h) => features.booking || h.keyword !== 'Travel booking').map((h) => {
         const [c0, c1] = bubbleFor(h.bubble).colors;
         return (
           <Card key={h.keyword} style={{ marginBottom: 12 }}>

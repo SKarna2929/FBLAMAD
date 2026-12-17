@@ -2,7 +2,7 @@
 
 FBLA 2026-27 **Mobile Application Development** entry.
 Android / iOS (Expo Go or EAS build) · Expo SDK 58 · React Native 0.88 · TypeScript (strict) ·
-offline-first SQLite + Supabase sync · 474 Jest tests.
+offline-first SQLite + Supabase sync · 468 Jest tests.
 
 > Group trips fail in four predictable ways: the loudest voice decides, money gets awkward, someone
 > ghosts, and the memories scatter. Together We Go is **one trip that moves through four stages —
@@ -18,7 +18,6 @@ offline-first SQLite + Supabase sync · 474 Jest tests.
 | Communication | **Feed** — the trip's group chat with one pinned announcement · **Ghost Prevention** deadlines that auto-opt-out silent members | Feed · deadline pills |
 | Scheduling | **Itinerary** with semantic validation (trip dates, overlaps, travel time between real coordinates) · **Ripple Effect** when a plan is cancelled | Plan → Itinerary |
 | Budgeting | Wallet-style **Budgeting** tab: your share, spend-by-day chart against your comfort zone, category donut, transactions by day · **Quiet Budget** (private cap → shared tier) · splits to the cent · **Receipt scanning** (snap a receipt; the exact total, tax, tip and items are read on the phone and filled in for you to check) · **QR bill joining** · **Settle Up** in ≤ N−1 payments | Budget |
-| Travel booking | A **booking section** per trip with its own tabs — **Explore · Flights · Stays · Saved**. Flights: one compact search field that opens a 3-step search (where → when → who), then results with stops, times, fares, layovers and time zones. Stays: a calm list **or** a full map of price tags (floating List / Map switch); tapping a tag slides up a preview. Hearts keep a private shortlist; Add to plan shares a choice with the crew. *Sample listings in this build — nothing is booked or paid.* | Trip page → Getting there · Where you'll stay |
 | Organization | Shared packing list with assignees and a progress ring · booking details (check-in/out, confirmation codes) | Feed → Checklist · items |
 | Trip management | Trips, organizer/traveler roles, 6-character invite codes, lifecycle home with Upcoming / Ongoing / Past | Trips |
 | Planning → completion | Stage-morphing trip page; **Story Board** sorted by day and place; **Trip Burn** auto-deletes sensitive data | Trip page |
@@ -39,13 +38,12 @@ npm start          # scan the QR code with the Expo Go app (SDK 58)
 The app is connected to a Supabase project, so accounts are real and persist, and **join codes work
 across phones** (see [Online accounts and trips](#online-accounts-and-trips-supabase)). For the venue
 backup plan, `EXPO_PUBLIC_FORCE_DEMO=1 npm start` runs **Demo mode**: accounts and trips live on the
-phone, so it works with zero signal. After signing up, tap **Explore 4 sample trips**: you get one
-trip in each stage. Several demo travelers on one phone share the same device database, so you can
-sign out, create a second traveler, and **join a trip by its code** to see multi-user collaboration.
+phone, so it works with zero signal. Several demo travelers on one phone share the same device
+database, so they can join each other's trips by code. Demo mode is a developer switch only; the app
+never shows it otherwise.
 
-**Before a presentation:** Profile → Display & accessibility → **Reset sample trips**. This restarts
-the demo timers. The Rome "Villa pool day" deadline expires 90 seconds after a reset. See
-[`docs/demo-script.md`](docs/demo-script.md).
+The app ships with **no sample or made-up data**: every trip, person and price is real. To prepare a
+presentation, see [`docs/demo-script.md`](docs/demo-script.md).
 
 ## Online accounts and trips (Supabase)
 
@@ -64,7 +62,7 @@ and offline-safe, and syncs when a connection is available (the banner says what
 ## Quality checks
 
 ```powershell
-npm test               # 474 tests (pure logic, booking, receipts, guided tour, database security on real Postgres, sync, licenses, safety guards)
+npm test               # 468 tests (pure logic, booking, receipts, guided tour, database security on real Postgres, sync, licenses, safety guards)
 npm run typecheck      # strict TypeScript, tests included
 npm run lint           # ESLint 9 + Expo + React Compiler rules
 npx expo export --platform android   # full production bundle
@@ -89,7 +87,6 @@ src/
   stores/        Zustand: auth, profile, settings (incl. accessibility), toasts, flight draft, saved
   screens/       trips · plan · money · feed · remember · profile · auth · help
   components/    design system (SwipeDeck, TripCard, Sheet, CountdownPill, …)
-  demo/seed.ts   four sample trips, dates relative to "now"
 __tests__/       Jest suites
 docs/            planning + judge-facing documents
 supabase/migrations/  database tables, row level security, join_trip, Trip Burn job
@@ -124,9 +121,9 @@ design/icon.svg  app icon source
   project; the two-phone check in `docs/supabase-setup.md` is the end-to-end test to run before a demo.
 - Sign-in is email and password. Google sign-in isn't set up yet.
 - Deadline reminders are in-app countdowns; there are no push notifications.
-- Flight and stay results are **sample data** generated on the phone (fictional airlines and properties),
-  so the feature works offline at the venue. "Add to plan" records a choice for the group; it does not
-  book or pay. A real provider would plug in behind `BookingProvider` through our own server.
+- Flights and stays are **hidden** (`src/config/features.ts`) until the search uses real prices. The
+  screens are built, but their provider still generates sample results, and a test keeps the feature
+  off while that's true. A real provider plugs in behind `BookingProvider` through our own server.
 - The stay map uses Apple Maps on iPhone and Google Maps on Android, and works in Expo Go. A standalone
   Android build with no Google Maps key (`app.json` → `android.config.googleMaps.apiKey`) shows a built-in
   map preview instead, so the screen never comes up blank.

@@ -4,14 +4,9 @@ import { flightItemDraft } from '@/logic/flightBooking';
 import { stayNights, stayTotalCents } from '@/logic/staySearch';
 import { saveItem, validateItem } from '@/services/itineraryService';
 import { ActionError } from '@/services/me';
-import type { BookingProvider } from './provider';
-import { sampleProvider } from './sampleProvider';
+import { bookingProvider } from './active';
 
-/**
- * The provider the app searches with. It is the sample provider until a real travel API sits
- * behind our own server; swapping it is a one-line change here.
- */
-export const bookingProvider: BookingProvider = sampleProvider;
+export { bookingProvider };
 
 /**
  * Puts a chosen stay on the trip's plan as a proposed lodging item, so the crew can see it, weigh

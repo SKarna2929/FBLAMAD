@@ -10,9 +10,6 @@ import { TopBar } from '@/components/TopBar';
 import { useDataStore } from '@/data/session';
 import { formatInstant } from '@/logic/dates';
 import type { RootScreenProps } from '@/navigation/types';
-import { confirmAction } from '@/services/dialog';
-import { hasSampleTrips, loadSampleTrips, resetSampleTrips } from '@/services/demoService';
-import { haptic } from '@/services/haptics';
 import { Appearance, TextSize, useSettingsStore } from '@/stores/settingsStore';
 import { toast } from '@/stores/toastStore';
 import { useTheme } from '@/theme/theme';
@@ -37,16 +34,7 @@ export default function PreferencesScreen(_props: RootScreenProps<'Preferences'>
   const online = useDataStore((d) => d.online);
   const pending = useDataStore((d) => d.pending);
   const lastSyncedAt = useDataStore((d) => d.lastSyncedAt);
-  const ready = useDataStore((d) => d.ready);
-  const samples = ready && hasSampleTrips();
   const easy = s.multiGen;
-
-  const reset = async () => {
-    if (!(await confirmAction('Reset sample trips?', 'The four sample trips are rebuilt with fresh dates and timers (including the 90-second deadline demo). Your own trips aren’t touched.', 'Reset'))) return;
-    resetSampleTrips();
-    haptic.success();
-    toast('Sample trips reset.', { tone: 'success' });
-  };
 
   return (
     <Screen>
@@ -119,20 +107,6 @@ export default function PreferencesScreen(_props: RootScreenProps<'Preferences'>
         <ListRow icon={mode === 'demo' ? 'phone-portrait-outline' : 'cloud-done-outline'} label={mode === 'demo' ? 'Demo mode · saved on this phone' : 'Cloud sync'} sublabel={mode === 'demo' ? 'Works with zero signal. Nothing leaves this phone.' : online ? (pending ? `${pending} changes uploading` : lastSyncedAt ? `Synced ${formatInstant(lastSyncedAt)}` : 'Connected') : `Offline · ${pending} changes waiting`} />
         <Divider />
         <ListRow icon="server-outline" label="Stored in SQLite on this phone" sublabel="Everything opens instantly and works offline." />
-        <Divider />
-        {samples ? (
-          <ListRow icon="refresh-outline" label="Reset sample trips" sublabel="Fresh dates and demo timers" onPress={reset} />
-        ) : (
-          <ListRow
-            icon="sparkles-outline"
-            label="Load sample trips"
-            sublabel="One trip for each stage: Dream, Plan, Go, Remember"
-            onPress={() => {
-              loadSampleTrips();
-              toast('Sample trips loaded.', { tone: 'success' });
-            }}
-          />
-        )}
       </Card>
     </Screen>
   );

@@ -33,13 +33,6 @@ const SECTIONS: { title: string; rows: [string, string][] }[] = [
     ],
   },
   {
-    title: 'Sample travel data',
-    rows: [
-      ['Flights and stays', 'Made up on the phone for the demo. Airlines, flight numbers, hotels and rentals are fictional; nothing is booked or paid.'],
-      ['Airport codes', 'Public IATA three-letter codes and coordinates'],
-    ],
-  },
-  {
     title: 'Trademarks',
     rows: [
       ['Instagram', 'A trademark of Meta Platforms, Inc. Used only to name the share destination.'],

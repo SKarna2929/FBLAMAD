@@ -4,7 +4,6 @@ import { create } from 'zustand';
 import { getSupabase, isSupabaseConfigured } from '@/config/supabase';
 import type { AppUser } from '@/models';
 import { newId } from '@/services/ids';
-import { isSamplePath } from '@/demo/samplePaths';
 import { cacheNameFor } from './cacheName';
 import { DocStore } from './docStore';
 import { createSyncBackend } from './supabaseBackend';
@@ -73,7 +72,6 @@ export function openSession(user: AppUser): Promise<DocStore> {
         (q) => persistence.saveQueue(q),
         (s) => useDataStore.setState({ pending: s.pending, lastSyncedAt: s.lastSyncedAt, lastError: s.lastError }),
         newId,
-        isSamplePath,
       );
       sync.loadQueue(await persistence.loadQueue());
       store.setHooks({ persist: persistence.write, onLocalWrite: sync.record, isPending: sync.isPending });
