@@ -18,6 +18,8 @@
       }
     },
     "extra": {
+      "supabaseUrl": "https://frrobzoefteuidzgeccp.supabase.co",
+      "supabaseKey": "sb_publishable_KOXqJk64eeJJw-b5XCzoZQ_lgL_B0ln",
       "firebaseApiKey": "FIREBASE_API_KEY_PLACEHOLDER",
       "firebaseAuthDomain": "FIREBASE_AUTH_DOMAIN_PLACEHOLDER",
       "firebaseProjectId": "FIREBASE_PROJECT_ID_PLACEHOLDER",

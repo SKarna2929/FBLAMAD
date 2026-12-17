@@ -55,6 +55,8 @@ written by the team. Prices in the catalogs are rough estimates for planning, no
 | `@expo/metro-runtime` | 58.0.17 | MIT |
 | `@expo/vector-icons` | 15.1.1 | MIT |
 | `@react-native-async-storage/async-storage` | 2.2.0 | MIT |
+| `@supabase/supabase-js` | 2.120.1 | MIT · Supabase client (accounts, database, live updates) |
+| `react-native-url-polyfill` | 4.0.0 | MIT · full URL support the Supabase client needs on phones |
 | `@react-native-community/netinfo` | 12.0.1 | MIT |
 | `@react-navigation/bottom-tabs` | 7.21.0 | MIT |
 | `@react-navigation/elements` | 2.9.45 | MIT |
