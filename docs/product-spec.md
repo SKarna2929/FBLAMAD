@@ -1,5 +1,9 @@
 # Together We Go — Product Specification
 
+> **Backend update (Dec 2026):** this plan was written when the cloud backend was Firebase. The app now uses
+> Supabase (Postgres + row level security); Firestore rules and TTL below map to `supabase/migrations/`.
+> Current design: [`architecture.md`](architecture.md) and [`supabase-setup.md`](supabase-setup.md).
+
 FBLA 2026-27 Mobile Application Development · topic **"Together We Go: Group Trip Planner"**.
 Planning document for Phases 2-9 (companion: [`roadmap.md`](./roadmap.md)). Vocabulary follows `src/`:
 **screens → stores (Zustand ViewModels) → services/repositories → Firebase/SQLite**, pure-TS `models/` + `logic/` + `validator.ts`

@@ -11,8 +11,8 @@ no server has been written or deployed. Each section says which it is.
 |---|---|---|
 | App | Expo SDK 58, React Native, strict TypeScript, Zustand, MVVM | Same |
 | On-device data | DocStore over SQLite, write-ahead outbox, keystore for private caps | Same, plus a pull cursor and per-document versions |
-| Backend | Firebase Auth + Firestore + security rules (keys not yet added — demo mode) | API service on PostgreSQL + Redis behind a gateway |
-| Sync | Outbox → Firestore, last-write-wins on `updatedAt` | Outbox → `/v1/sync/push`, cursor pull, versioned conflict rules |
+| Backend | Supabase Auth + Postgres with row level security (live project; demo mode as offline fallback) | API service on PostgreSQL + Redis behind a gateway |
+| Sync | Outbox → Supabase, live updates + periodic catch-up, last-write-wins on `updatedAt` | Outbox → `/v1/sync/push`, cursor pull, versioned conflict rules |
 | CI | `.github/workflows/ci.yml` (lint, typecheck, tests, Android bundle, tagged EAS build) | Plus backend pipeline, staged deploys, store submission |
 | Monitoring | Error boundaries, console | Sentry, OpenTelemetry, structured logs, SLO alerts |
 
@@ -537,7 +537,9 @@ export async function drain(now = Date.now()): Promise<void> {
 
 ---
 
-## 5. Migration from Firebase *(plan)*
+## 5. Moving to a dedicated API *(plan)*
+
+> Written when the app ran on Firebase. Phase 0 is done on Supabase instead; the phases below apply the same way from Supabase.
 
 | Phase | Work | Exit test |
 |---|---|---|
@@ -632,7 +634,8 @@ page, and a runbook per alert.
 - [x] Budget maths safe on empty and corrupt data, with tests
 - [x] CI workflow in the repository
 - [ ] Run the app on physical Android and iOS phones; walk the demo script
-- [ ] Real Firebase keys; `firestore.rules` deployed and tested with two phones
+- [x] Online accounts on Supabase; row level security deployed and tested on real Postgres
+- [ ] Two-phone check from `docs/supabase-setup.md` run before the competition
 - [ ] Push the repository to GitHub so CI runs; add `EXPO_TOKEN`
 - [ ] Sentry in the app (needs a Sentry project and DSN)
 - [ ] Maestro end-to-end flows in CI

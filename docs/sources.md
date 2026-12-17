@@ -13,8 +13,8 @@ Standards, platform documentation and background reading used while designing an
 ## Platform & data
 - Expo SDK documentation — SQLite, SecureStore, Camera (barcode scanning), ImagePicker,
   ImageManipulator, Sharing, IntentLauncher, FileSystem. https://docs.expo.dev/
-- Firebase, *Cloud Firestore Security Rules* and *Time-to-live (TTL) policies*. https://firebase.google.com/docs/firestore
-- Firebase, *Authentication with Google on Expo / React Native*. https://firebase.google.com/docs/auth
+- Supabase, *Row Level Security*, *Using Supabase with Expo React Native* and *Cron*. https://supabase.com/docs
+- PostgreSQL, *Row Security Policies*. https://www.postgresql.org/docs/current/ddl-rowsecurity.html
 - Meta for Developers, *Sharing to Stories* (Android intent `com.instagram.share.ADD_TO_STORY`). https://developers.facebook.com/docs/instagram-platform/sharing-to-stories/
 - WhatsApp Help Center, *How to use click to chat* (`https://wa.me/?text=` share links). https://faq.whatsapp.com/5913398998672934
 - X Developer Platform, *Web Intents* (`https://twitter.com/intent/tweet?text=`). https://developer.x.com/en/docs/x-for-websites/tweet-button/guides/web-intent
