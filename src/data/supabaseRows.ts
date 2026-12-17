@@ -28,7 +28,7 @@ export function refFor(path: string): RowRef | null {
   return null;
 }
 
-/** Firestore-style JSON clean: drops undefined, guarantees a numeric `updatedAt`. */
+/** JSON clean: drops undefined, guarantees a numeric `updatedAt`. */
 function clean(data: Doc): Doc & Record<string, unknown> {
   const out = JSON.parse(JSON.stringify(data)) as Doc & Record<string, unknown>;
   if (typeof out.updatedAt !== 'number') out.updatedAt = 0;

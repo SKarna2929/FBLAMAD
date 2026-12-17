@@ -189,6 +189,17 @@ describe('trip documents', () => {
     await denied(put(B, 'messages', 'm3', { authorUid: B, text: 'x'.repeat(501) }));
     await denied(put(B, 'messages', 'm1', { authorUid: B, text: 'edited' }));
   });
+  test('Trip Burn: the server deletes posts whose time is up, and only those', async () => {
+    await join(B);
+    await put(B, 'posts', 'old', { authorUid: B, expireAtMs: 1000 });
+    await put(B, 'posts', 'later', { authorUid: B, expireAtMs: 4102444800000 });
+    await put(B, 'posts', 'kept', { authorUid: B });
+    await put(B, 'items', 'i1', { title: 'x', expireAtMs: 1000 });
+    await denied(h.as(B, 'select burn_expired_posts()'));
+    await h.admin('select burn_expired_posts()');
+    const left = await h.admin("select coll, id from trip_docs where coll in ('posts','items') order by coll, id");
+    expect(left).toEqual([{ coll: 'items', id: 'i1' }, { coll: 'posts', id: 'kept' }, { coll: 'posts', id: 'later' }]);
+  });
   test('posts: thumbnails are capped; the organizer may edit or remove any post', async () => {
     await denied(put(B, 'posts', 'p1', { authorUid: B, thumbBase64: 'x'.repeat(140001) }));
     await put(B, 'posts', 'p1', { authorUid: B, thumbBase64: null, caption: 'a' });

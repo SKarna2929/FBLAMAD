@@ -1,16 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 
-import { getFirebase, isFirebaseConfigured } from '@/config/firebase';
+import { getSupabase, isSupabaseConfigured } from '@/config/supabase';
 import { parseProfile } from '@/logic/profile';
 import type { TravelerProfile } from '@/models';
 
 /**
  * Traveler profile repository.
  *
- * Every profile is cached on-device first (instant start-up, works offline), then merged
- * into Firestore at users/{uid} when Firebase is configured. Data read back from either
- * source goes through `parseProfile`, so a corrupt or tampered record can't crash the UI.
+ * Every profile is cached on-device first (instant start-up, works offline), then saved to the
+ * `profiles` table when online. Trip mates can read it (name, avatar, vibes, pace; never the
+ * email), and only its owner can change it. Data read back from either source goes through
+ * `parseProfile`, so a corrupt or tampered record can't crash the UI.
  */
 const cacheKey = (uid: string) => `twg_profile_v1_${uid}`;
 
@@ -26,15 +26,11 @@ export const profileService = {
 
   /** Remote copy wins only when it's newer than the cache. */
   async loadRemote(uid: string): Promise<TravelerProfile | null> {
-    if (!isFirebaseConfigured) return null;
+    if (!isSupabaseConfigured) return null;
     try {
-      const snap = await getDoc(doc(getFirebase().db, 'users', uid));
-      if (!snap.exists()) return null;
-      const data = snap.data();
-      return parseProfile(
-        { ...data, updatedAt: data.profileUpdatedAtMs, createdAt: data.profileCreatedAtMs },
-        uid,
-      );
+      const { data, error } = await getSupabase().from('profiles').select('data').eq('uid', uid).maybeSingle();
+      if (error || !data?.data) return null;
+      return parseProfile(data.data, uid);
     } catch {
       return null;
     }
@@ -42,21 +38,18 @@ export const profileService = {
 
   async save(profile: TravelerProfile): Promise<void> {
     await AsyncStorage.setItem(cacheKey(profile.uid), JSON.stringify(profile));
-    if (!isFirebaseConfigured) return;
+    if (!isSupabaseConfigured) return;
     try {
-      await setDoc(
-        doc(getFirebase().db, 'users', profile.uid),
-        {
-          displayName: profile.displayName,
-          avatar: profile.avatar,
-          vibes: profile.vibes,
-          pace: profile.pace,
-          profileCreatedAtMs: profile.createdAt,
-          profileUpdatedAtMs: profile.updatedAt,
-          updatedAt: serverTimestamp(),
-        },
-        { merge: true },
-      );
+      const data = {
+        uid: profile.uid,
+        displayName: profile.displayName,
+        avatar: profile.avatar,
+        vibes: profile.vibes,
+        pace: profile.pace,
+        createdAt: profile.createdAt,
+        updatedAt: profile.updatedAt,
+      };
+      await getSupabase().from('profiles').upsert({ uid: profile.uid, data, updated_at: profile.updatedAt }, { onConflict: 'uid' });
     } catch {
       // Offline: the cached copy is authoritative until the next successful save.
     }

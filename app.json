@@ -20,12 +20,6 @@
     "extra": {
       "supabaseUrl": "https://frrobzoefteuidzgeccp.supabase.co",
       "supabaseKey": "sb_publishable_KOXqJk64eeJJw-b5XCzoZQ_lgL_B0ln",
-      "firebaseApiKey": "FIREBASE_API_KEY_PLACEHOLDER",
-      "firebaseAuthDomain": "FIREBASE_AUTH_DOMAIN_PLACEHOLDER",
-      "firebaseProjectId": "FIREBASE_PROJECT_ID_PLACEHOLDER",
-      "firebaseStorageBucket": "FIREBASE_STORAGE_BUCKET_PLACEHOLDER",
-      "firebaseMessagingSenderId": "FIREBASE_MESSAGING_SENDER_ID_PLACEHOLDER",
-      "firebaseAppId": "FIREBASE_APP_ID_PLACEHOLDER",
       "googleExpoClientId": "",
       "googleAndroidClientId": "",
       "googleWebClientId": "",

@@ -1,21 +1,24 @@
 import NetInfo from '@react-native-community/netinfo';
 import { create } from 'zustand';
 
-import { getFirebase, isFirebaseConfigured } from '@/config/firebase';
+import { getSupabase, isSupabaseConfigured } from '@/config/supabase';
 import type { AppUser } from '@/models';
 import { newId } from '@/services/ids';
+import { cacheNameFor } from './cacheName';
 import { DocStore } from './docStore';
-import { FirestoreSync } from './firestoreSync';
+import { createSyncBackend } from './supabaseBackend';
+import { SupabaseSync } from './supabaseSync';
 import { openSqlitePersistence, Persistence } from './sqlitePersistence';
 
 /**
  * Data session: opens the on-device database for the signed-in user and, in cloud mode,
- * starts syncing it with Firestore.
+ * starts syncing it with Supabase.
  *
  *   Demo mode   one shared device database plays the role of "the cloud", so several demo
  *               travelers on the same phone can create and join each other's trips — with
  *               zero network (the venue backup plan).
- *   Cloud mode  a per-user SQLite cache + outbox, synced with Firestore.
+ *   Cloud mode  a per-user SQLite cache + outbox, synced with Supabase (row level security
+ *               on the server decides what each person can read and change).
  */
 
 export interface DataState {
@@ -32,7 +35,7 @@ export interface DataState {
 export const useDataStore = create<DataState>(() => ({
   store: null,
   uid: null,
-  mode: isFirebaseConfigured ? 'cloud' : 'demo',
+  mode: isSupabaseConfigured ? 'cloud' : 'demo',
   ready: false,
   online: true,
   pending: 0,
@@ -44,7 +47,7 @@ interface Session {
   uid: string;
   store: DocStore;
   persistence: Persistence;
-  sync: FirestoreSync | null;
+  sync: SupabaseSync | null;
   stopNet: () => void;
 }
 
@@ -56,15 +59,15 @@ export function openSession(user: AppUser): Promise<DocStore> {
   if (opening) return opening;
   opening = (async () => {
     await closeSession();
-    const cloud = isFirebaseConfigured;
-    const persistence = await openSqlitePersistence(cloud ? `twg-cache-${safe(user.uid)}.db` : 'twg-demo.db');
+    const cloud = isSupabaseConfigured;
+    const persistence = await openSqlitePersistence(cacheNameFor(cloud ? 'cloud' : 'demo', user.uid));
     const store = new DocStore();
     store.hydrate(await persistence.load());
 
-    let sync: FirestoreSync | null = null;
+    let sync: SupabaseSync | null = null;
     if (cloud) {
-      sync = new FirestoreSync(
-        getFirebase().db,
+      sync = new SupabaseSync(
+        createSyncBackend(getSupabase()),
         store,
         (q) => persistence.saveQueue(q),
         (s) => useDataStore.setState({ pending: s.pending, lastSyncedAt: s.lastSyncedAt, lastError: s.lastError }),
@@ -108,15 +111,11 @@ export function getStore(): DocStore {
   return session.store;
 }
 
-export function getSync(): FirestoreSync | null {
+export function getSync(): SupabaseSync | null {
   return session?.sync ?? null;
 }
 
 /** Writes any buffered changes to disk now (before a reset or sign-out). */
 export async function flushToDisk(): Promise<void> {
   await session?.persistence.flush();
-}
-
-function safe(uid: string): string {
-  return uid.replace(/[^A-Za-z0-9_-]/g, '_');
 }

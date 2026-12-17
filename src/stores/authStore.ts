@@ -8,8 +8,8 @@ import { authMode, AuthMode, authService, AuthError } from '@/services/authServi
  *
  * Separation of concerns:
  *   - Views trigger actions here (signIn, signUp, …) and read state.
- *   - This store calls the AuthBackend (Firebase, or on-device Demo mode).
- *   - Firebase types never leak above this layer.
+ *   - This store calls the AuthBackend (Supabase, or on-device Demo mode).
+ *   - Supabase types never leak above this layer.
  */
 
 interface AuthState {

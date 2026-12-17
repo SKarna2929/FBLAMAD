@@ -5,8 +5,7 @@ import { paths } from './paths';
 import { fromRow, refFor, RowRef, toRow } from './supabaseRows';
 
 /**
- * Supabase ⇄ device sync (online mode only). Same public surface as the old Firestore sync, so
- * the rest of the app is unchanged.
+ * Supabase ⇄ device sync (online mode only).
  *
  *   down: on start, load my trips and everything in them (dropping trips I'm no longer on), then
  *         follow live changes. Row level security means the server only ever sends my trips.

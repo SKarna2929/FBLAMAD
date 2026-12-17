@@ -84,7 +84,6 @@ written by the team. Prices in the catalogs are rough estimates for planning, no
 | `expo-sqlite` | 58.0.15 | MIT |
 | `expo-status-bar` | 58.0.4 | MIT |
 | `expo-web-browser` | 58.0.7 | MIT |
-| `firebase` | 13.2.0 | Apache-2.0 |
 | `react` | 19.3.0 | MIT |
 | `react-dom` | 19.3.0 | MIT |
 | `react-native` | 0.88.1 | MIT |

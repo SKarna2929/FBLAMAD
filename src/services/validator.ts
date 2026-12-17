@@ -62,7 +62,7 @@ export const Validator = {
     return null;
   },
 
-  /** 8+ chars, at least one letter and one digit. Matches Firebase Auth minimums. */
+  /** 8+ chars, at least one letter and one digit. Stricter than the server’s own minimum. */
   password(v: string | null | undefined): string | null {
     const req = Validator.required(v, 'Password');
     if (req) return req;

@@ -1,5 +1,5 @@
 import { ChildProcess, fork } from 'child_process';
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 
 /**
@@ -11,7 +11,13 @@ export const A = '00000000-0000-4000-8000-00000000000a';
 export const B = '00000000-0000-4000-8000-00000000000b';
 export const C = '00000000-0000-4000-8000-00000000000c';
 
-const MIGRATION = readFileSync(join(__dirname, '..', '..', 'supabase', 'migrations', '20261217000000_init.sql'), 'utf8');
+const MIGRATIONS_DIR = join(__dirname, '..', '..', 'supabase', 'migrations');
+/** Every migration, in order — the same sequence the live project runs. */
+const MIGRATION = readdirSync(MIGRATIONS_DIR)
+  .filter((f) => f.endsWith('.sql'))
+  .sort()
+  .map((f) => readFileSync(join(MIGRATIONS_DIR, f), 'utf8'))
+  .join('\n');
 
 const SUPABASE_STUB = `
   create role anon nologin;
