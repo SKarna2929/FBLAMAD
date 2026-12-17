@@ -2,6 +2,7 @@ import type { Doc, SyncOp } from '@/models';
 import { DocStore } from '@/data/docStore';
 import { fromRow, refFor, RowRef, toRow, type RowTable } from '@/data/supabaseRows';
 import { RemoteChange, SupabaseSync, SyncBackend } from '@/data/supabaseSync';
+import { isSamplePath } from '@/demo/samplePaths';
 
 type Row = Record<string, unknown>;
 const key = (ref: RowRef) => JSON.stringify(ref);
@@ -32,12 +33,18 @@ class FakeBackend implements SyncBackend {
     this.sent.push(`del ${key(ref)}`);
     this.rows.delete(key(ref));
   }
+  /** When set, reads return a snapshot taken now but only after the gate opens (a slow network). */
+  gate: Promise<void> | null = null;
   async fetchTrips() {
     this.fail();
-    return [...this.rows.values()].filter((r) => r.ref.table === 'trips').map((r) => r.row);
+    const snap = [...this.rows.values()].filter((r) => r.ref.table === 'trips').map((r) => r.row);
+    if (this.gate) await this.gate;
+    return snap;
   }
   async fetchTripDocs(tripIds: string[]) {
-    return [...this.rows.values()].filter((r) => r.ref.table === 'trip_docs' && tripIds.includes((r.ref as { tripId: string }).tripId)).map((r) => r.row);
+    const snap = [...this.rows.values()].filter((r) => r.ref.table === 'trip_docs' && tripIds.includes((r.ref as { tripId: string }).tripId)).map((r) => r.row);
+    if (this.gate) await this.gate;
+    return snap;
   }
   async getRow(ref: RowRef) {
     return this.rows.get(key(ref))?.row ?? null;
@@ -81,7 +88,7 @@ function setup(queue: SyncOp[] = []) {
   const store = new DocStore();
   let saved: SyncOp[] = queue;
   let n = 0;
-  const sync = new SupabaseSync(backend, store, (q) => (saved = q), () => undefined, () => `op${++n}`);
+  const sync = new SupabaseSync(backend, store, (q) => (saved = q), () => undefined, () => `op${++n}`, isSamplePath);
   sync.loadQueue(queue);
   store.setHooks({ onLocalWrite: sync.record, isPending: sync.isPending });
   return { backend, store, sync, saved: () => saved };
@@ -173,6 +180,24 @@ describe('download', () => {
     expect(t.store.get('trips/new')).toBeDefined();
     t.sync.stop();
   });
+  test('a trip or item saved while a catch-up is under way isn’t removed by that catch-up’s older list', async () => {
+    const t = setup();
+    t.backend.seed('trips/t1', trip());
+    t.sync.start('u1');
+    await settle();
+    let open!: () => void;
+    t.backend.gate = new Promise((r) => (open = r));
+    const catchUp = t.sync.refresh(); // reads the server before the new trip exists
+    t.store.set('trips/new', trip('new'));
+    t.store.set('trips/t1/items/i2', { id: 'i2', updatedAt: 5 } as Doc);
+    await settle(); // both uploads finish while the catch-up is still waiting
+    expect(t.saved()).toEqual([]);
+    open();
+    await catchUp;
+    expect(t.store.get('trips/new')).toBeDefined();
+    expect(t.store.get('trips/t1/items/i2')).toBeDefined();
+    t.sync.stop();
+  });
   test('live changes arrive: insert, update, delete', async () => {
     const t = setup();
     t.backend.seed('trips/t1', trip());
@@ -217,6 +242,34 @@ describe('download', () => {
     await settle();
     expect(t.store.get('trips/t2/items/i9')).toMatchObject({ title: 'Gion' });
     t.sync.stop();
+  });
+});
+
+describe('sample trips online', () => {
+  test('sample trips stay on the phone: never uploaded, never removed by catch-up', async () => {
+    const t = setup();
+    t.backend.seed('trips/t1', trip());
+    t.sync.start('u1');
+    await settle();
+    t.store.set('trips/sample-kyoto', trip('sample-kyoto'));
+    t.store.set('trips/sample-kyoto/swipes/anna_c1', { id: 'anna_c1', uid: 'anna', updatedAt: 1 } as Doc);
+    t.store.set('invites/KYTQ27', { id: 'KYTQ27', tripId: 'sample-kyoto', updatedAt: 1 } as Doc);
+    await settle();
+    expect(t.backend.sent).toEqual([]);
+    expect(t.saved()).toEqual([]);
+    await t.sync.refresh();
+    expect(t.store.get('trips/sample-kyoto')).toBeDefined();
+    expect(t.store.get('trips/sample-kyoto/swipes/anna_c1')).toBeDefined();
+    expect(t.store.get('trips/t1')).toBeDefined();
+    t.sync.stop();
+  });
+  test('isSamplePath matches only the sample trips and their codes', () => {
+    expect(isSamplePath('trips/sample-rome')).toBe(true);
+    expect(isSamplePath('trips/sample-rome/items/x')).toBe(true);
+    expect(isSamplePath('invites/RMEX26')).toBe(true);
+    expect(isSamplePath('trips/sample-romeo')).toBe(false);
+    expect(isSamplePath('trips/t1/items/sample-rome')).toBe(false);
+    expect(isSamplePath('invites/ABC123')).toBe(false);
   });
 });
 

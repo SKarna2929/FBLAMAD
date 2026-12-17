@@ -5,7 +5,7 @@ All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (incl
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**471 of 471 tests passed in 33 suites.**
+**474 of 474 tests passed in 33 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
@@ -620,7 +620,7 @@ physical phone before presenting.
 - ✅ undefined fields are dropped and a missing stamp becomes 0
 - ✅ invites keep only the trip id
 
-### `__tests__/supabaseSync.test.ts` — 14 tests
+### `__tests__/supabaseSync.test.ts` — 17 tests
 
 
 **upload**
@@ -632,10 +632,15 @@ physical phone before presenting.
 **download**
 - ✅ start loads my trips and everything in them, and drops trips I’m no longer on
 - ✅ a trip created on this phone but not uploaded yet is kept
+- ✅ a trip or item saved while a catch-up is under way isn’t removed by that catch-up’s older list
 - ✅ live changes arrive: insert, update, delete
 - ✅ remote delete of trip drops its tree
 - ✅ pending local write is not overwritten by remote
 - ✅ a trip that appears live (joined on another phone) brings its contents
+
+**sample trips online**
+- ✅ sample trips stay on the phone: never uploaded, never removed by catch-up
+- ✅ isSamplePath matches only the sample trips and their codes
 
 **online-only operations**
 - ✅ joinByCode returns null for unknown code

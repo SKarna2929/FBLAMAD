@@ -30,7 +30,10 @@ the app or this repo**. The app ignores such a key (it stays in Demo mode), and 
    your own email service under Authentication → Emails → SMTP Settings first.)
 2. **Authentication → Sign In / Providers → Email → Minimum password length: 8.**
    This matches the app's own rule (8+ characters with a letter and a number).
-3. Free projects **pause after about a week with no activity**. Before a presentation, open the
+3. **Forgot password** emails come from the same built-in sender, so for testers they only arrive once
+   you add your own email service (Authentication → Emails → SMTP Settings). Until then, testers should
+   use a password they'll remember.
+4. Free projects **pause after about a week with no activity**. Before a presentation, open the
    project in the dashboard; if it says *Paused*, press **Restore** (takes a minute or two).
 
 ## Starting over with a new project

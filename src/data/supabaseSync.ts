@@ -66,6 +66,8 @@ export class SupabaseSync {
   private uid: string | null = null;
   private trips = new Set<string>();
   private refreshing: Promise<void> | null = null;
+  /** Paths uploaded since the running catch-up read the server: its list is older than them. */
+  private sentSinceRead = new Set<string>();
   private lastSyncedAt: number | null = null;
   private lastError: string | null = null;
 
@@ -75,6 +77,8 @@ export class SupabaseSync {
     private saveQueue: (q: SyncOp[]) => void,
     private onStatus: (s: SyncStatus) => void,
     private newId: () => string,
+    /** Paths that never sync (sample trips): not uploaded, not removed by catch-up. */
+    private deviceOnly: (path: string) => boolean = () => false,
   ) {}
 
   /* ─────────── outbox ─────────── */
@@ -88,7 +92,7 @@ export class SupabaseSync {
 
   /** StoreHooks.onLocalWrite */
   record = (path: string, data: Doc | null): void => {
-    if (!refFor(path)) return; // device-only documents never leave the phone
+    if (!refFor(path) || this.deviceOnly(path)) return; // device-only documents never leave the phone
     this.queue = enqueue(this.queue, { id: this.newId(), path, op: data ? 'set' : 'delete', data, createdAt: Date.now() }, this.inFlight);
     this.saveQueue(this.queue);
     this.emit();
@@ -126,6 +130,7 @@ export class SupabaseSync {
         else await this.backend.upsert(ref, toRow(ref, op.data!));
       }
       this.queue = markSent(this.queue, op.id);
+      if (this.refreshing) this.sentSinceRead.add(op.path);
       this.lastSyncedAt = Date.now();
       this.lastError = null;
     } catch (e) {
@@ -172,6 +177,7 @@ export class SupabaseSync {
   /** Full catch-up: my trips, everything in them, and nothing I'm no longer allowed to see. */
   refresh(): Promise<void> {
     if (this.refreshing) return this.refreshing;
+    this.sentSinceRead = new Set();
     this.refreshing = (async () => {
       try {
         const rows = await this.backend.fetchTrips();
@@ -183,7 +189,8 @@ export class SupabaseSync {
             this.store.applyRemote(path, data);
           }
           for (const t of this.store.list<Doc>(paths.trips)) {
-            if (!ids.includes(t.id) && !this.isPending(paths.trip(t.id))) this.store.dropTree(paths.trip(t.id));
+            const path = paths.trip(t.id);
+            if (!ids.includes(t.id) && !this.keepsLocal(path)) this.store.dropTree(path);
           }
         });
         this.trips = new Set(ids);
@@ -215,11 +222,16 @@ export class SupabaseSync {
       if (!exact) return;
       for (const id of tripIds) {
         for (const p of this.store.paths(paths.trip(id))) {
-          if (p === paths.trip(id) || seen.has(p) || this.isPending(p) || !refFor(p)) continue;
+          if (p === paths.trip(id) || seen.has(p) || this.keepsLocal(p) || !refFor(p)) continue;
           this.store.applyRemote(p, null);
         }
       }
     });
+  }
+
+  /** A local document a catch-up must not remove even though the server's list lacks it. */
+  private keepsLocal(path: string): boolean {
+    return this.isPending(path) || this.sentSinceRead.has(path) || this.deviceOnly(path);
   }
 
   private onRemote = (c: RemoteChange): void => {
