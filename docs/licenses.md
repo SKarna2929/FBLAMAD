@@ -104,6 +104,7 @@ written by the team. Prices in the catalogs are rough estimates for planning, no
 | Package | Version | License |
 |---|---|---|
 | `@babel/core` | 7.29.13 | MIT |
+| `@electric-sql/pglite` | 0.6.3 | Apache-2.0 · real Postgres in-process, used only by the database security tests |
 | `@react-native/jest-preset` | 0.88.1 | MIT |
 | `@types/jest` | 30.0.0 | MIT |
 | `@types/react` | 19.3.0 | MIT |
