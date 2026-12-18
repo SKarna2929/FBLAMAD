@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { flightAt, LOGO_PX, PLANE_BOX, SPLASH_TAGLINE, splashTimeline } from '@/logic/splash';
+import { flightAt, LOGO_PX, PLANE_BOX, SPLASH_TAGLINE, splashTimeline, TRAIL, trailAt } from '@/logic/splash';
 import { isCalmMotion } from '@/theme/motion';
 import { sand } from '@/theme/colors';
 
@@ -29,7 +29,8 @@ export function BrandSplash({ ready, fontsReady, onVisible, onDone }: { ready: b
 
   const s = SPLASH_LOGO_DP / LOGO_PX;
   // Far enough along the heading that the plane leaves any screen, whichever corner it starts from.
-  const end = flightAt(1, Math.hypot(width, height));
+  const distance = Math.hypot(width, height);
+  const trailW = TRAIL.width * s;
 
   const shown = () => {
     if (visibleSent) return;
@@ -60,16 +61,27 @@ export function BrandSplash({ ready, fontsReady, onVisible, onDone }: { ready: b
         });
       };
       if (flightMs === 0) return fadeOut();
-      progress.value = withTiming(1, { duration: flightMs, easing: Easing.in(Easing.cubic) });
+      // Linear time: flightAt applies the take-off easing, for the plane and its trail alike.
+      progress.value = withTiming(1, { duration: flightMs, easing: Easing.linear });
       // The screen starts fading as the plane clears the logo, so the app is there when it's gone.
       setTimeout(fadeOut, flightMs * 0.62);
     }, wait);
     return () => clearTimeout(t);
   }, [ready, fade, progress, onDone]);
 
-  const planeStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: end.x * progress.value }, { translateY: end.y * progress.value }, { scale: 1 + (end.scale - 1) * progress.value }],
-  }));
+  const planeStyle = useAnimatedStyle(() => {
+    const f = flightAt(progress.value, distance);
+    return { transform: [{ translateX: f.x }, { translateY: f.y }, { scale: f.scale }] };
+  });
+  // The plane draws its trail: a strip of the logo's gold from where the trail ended to the plane's
+  // tail, recomputed every frame. Placed by its centre so it rotates without a transform origin.
+  const trailStyle = useAnimatedStyle(() => {
+    const t = trailAt(progress.value, distance, s);
+    const len = t.length + 1; // 1 dp of overlap so no seam shows where it meets the logo
+    const cx = TRAIL.x * s + (Math.cos(t.angle) * (t.length - 1)) / 2;
+    const cy = TRAIL.y * s + (Math.sin(t.angle) * (t.length - 1)) / 2;
+    return { width: len, left: cx - len / 2, top: cy - trailW / 2, opacity: t.length > 0.5 ? 1 : 0, transform: [{ rotate: `${t.angle}rad` }] };
+  });
   const screenStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
   const taglineStyle = useAnimatedStyle(() => ({ opacity: tagline.value, transform: [{ translateY: 6 * (1 - tagline.value) }] }));
 
@@ -77,6 +89,7 @@ export function BrandSplash({ ready, fontsReady, onVisible, onDone }: { ready: b
     <Animated.View style={[StyleSheet.absoluteFill, styles.screen, screenStyle]} accessible accessibilityRole="image" accessibilityLabel={`Together We Go. ${SPLASH_TAGLINE}`}>
       <View style={{ width: SPLASH_LOGO_DP, height: SPLASH_LOGO_DP }}>
         <Image source={BASE} style={StyleSheet.absoluteFill} contentFit="contain" onLoad={shown} accessible={false} alt="" />
+        <Animated.View style={[{ position: 'absolute', height: trailW, backgroundColor: TRAIL.color }, trailStyle]} />
         <Animated.View style={[{ position: 'absolute', left: PLANE_BOX.x * s, top: PLANE_BOX.y * s, width: PLANE_BOX.w * s, height: PLANE_BOX.h * s }, planeStyle]}>
           <Image source={PLANE} style={StyleSheet.absoluteFill} contentFit="contain" accessible={false} alt="" />
         </Animated.View>

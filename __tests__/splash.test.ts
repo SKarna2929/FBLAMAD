@@ -1,4 +1,4 @@
-import { flightAt, planeHeading, PLANE_BOX, SPLASH_TAGLINE, splashTimeline } from '../src/logic/splash';
+import { flightAt, planeHeading, planeTailAt, PLANE_BOX, SPLASH_TAGLINE, splashTimeline, TRAIL, trailAt } from '../src/logic/splash';
 
 describe('the branded splash screen', () => {
   test('shows the tagline exactly as written', () => {
@@ -25,6 +25,31 @@ describe('the branded splash screen', () => {
     const half = Math.hypot(flightAt(0.5, 1000).x, flightAt(0.5, 1000).y);
     expect(quarter).toBeLessThan(250);
     expect(half - quarter).toBeGreaterThan(quarter);
+  });
+
+  describe('the trail follows the plane', () => {
+    const s = 200 / 1254;
+
+    test('before take-off there is no extra trail', () => {
+      expect(trailAt(0, 900, s).length).toBe(0);
+    });
+
+    test('the trail runs from where the logo’s trail ends right up to the plane’s tail', () => {
+      for (const p of [0.3, 0.6, 1]) {
+        const t = trailAt(p, 900, s);
+        const tail = planeTailAt(p, 900, s);
+        const end = { x: TRAIL.x * s + Math.cos(t.angle) * t.length, y: TRAIL.y * s + Math.sin(t.angle) * t.length };
+        expect(end.x).toBeCloseTo(tail.x, 4);
+        expect(end.y).toBeCloseTo(tail.y, 4);
+      }
+    });
+
+    test('it points the way the plane flies and grows as the plane goes', () => {
+      const h = planeHeading();
+      const t = trailAt(0.8, 900, s);
+      expect(Math.abs(t.angle - Math.atan2(h.y, h.x))).toBeLessThan(0.1);
+      expect(trailAt(0.9, 900, s).length).toBeGreaterThan(trailAt(0.5, 900, s).length);
+    });
   });
 
   test('the plane cut-out sits in the top-right of the logo', () => {

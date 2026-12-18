@@ -11,11 +11,12 @@ export const LOGO_PX = 1254;
 export const PLANE_BOX = { x: 868, y: 165, w: 279, h: 256 } as const;
 
 /** Where the plane's tail meets the trail, and its nose: the line it flies along. */
-const TAIL = { x: 925, y: 372 };
+const TAIL = { x: 922, y: 370 };
 const NOSE = { x: 1140, y: 180 };
 
 /** Unit vector of the plane's heading in screen space (y grows downward, so "up" is negative). */
 export function planeHeading(): { x: number; y: number } {
+  'worklet';
   const dx = NOSE.x - TAIL.x;
   const dy = NOSE.y - TAIL.y;
   const len = Math.hypot(dx, dy);
@@ -27,10 +28,40 @@ export function planeHeading(): { x: number; y: number } {
  * (ease-in cubic), growing a little as it climbs toward the viewer. `distance` is how far it goes.
  */
 export function flightAt(progress: number, distance: number): { x: number; y: number; scale: number } {
+  'worklet';
   const p = Math.max(0, Math.min(1, progress));
   const eased = p * p * p;
   const h = planeHeading();
   return { x: h.x * distance * eased + 0, y: h.y * distance * eased + 0, scale: 1 + 0.35 * eased };
+}
+
+/**
+ * The gold trail as drawn in the logo: where it ends (right at the plane's tail), its width and
+ * colour, all measured from the artwork. As the plane flies, a piece of this trail stretches from
+ * here to the plane's tail, so the plane draws its own trail across the screen.
+ */
+export const TRAIL = { x: TAIL.x, y: TAIL.y, width: 32, color: '#E0A55C' } as const;
+
+/**
+ * The plane's tail at `progress`, in dp inside the logo box (`s` = dp per artwork pixel). The plane
+ * grows about the centre of its cut-out, so its tail moves with both the flight and the growth.
+ */
+export function planeTailAt(progress: number, distance: number, s: number): { x: number; y: number } {
+  'worklet';
+  const f = flightAt(progress, distance);
+  const cx = (PLANE_BOX.x + PLANE_BOX.w / 2) * s;
+  const cy = (PLANE_BOX.y + PLANE_BOX.h / 2) * s;
+  return { x: cx + (TAIL.x * s - cx) * f.scale + f.x, y: cy + (TAIL.y * s - cy) * f.scale + f.y };
+}
+
+/** The stretched trail: from the logo's trail end to the plane's tail, as a length and angle (radians). */
+export function trailAt(progress: number, distance: number, s: number): { length: number; angle: number } {
+  'worklet';
+  const tail = planeTailAt(progress, distance, s);
+  const dx = tail.x - TAIL.x * s;
+  const dy = tail.y - TAIL.y * s;
+  const h = planeHeading();
+  return { length: Math.hypot(dx, dy), angle: dx === 0 && dy === 0 ? Math.atan2(h.y, h.x) : Math.atan2(dy, dx) };
 }
 
 /** How long each part lasts. Reduce Motion (or Easy mode) skips the flight and only fades. */
