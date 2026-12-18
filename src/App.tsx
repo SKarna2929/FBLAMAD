@@ -14,7 +14,8 @@ import {
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif';
 
-import { BrandSplash } from '@/components/BrandSplash';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { BrandSplash, REVEAL_ZOOM } from '@/components/BrandSplash';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ToastHost } from '@/components/ToastHost';
 import { TourOverlay } from '@/components/tour/TourOverlay';
@@ -132,11 +133,15 @@ export default function App() {
     };
   }, [isDark, palette]);
 
-  const splash = splashDone ? null : <BrandSplash ready={ready} fontsReady={fontsLoaded} onVisible={hideNativeSplash} onDone={finishSplash} />;
+  // The app waits under the splash at a slight zoom and settles to full size as it's revealed.
+  const reveal = useSharedValue(0);
+  const revealStyle = useAnimatedStyle(() => (reveal.value < 1 ? { flex: 1, transform: [{ scale: 1 + REVEAL_ZOOM * (1 - reveal.value) }] } : { flex: 1, transform: [] }));
+  const splash = splashDone ? null : <BrandSplash ready={ready} fontsReady={fontsLoaded} reveal={reveal} onVisible={hideNativeSplash} onDone={finishSplash} />;
   // One stable tree, so the splash stays mounted (and mid-animation) when the app appears beneath it.
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: palette.bg }}>
       {ready ? (
+      <Animated.View style={revealStyle}>
       <SafeAreaProvider>
         <StatusBar style={isDark ? 'light' : 'dark'} />
         <ErrorBoundary>
@@ -147,6 +152,7 @@ export default function App() {
           <ToastHost />
         </ErrorBoundary>
       </SafeAreaProvider>
+      </Animated.View>
       ) : null}
       {splash}
     </GestureHandlerRootView>

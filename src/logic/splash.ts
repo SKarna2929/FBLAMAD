@@ -40,7 +40,7 @@ export function flightAt(progress: number, distance: number): { x: number; y: nu
  * colour, all measured from the artwork. As the plane flies, a piece of this trail stretches from
  * here to the plane's tail, so the plane draws its own trail across the screen.
  */
-export const TRAIL = { x: TAIL.x, y: TAIL.y, width: 32, color: '#E0A55C' } as const;
+export const TRAIL = { x: TAIL.x, y: TAIL.y, width: 32, color: '#E0A55C', mid: '#ECC285', tip: '#F5DDAE' } as const;
 
 /**
  * The plane's tail at `progress`, in dp inside the logo box (`s` = dp per artwork pixel). The plane
@@ -64,7 +64,24 @@ export function trailAt(progress: number, distance: number, s: number): { length
   return { length: Math.hypot(dx, dy), angle: dx === 0 && dy === 0 ? Math.atan2(h.y, h.x) : Math.atan2(dy, dx) };
 }
 
-/** How long each part lasts. Reduce Motion (or Easy mode) skips the flight and only fades. */
-export function splashTimeline(calm: boolean): { minHoldMs: number; flightMs: number; fadeMs: number } {
-  return calm ? { minHoldMs: 900, flightMs: 0, fadeMs: 250 } : { minHoldMs: 1000, flightMs: 1000, fadeMs: 380 };
+export interface SplashTimeline {
+  /** The logo and tagline stay at least this long, so the tagline can be read. */
+  minHoldMs: number;
+  /** The plane eases back a touch before launching, like a plane settling before take-off. */
+  settleMs: number;
+  flightMs: number;
+  /** Logo, trail and tagline dissolve first (ms after launch starts)… */
+  contentFadeAt: number;
+  contentFadeMs: number;
+  /** …then the background lifts away while the app settles in from a slight zoom. */
+  revealAt: number;
+  revealMs: number;
+}
+
+/** How long each part lasts. Reduce Motion (or Easy mode) skips the settle and flight and only fades. */
+export function splashTimeline(calm: boolean): SplashTimeline {
+  if (calm) return { minHoldMs: 900, settleMs: 0, flightMs: 0, contentFadeAt: 0, contentFadeMs: 220, revealAt: 200, revealMs: 300 };
+  const settleMs = 180;
+  const flightMs = 950;
+  return { minHoldMs: 1000, settleMs, flightMs, contentFadeAt: settleMs + flightMs * 0.5, contentFadeMs: 260, revealAt: 900, revealMs: 420 };
 }

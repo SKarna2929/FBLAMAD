@@ -57,12 +57,29 @@ describe('the branded splash screen', () => {
     expect(PLANE_BOX.y + PLANE_BOX.h).toBeLessThan(627);
   });
 
-  test('Reduce Motion skips the flight and only fades', () => {
-    expect(splashTimeline(true).flightMs).toBe(0);
-    expect(splashTimeline(false).flightMs).toBeGreaterThan(600);
-    // Long enough to read the tagline, short enough not to slow anyone down.
-    expect(splashTimeline(false).minHoldMs).toBeGreaterThanOrEqual(800);
+  test('Reduce Motion skips the settle and the flight, and only fades', () => {
+    const calm = splashTimeline(true);
+    expect(calm.settleMs).toBe(0);
+    expect(calm.flightMs).toBe(0);
+    expect(calm.revealMs).toBeGreaterThan(0);
+  });
+
+  test('the plane settles back briefly before it launches, then flies', () => {
     const t = splashTimeline(false);
-    expect(t.minHoldMs + t.flightMs + t.fadeMs).toBeLessThanOrEqual(2600);
+    expect(t.settleMs).toBeGreaterThan(100);
+    expect(t.settleMs).toBeLessThan(300);
+    expect(t.flightMs).toBeGreaterThan(600);
+  });
+
+  test('the logo dissolves before the background lifts, so it never ghosts over the app', () => {
+    const t = splashTimeline(false);
+    expect(t.contentFadeAt + t.contentFadeMs).toBeLessThanOrEqual(t.revealAt + 40);
+    expect(t.revealAt).toBeGreaterThan(t.contentFadeAt);
+  });
+
+  test('long enough to read the tagline, short enough not to slow anyone down', () => {
+    const t = splashTimeline(false);
+    expect(t.minHoldMs).toBeGreaterThanOrEqual(800);
+    expect(t.minHoldMs + t.revealAt + t.revealMs).toBeLessThanOrEqual(2600);
   });
 });
