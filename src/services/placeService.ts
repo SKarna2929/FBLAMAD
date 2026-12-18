@@ -1,12 +1,14 @@
 import { POPULAR_PLACES } from '@/data/places';
 import {
   Attraction,
+  attachTourismImages,
   attachWikiImages,
   attractionsFromPages,
   parsePhoton,
   rankPlaces,
   PlaceSuggestion,
   searchOffline,
+  tourismTitle,
   WikiPage,
 } from '@/logic/places';
 
@@ -79,29 +81,42 @@ export async function searchPlaces(query: string, signal?: AbortSignal, onEarly?
   }
 }
 
-/** One batched Wikipedia request for all suggestion photos (coordinates must agree). */
+/** Wikipedia articles by title, with their lead photo, pin and short description (one request). */
+export async function wikiPages(titles: string[], signal?: AbortSignal): Promise<{ pages: WikiPage[]; redirects?: { from: string; to: string }[]; normalized?: { from: string; to: string }[] }> {
+  const json = (await getJson(
+    `${WIKI}?${qs({
+      action: 'query',
+      format: 'json',
+      formatversion: 2,
+      redirects: 1,
+      origin: '*',
+      prop: 'pageimages|coordinates|description',
+      piprop: 'thumbnail',
+      pithumbsize: 640,
+      pilimit: 50,
+      colimit: 50,
+      titles: [...new Set(titles)].join('|'),
+    })}`,
+    signal,
+  )) as { query?: { pages?: WikiPage[]; redirects?: { from: string; to: string }[]; normalized?: { from: string; to: string }[] } };
+  return { pages: json.query?.pages ?? [], redirects: json.query?.redirects, normalized: json.query?.normalized };
+}
+
+/**
+ * Suggestion photos: one batched request for the places' own articles, then one for the "Tourism in …"
+ * articles of any whose own image is a flag or map. Coordinates must agree; no photo beats a wrong one.
+ */
 export async function addImages(places: PlaceSuggestion[], signal?: AbortSignal): Promise<PlaceSuggestion[]> {
   const missing = places.filter((p) => !imageCache.has(cacheKey(p)));
   if (missing.length > 0) {
     try {
-      const json = (await getJson(
-        `${WIKI}?${qs({
-          action: 'query',
-          format: 'json',
-          formatversion: 2,
-          redirects: 1,
-          origin: '*',
-          prop: 'pageimages|coordinates|description',
-          piprop: 'thumbnail',
-          pithumbsize: 640,
-          pilimit: 50,
-          colimit: 50,
-          titles: [...new Set(missing.map((p) => p.name))].join('|'),
-        })}`,
-        signal,
-      )) as { query?: { pages?: WikiPage[]; redirects?: { from: string; to: string }[]; normalized?: { from: string; to: string }[] } };
-      const pages = json.query?.pages ?? [];
-      const matched = attachWikiImages(missing, pages, json.query?.redirects, json.query?.normalized);
+      const own = await wikiPages(missing.map((p) => p.name), signal);
+      let matched = attachWikiImages(missing, own.pages, own.redirects, own.normalized);
+      const needTourism = matched.filter((m) => !m.imageUrl && m.wikiTitle);
+      if (needTourism.length > 0) {
+        const t = await wikiPages(needTourism.map((m) => tourismTitle(m.wikiTitle!)), signal);
+        matched = attachTourismImages(matched, t.pages, t.redirects, t.normalized);
+      }
       for (const m of matched) imageCache.set(cacheKey(m), m.imageUrl);
     } catch {
       // Photos are a nice-to-have: show the list without them.

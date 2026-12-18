@@ -1,11 +1,11 @@
 # Test report
 
-Generated from `npm run test:report` on 2026-12-17.
+Generated from `npm run test:report` on 2026-12-18.
 All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (including Trip Copilot,
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**468 of 468 tests passed in 33 suites.**
+**483 of 483 tests passed in 34 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
@@ -340,6 +340,32 @@ physical phone before presenting.
 - ✅ no UI-thread block calls a motion helper function
 - ✅ the motion file marks its UI-thread functions as worklets
 - ✅ no springs or bounces anywhere
+
+### `__tests__/placePhotos.test.ts` — 15 tests
+
+
+**what counts as a photo of a place**
+- ✅ flags, maps, coats of arms and satellite pictures are never used
+- ✅ a real photo is used
+- ✅ a country whose Wikipedia image is its flag gets no photo from it, but keeps its article
+- ✅ countries and regions fall back to their "Tourism in" article photo
+- ✅ a "Tourism in" article that redirects to a bigger place is not used (Bali is not all of Indonesia)
+- ✅ a sight whose Wikipedia image is a map keeps no photo
+
+**the bundled photos belong to one place each**
+- ✅ Rome in another country is not Rome, Italy
+
+**a trip’s cover**
+- ✅ a trip to a bundled destination shows that destination, whatever cover key it saved
+- ✅ any other trip never borrows a bundled city’s photo
+- ✅ a saved real photo is shown; a saved flag is not
+
+**finding a photo for a chosen place**
+- ✅ uses the place’s own Wikipedia photo when it is a real one
+- ✅ a country with a flag gets its tourism photo instead
+- ✅ with no photo of its own, uses the best-known sight there
+- ✅ a same-named place far away is not used
+- ✅ nothing real found means no photo at all
 
 ### `__tests__/placesAndSpending.test.ts` — 12 tests
 

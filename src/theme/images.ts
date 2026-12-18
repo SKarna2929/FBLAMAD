@@ -1,4 +1,5 @@
-import type { CoverKey } from '@/models';
+import type { CoverKey, DestinationKey } from '@/models';
+import { isPlacePhoto } from '@/logic/places';
 
 /**
  * Original AI-generated travel photography bundled with the app (see docs/licenses.md).
@@ -12,7 +13,7 @@ export const images = {
   story: require('../../assets/images/onboarding-story.jpg'),
 } as const;
 
-/** Trip covers reuse the same five photos. */
+/** The bundled photos, each used only as the cover of the destination it shows. */
 export const covers: Record<CoverKey, number> = {
   kyoto: images.homeHero,
   amalfi: images.plan,
@@ -21,23 +22,13 @@ export const covers: Record<CoverKey, number> = {
   maldives: images.story,
 };
 
-export const COVER_LABELS: Record<CoverKey, string> = {
-  kyoto: 'Pagoda above Kyoto rooftops with cherry blossoms',
-  amalfi: 'Pastel cliffside town on the Amalfi Coast at sunset',
-  cappadocia: 'Hot-air balloons over the fairy chimneys of Cappadocia',
-  rome: 'Candle-lit dinner table on a cobbled Roman street',
-  maldives: 'Overwater bungalows in the Maldives at sunset',
-};
-
-/** A trip's cover: the chosen place's photo when there is one, otherwise a bundled photo (works offline). */
-export function tripCover(trip: { coverKey: CoverKey; coverUrl?: string | null }): number | { uri: string } {
-  return trip.coverUrl ? { uri: trip.coverUrl } : covers[trip.coverKey];
-}
-
-/** Stable bundled fallback for any destination name. */
-export function fallbackCover(name: string): CoverKey {
-  const keys = Object.keys(covers) as CoverKey[];
-  let h = 0;
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return keys[h % keys.length];
+/**
+ * A trip's cover, always a photo of its own destination: the saved place photo when it is a real
+ * one, else the bundled photo when the trip is to that bundled destination. Otherwise null, and the
+ * screen looks one up (`useTripPhoto`) or shows no photo. It never borrows another city's photo,
+ * so the saved `coverKey` is ignored for every other destination.
+ */
+export function tripCover(trip: { coverKey: CoverKey; coverUrl?: string | null; destinationKey: DestinationKey }): number | { uri: string } | null {
+  if (trip.coverUrl && isPlacePhoto(trip.coverUrl)) return { uri: trip.coverUrl };
+  return trip.destinationKey !== 'other' && trip.destinationKey in covers ? covers[trip.destinationKey as CoverKey] : null;
 }

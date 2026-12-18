@@ -37,7 +37,7 @@ export function RecapShareDemo(props: DemoProps) {
       <View style={[styles.row, { gap: 14 }]}>
         <Reveal p={p} at={0.04} from="pop">
           <View style={{ width: 84, height: 112, borderRadius: 14, overflow: 'hidden', backgroundColor: colors.primary }}>
-            <Image source={images.story} style={{ width: '100%', height: 72 }} contentFit="cover" />
+            <Image source={images.plan} style={{ width: '100%', height: 72 }} contentFit="cover" />
             <View style={{ padding: 6 }}>
               <Text style={[type.micro, { color: colors.onPrimary }]} numberOfLines={1}>
                 Amalfi trip

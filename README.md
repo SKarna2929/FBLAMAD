@@ -2,7 +2,7 @@
 
 FBLA 2026-27 **Mobile Application Development** entry.
 Android / iOS (Expo Go or EAS build) · Expo SDK 58 · React Native 0.88 · TypeScript (strict) ·
-offline-first SQLite + Supabase sync · 468 Jest tests.
+offline-first SQLite + Supabase sync · 483 Jest tests.
 
 > Group trips fail in four predictable ways: the loudest voice decides, money gets awkward, someone
 > ghosts, and the memories scatter. Together We Go is **one trip that moves through four stages —
@@ -62,7 +62,7 @@ and offline-safe, and syncs when a connection is available (the banner says what
 ## Quality checks
 
 ```powershell
-npm test               # 468 tests (pure logic, booking, receipts, guided tour, database security on real Postgres, sync, licenses, safety guards)
+npm test               # 483 tests (pure logic, booking, receipts, guided tour, database security on real Postgres, sync, licenses, safety guards)
 npm run typecheck      # strict TypeScript, tests included
 npm run lint           # ESLint 9 + Expo + React Compiler rules
 npx expo export --platform android   # full production bundle
@@ -111,6 +111,7 @@ design/icon.svg  app icon source
 ## Known limitations
 
 - Destination search and "real places nearby" need internet (Photon + Wikipedia, no keys). Offline, search falls back to ~100 popular places and new trips get a starter deck. Wikipedia rate-limits heavy use from one network.
+- Every destination photo is a real photo of that place: its own Wikipedia photo, else its "Tourism in …" article photo, else the best-known sight there. Flags, maps and diagrams are never used, and a place with no real photo shows a plain tile, never another city.
 - Trip Copilot is an on-device recommendation engine (keyword understanding + scoring + a constraint-checked planner), not a chatbot/LLM. Voice input uses the phone keyboard's dictation mic.
 
 - Instagram Stories direct sharing: on Android it uses Instagram's intent and works in Expo Go. On iPhone it
