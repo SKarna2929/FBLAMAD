@@ -67,6 +67,9 @@ export function trailAt(progress: number, distance: number, s: number): { length
 export interface SplashTimeline {
   /** The logo and tagline stay at least this long, so the tagline can be read. */
   minHoldMs: number;
+  /** A band of light sweeps across the logo once while it loads (ms after it appears). */
+  sheenAt: number;
+  sheenMs: number;
   /** The plane eases back a touch before launching, like a plane settling before take-off. */
   settleMs: number;
   flightMs: number;
@@ -80,8 +83,8 @@ export interface SplashTimeline {
 
 /** How long each part lasts. Reduce Motion (or Easy mode) skips the settle and flight and only fades. */
 export function splashTimeline(calm: boolean): SplashTimeline {
-  if (calm) return { minHoldMs: 900, settleMs: 0, flightMs: 0, contentFadeAt: 0, contentFadeMs: 220, revealAt: 200, revealMs: 300 };
+  if (calm) return { minHoldMs: 900, sheenAt: 0, sheenMs: 0, settleMs: 0, flightMs: 0, contentFadeAt: 0, contentFadeMs: 220, revealAt: 200, revealMs: 300 };
   const settleMs = 180;
   const flightMs = 950;
-  return { minHoldMs: 1000, settleMs, flightMs, contentFadeAt: settleMs + flightMs * 0.5, contentFadeMs: 260, revealAt: 900, revealMs: 420 };
+  return { minHoldMs: 1250, sheenAt: 220, sheenMs: 1000, settleMs, flightMs, contentFadeAt: settleMs + flightMs * 0.5, contentFadeMs: 260, revealAt: 880, revealMs: 420 };
 }

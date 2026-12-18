@@ -5,7 +5,7 @@ All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (incl
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**495 of 495 tests passed in 35 suites.**
+**496 of 496 tests passed in 35 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
@@ -512,7 +512,7 @@ physical phone before presenting.
 - ✅ routes by target
 - ✅ writes the invite and recap messages
 
-### `__tests__/splash.test.ts` — 12 tests
+### `__tests__/splash.test.ts` — 13 tests
 
 
 **the branded splash screen**
@@ -531,6 +531,7 @@ physical phone before presenting.
 - ✅ Reduce Motion skips the settle and the flight, and only fades
 - ✅ the plane settles back briefly before it launches, then flies
 - ✅ the logo dissolves before the background lifts, so it never ghosts over the app
+- ✅ the gold sheen crosses the logo once, and finishes before the plane takes off
 - ✅ long enough to read the tagline, short enough not to slow anyone down
 
 ### `__tests__/staySearch.test.ts` — 17 tests

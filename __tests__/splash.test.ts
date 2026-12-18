@@ -77,6 +77,13 @@ describe('the branded splash screen', () => {
     expect(t.revealAt).toBeGreaterThan(t.contentFadeAt);
   });
 
+  test('the gold sheen crosses the logo once, and finishes before the plane takes off', () => {
+    const t = splashTimeline(false);
+    expect(t.sheenMs).toBeGreaterThan(600);
+    expect(t.sheenAt + t.sheenMs).toBeLessThanOrEqual(t.minHoldMs);
+    expect(splashTimeline(true).sheenMs).toBe(0);
+  });
+
   test('long enough to read the tagline, short enough not to slow anyone down', () => {
     const t = splashTimeline(false);
     expect(t.minHoldMs).toBeGreaterThanOrEqual(800);
