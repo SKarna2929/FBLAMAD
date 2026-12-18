@@ -81,7 +81,7 @@ export function TripBand({ title, current, right }: { title: string; current: Tr
           {current ? current.trip.name : title}
         </Text>
         <Text style={[type.caption, { color: colors.subtle, marginTop: 2, textAlign: 'center' }]} numberOfLines={1}>
-          {current ? `${title} · ${formatRange(current.trip.startDate, current.trip.endDate)}` : 'Together We Go'}
+          {current ? `${title} · ${formatRange(current.trip.startDate, current.trip.endDate)}` : 'Atlas'}
         </Text>
       </View>
       {right ?? <View style={bandStyles.side} />}

@@ -27,7 +27,7 @@ export const tooManyRequests = (retryAfterSec: number) =>
 
 export function toProblem(e: AppError, requestId?: string): Problem {
   return {
-    type: `https://togetherwego.app/problems/${e.code}`,
+    type: `https://atlas.example/problems/${e.code}`,
     title: e.title,
     status: e.status,
     code: e.code,

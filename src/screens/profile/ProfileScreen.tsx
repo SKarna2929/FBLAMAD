@@ -127,7 +127,7 @@ export default function ProfileScreen() {
       />
 
       <Text style={[type.caption, { color: colors.subtle, textAlign: 'center', marginTop: 32 }]}>
-        Together We Go · version {Constants.expoConfig?.version ?? '1.0.0'}
+        Atlas · version {Constants.expoConfig?.version ?? '1.0.0'}
         {'\n'}Avatars: “Avataaars” by Pablo Stanley, via DiceBear
       </Text>
     </Screen>

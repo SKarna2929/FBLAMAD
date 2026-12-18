@@ -1,6 +1,6 @@
 # Licenses, credits and copyright
 
-Together We Go — FBLA 2026-27 Mobile Application Development. This file is checked by
+Atlas — FBLA 2026-27 Mobile Application Development. This file is checked by
 `__tests__/licenses.test.ts`: every package in `package.json` must be listed here, so the list can
 never fall out of date. The table is generated from each installed package's own `license` field.
 

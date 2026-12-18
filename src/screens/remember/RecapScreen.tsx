@@ -68,7 +68,7 @@ export default function RecapScreen({ route }: RootScreenProps<'Recap'>) {
       travelers: data.members.length,
     });
     try {
-      await shareToSocialApp(target, message, target === 'x' ? ['TogetherWeGo', 'GroupTravel'] : []);
+      await shareToSocialApp(target, message, target === 'x' ? ['AtlasApp', 'GroupTravel'] : []);
       haptic.success();
     } catch (e) {
       setError(errorMessage(e));
@@ -85,7 +85,7 @@ export default function RecapScreen({ route }: RootScreenProps<'Recap'>) {
           <LinearGradient colors={['rgba(0,0,0,0.45)', 'rgba(0,0,0,0.05)', 'rgba(0,0,0,0.92)']} locations={[0, 0.35, 1]} style={StyleSheet.absoluteFill} />
           <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16 }}>
             <BrandMark size={26} />
-            <Text style={[type.label, { color: '#fff', marginLeft: 8 }]}>Together We Go</Text>
+            <Text style={[type.label, { color: '#fff', marginLeft: 8 }]}>Atlas</Text>
           </View>
           <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 16 }}>
             {photos.length > 0 ? (

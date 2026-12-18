@@ -604,7 +604,7 @@ function InviteCard({ code, name }: { code: string; name: string }) {
   };
   const sendTo = async (target: SocialTarget) => {
     try {
-      await shareToSocialApp(target, message, target === 'x' ? ['TogetherWeGo'] : []);
+      await shareToSocialApp(target, message, target === 'x' ? ['AtlasApp'] : []);
       haptic.tap();
     } catch (e) {
       toast(errorMessage(e));

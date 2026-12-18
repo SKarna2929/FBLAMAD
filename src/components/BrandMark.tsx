@@ -7,13 +7,13 @@ interface Props {
   size?: number;
 }
 
-/** Together We Go mark: a dotted route joining three travelers on a midnight tile. */
+/** Atlas mark: a dotted route joining three travelers on a midnight tile. */
 export function BrandMark({ size = 44 }: Props) {
   return (
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel="Together We Go"
+      accessibilityLabel="Atlas"
       style={{
         width: size,
         height: size,

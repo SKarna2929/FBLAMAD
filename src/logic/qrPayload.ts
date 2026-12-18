@@ -22,7 +22,7 @@ export type QrDecode = { ok: true; payload: QrPayload } | { ok: false; error: st
 
 export function decodeQr(raw: string, expectedTripId?: string): QrDecode {
   const parts = raw.trim().split(':');
-  if (parts.length !== 5 || parts[0] !== QR_PREFIX) return { ok: false, error: 'That isn’t a Together We Go receipt code.' };
+  if (parts.length !== 5 || parts[0] !== QR_PREFIX) return { ok: false, error: 'That isn’t an Atlas receipt code.' };
   if (Number(parts[1]) !== QR_VERSION) return { ok: false, error: 'This code is from a different app version.' };
   const [, , tripId, expenseId, joinKey] = parts;
   if (![tripId, expenseId, joinKey].every((s) => ID_RE.test(s))) return { ok: false, error: 'This code is damaged. Ask for a fresh one.' };

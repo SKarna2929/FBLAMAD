@@ -152,7 +152,7 @@ export function BrandSplash({
       pointerEvents="none"
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`Together We Go. ${SPLASH_TAGLINE}`}
+      accessibilityLabel={`Atlas. ${SPLASH_TAGLINE}`}
     >
       {/* Warm light: the cream deepens toward the edges. */}
       <Animated.View style={[StyleSheet.absoluteFill, ambienceStyle]}>

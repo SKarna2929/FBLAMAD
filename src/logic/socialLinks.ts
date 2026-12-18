@@ -52,7 +52,7 @@ export function socialShareUrl(target: SocialTarget, message: string, hashtags: 
 
 /** The invite message — the code is spaced the same way the app shows it. */
 export function inviteMessage(tripName: string, formattedCode: string): string {
-  return `Join my trip “${tripName}” on Together We Go! Open the app → Join a trip → code ${formattedCode}`;
+  return `Join my trip “${tripName}” on Atlas! Open the app → Join a trip → code ${formattedCode}`;
 }
 
 export type RecapFacts = { name: string; destination: string; days: number; photos: number; places: number; travelers: number };
@@ -60,5 +60,5 @@ export type RecapFacts = { name: string; destination: string; days: number; phot
 /** A short, human recap for a post or a group chat. */
 export function recapMessage(f: RecapFacts): string {
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-  return `${f.name} in ${f.destination}: ${plural(f.days, 'day')}, ${plural(f.places, 'place')}, ${plural(f.photos, 'photo')} and ${plural(f.travelers, 'traveler')}. Planned together on Together We Go.`;
+  return `${f.name} in ${f.destination}: ${plural(f.days, 'day')}, ${plural(f.places, 'place')}, ${plural(f.photos, 'photo')} and ${plural(f.travelers, 'traveler')}. Planned together on Atlas.`;
 }

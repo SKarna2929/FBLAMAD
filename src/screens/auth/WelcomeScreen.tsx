@@ -51,7 +51,7 @@ export default function WelcomeScreen({ navigation }: RootScreenProps<'Welcome'>
         <View style={styles.header}>
           <View style={styles.row}>
             <BrandMark size={34} />
-            <Text style={[type.h3, { color: colors.text, marginLeft: 12 }]}>Together We Go</Text>
+            <Text style={[type.h3, { color: colors.text, marginLeft: 12 }]}>Atlas</Text>
           </View>
           <DemoBadge compact />
         </View>

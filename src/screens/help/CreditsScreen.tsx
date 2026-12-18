@@ -49,7 +49,7 @@ export default function CreditsScreen(_props: RootScreenProps<'Credits'>) {
   return (
     <Screen>
       <TopBar title="Credits & licenses" />
-      <Text style={[type.body, { color: colors.subtle }]}>Together We Go — FBLA 2026-27 Mobile Application Development. Every package and asset is listed with its license in docs/licenses.md.</Text>
+      <Text style={[type.body, { color: colors.subtle }]}>Atlas — FBLA 2026-27 Mobile Application Development. Every package and asset is listed with its license in docs/licenses.md.</Text>
       {SECTIONS.map((s) => (
         <View key={s.title}>
           <SectionTitle title={s.title} />

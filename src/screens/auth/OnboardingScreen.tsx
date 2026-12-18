@@ -137,7 +137,7 @@ export default function OnboardingScreen({ navigation }: RootScreenProps<'Onboar
         <View style={styles.topRow}>
           <View style={styles.brandRow}>
             <BrandMark size={30} />
-            <Text style={[type.h3, { color: '#fff', marginLeft: 12 }]}>Together We Go</Text>
+            <Text style={[type.h3, { color: '#fff', marginLeft: 12 }]}>Atlas</Text>
           </View>
           {index < last ? (
             <PressableScale
@@ -348,7 +348,7 @@ function PlanOverlay() {
         />
         <View style={styles.codePill}>
           <Ionicons name="key-outline" size={13} color={brand.obsidian} style={{ marginRight: 4 }} />
-          <Text style={[type.caption, { color: brand.obsidian }]}>TWG-4821</Text>
+          <Text style={[type.caption, { color: brand.obsidian }]}>K7Q-2MX</Text>
         </View>
       </View>
     </GlassView>

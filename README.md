@@ -1,11 +1,11 @@
-# Together We Go — Group Trip Planner
+# Atlas — Group Trip Planner
 
-FBLA 2026-27 **Mobile Application Development** entry.
+FBLA 2026-27 **Mobile Application Development** entry for the topic *Together We Go: Group Trip Planner*.
 Android / iOS (Expo Go or EAS build) · Expo SDK 58 · React Native 0.88 · TypeScript (strict) ·
 offline-first SQLite + Supabase sync · 499 Jest tests.
 
 > Group trips fail in four predictable ways: the loudest voice decides, money gets awkward, someone
-> ghosts, and the memories scatter. Together We Go is **one trip that moves through four stages —
+> ghosts, and the memories scatter. Atlas is **one trip that moves through four stages —
 > Dream → Plan → Go → Remember** — with a mechanism for each failure.
 
 ## What it does
@@ -30,7 +30,7 @@ The in-app **Help** screen explains all of this to users.
 ## Run it (demo mode — no setup, no network)
 
 ```powershell
-cd together_we_go
+cd FBLAMAD
 npm install
 npm start          # scan the QR code with the Expo Go app (SDK 58)
 ```

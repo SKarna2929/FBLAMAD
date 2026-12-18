@@ -1,9 +1,9 @@
 {
-  "name": "together-we-go-api",
+  "name": "atlas-api",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Together We Go API: auth, trips, offline-first sync, money, realtime.",
+  "description": "Atlas API: auth, trips, offline-first sync, money, realtime.",
   "engines": {
     "node": ">=22"
   },

@@ -2,7 +2,7 @@
 
 ## Intent
 
-Human testers should be able to pick up Together We Go with no one explaining it. Right after someone creates an account, a short tour shows them around. After that, every screen explains its own features the first time they open it. Each explanation points at the real part of the screen, dims everything else, and plays a small looping demo of the feature. Anyone can skip any of it.
+Human testers should be able to pick up Atlas with no one explaining it. Right after someone creates an account, a short tour shows them around. After that, every screen explains its own features the first time they open it. Each explanation points at the real part of the screen, dims everything else, and plays a small looping demo of the feature. Anyone can skip any of it.
 
 The tour is for the FBLA human testers first; the same mechanism should feel natural to a real first-time user.
 

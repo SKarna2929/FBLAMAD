@@ -1,4 +1,4 @@
-# Continuous integration for Together We Go.
+# Continuous integration for Atlas.
 # Runs on every push and pull request: lint, strict typecheck, all Jest suites, and a full Android
 # production bundle (catches import and native-module errors that unit tests can't).
 # A version tag (v1.2.3) additionally builds the installable Android app with EAS.

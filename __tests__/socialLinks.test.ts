@@ -20,15 +20,15 @@ describe('socialLinks', () => {
   });
 
   it('builds an X post intent and appends cleaned hashtags', () => {
-    const url = xShareUrl('Kyoto was amazing', ['TogetherWeGo', 'FBLA 2027!', '']);
+    const url = xShareUrl('Kyoto was amazing', ['AtlasApp', 'FBLA 2027!', '']);
     expect(url.startsWith('https://twitter.com/intent/tweet?text=')).toBe(true);
-    expect(decoded(url)).toBe('Kyoto was amazing #TogetherWeGo #FBLA2027');
+    expect(decoded(url)).toBe('Kyoto was amazing #AtlasApp #FBLA2027');
   });
 
   it('keeps X posts within 280 characters, hashtags included', () => {
-    const text = decoded(xShareUrl('a'.repeat(500), ['TogetherWeGo']));
+    const text = decoded(xShareUrl('a'.repeat(500), ['AtlasApp']));
     expect(Array.from(text).length).toBeLessThanOrEqual(X_MAX_CHARS);
-    expect(text.endsWith('#TogetherWeGo')).toBe(true);
+    expect(text.endsWith('#AtlasApp')).toBe(true);
     expect(text).toContain('…');
   });
 
@@ -54,9 +54,9 @@ describe('socialLinks', () => {
   });
 
   it('writes the invite and recap messages', () => {
-    expect(inviteMessage('Rome with the crew', 'TWG-4821')).toBe('Join my trip “Rome with the crew” on Together We Go! Open the app → Join a trip → code TWG-4821');
+    expect(inviteMessage('Rome with the crew', 'K7Q-2MX')).toBe('Join my trip “Rome with the crew” on Atlas! Open the app → Join a trip → code K7Q-2MX');
     expect(recapMessage({ name: 'Amalfi Coast summer', destination: 'Amalfi Coast, Italy', days: 6, photos: 1, places: 5, travelers: 5 })).toBe(
-      'Amalfi Coast summer in Amalfi Coast, Italy: 6 days, 5 places, 1 photo and 5 travelers. Planned together on Together We Go.',
+      'Amalfi Coast summer in Amalfi Coast, Italy: 6 days, 5 places, 1 photo and 5 travelers. Planned together on Atlas.',
     );
   });
 });

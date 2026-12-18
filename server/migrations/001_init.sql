@@ -1,4 +1,4 @@
--- Together We Go — initial schema.
+-- Atlas — initial schema.
 --
 -- Conventions
 --   * Ids are text. Users get server-generated UUIDv7 strings; trip documents keep the ids the
