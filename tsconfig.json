@@ -26,6 +26,7 @@
   ],
   "exclude": [
     "node_modules",
-    "server"
+    "server",
+    "supabase/functions/import-ai"
   ]
 }
