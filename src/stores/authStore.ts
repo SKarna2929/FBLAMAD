@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { AppUser } from '@/models';
 import { authMode, AuthMode, authService, AuthError } from '@/services/authService';
+import { useSettingsStore } from '@/stores/settingsStore';
 
 /**
  * Auth viewmodel. Zustand store = ChangeNotifier equivalent — screens subscribe
@@ -47,6 +48,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ busy: true, error: null });
     try {
       const user = await authService.signUpEmail(email, password, displayName);
+      // Every new user is greeted in the light palette, even on a phone someone left on Dark.
+      useSettingsStore.getState().setAppearance('light');
       // The auth listener may fire before updateProfile settles; the returned user has the name.
       set({ busy: false, user });
       return user;

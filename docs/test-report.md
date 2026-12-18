@@ -5,7 +5,7 @@ All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (incl
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**496 of 496 tests passed in 35 suites.**
+**499 of 499 tests passed in 36 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
@@ -298,6 +298,14 @@ physical phone before presenting.
 **trip validation**
 - ✅ names and destinations
 - ✅ dates must be ordered, at most 30 days, and not already over
+
+### `__tests__/lightDefault.test.ts` — 3 tests
+
+
+**new users start in light mode**
+- ✅ a fresh install opens in light, whatever the phone is set to
+- ✅ a new account on a phone left on Dark is greeted in light
+- ✅ a returning user signing in keeps the palette they chose
 
 ### `__tests__/money.test.ts` — 20 tests
 
