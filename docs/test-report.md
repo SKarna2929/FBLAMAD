@@ -5,7 +5,7 @@ All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (incl
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**499 of 499 tests passed in 36 suites.**
+**502 of 502 tests passed in 37 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
@@ -43,6 +43,14 @@ physical phone before presenting.
 **avatarKey / describeAvatar**
 - ✅ key changes when any field changes
 - ✅ screen-reader description names hair, extras and outfit
+
+### `__tests__/brandAssets.test.ts` — 3 tests
+
+
+**Atlas brand assets**
+- ✅ store icon: 1024 × 1024, fully opaque, the logo on the brand cream
+- ✅ Android adaptive icon: transparent, cream behind it, logo inside the safe zone
+- ✅ favicon and in-app mark are the Atlas logo, not the old route-and-dots motif
 
 ### `__tests__/budgetLabels.test.ts` — 3 tests
 

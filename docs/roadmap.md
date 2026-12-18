@@ -252,7 +252,7 @@ becomes a deck card; the Remember card reads "Location data deletes in 6 days".
 **Goal:** nothing on stage is improvised, and every rubric row has an artifact.
 
 **Add / change**
-- Icon and graphics: `design/icon.svg` (route-and-dots), `assets/icon.png`, `assets/adaptive-icon.png`, `assets/splash.png`; motif
+- Icon and graphics: the official Atlas logo (`assets/brand/logo.png`), `assets/icon.png`, `assets/adaptive-icon.png`, `assets/splash.png`; motif
   reused in onboarding, empty states, Consensus Map nodes; `app.json` icon/splash/version/`android.versionCode`.
 - Docs: `docs/licenses.md` (every package → license; every photo → photographer/URL/license; Ionicons glyphs; trademark notice for
   Instagram/TikTok names), `docs/user-journey.md` (persona, journey map Dream → Remember, wireframe exports, design rationale),

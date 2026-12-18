@@ -9,7 +9,7 @@ never fall out of date. The table is generated from each installed package's own
 | Asset | Source | License / permission |
 |---|---|---|
 | Travel photography (`assets/images/*.jpg`: Kyoto, Amalfi, Cappadocia, Rome, Maldives) | Original images generated for this project with an AI image tool; no stock photos, no real people | Created by the team for this entry |
-| App icon, adaptive icon, splash, favicon (`assets/*.png`, `design/icon.svg`) | Drawn by the team in SVG (route-and-dots motif), rendered with resvg | Created by the team |
+| Atlas logo, app icon, adaptive icon, splash, favicon, in-app mark (`assets/brand/*.png`, `assets/*.png`) | The team’s official Atlas logo; icon sizes rendered from it by `scripts/brand-icons.js` | Created by the team |
 | Avatars | “Avataaars” by Pablo Stanley, rendered with DiceBear (`@dicebear/avataaars`) | Avataaars: free for personal and commercial use; DiceBear: MIT |
 | Icons | Ionicons via `@expo/vector-icons` | MIT |
 | Typeface (text) | Plus Jakarta Sans via `@expo-google-fonts/plus-jakarta-sans` | SIL Open Font License 1.1 |
