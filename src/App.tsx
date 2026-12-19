@@ -1,5 +1,4 @@
-import { useEffect, useMemo } from 'react';
-import { View } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
@@ -15,6 +14,8 @@ import {
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif';
 
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { BrandSplash, REVEAL_ZOOM } from '@/components/BrandSplash';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ToastHost } from '@/components/ToastHost';
 import { TourOverlay } from '@/components/tour/TourOverlay';
@@ -108,9 +109,11 @@ export default function App() {
   }, [user, deferEntry]);
 
   const ready = fontsSettled && !initializing && onboardingSeen !== null && settingsReady;
-  useEffect(() => {
-    if (ready) SplashScreen.hideAsync().catch(() => undefined);
-  }, [ready]);
+  // The branded splash takes over from the native one as soon as its logo is drawn, shows the
+  // tagline while everything loads, then flies the plane off and reveals the app.
+  const [splashDone, setSplashDone] = useState(false);
+  const hideNativeSplash = useCallback(() => SplashScreen.hideAsync().catch(() => undefined), []);
+  const finishSplash = useCallback(() => setSplashDone(true), []);
 
   const isDark = useIsDark();
   const palette = isDark ? darkColors : lightColors;
@@ -130,10 +133,15 @@ export default function App() {
     };
   }, [isDark, palette]);
 
-  if (!ready) return <View style={{ flex: 1, backgroundColor: palette.bg }} />;
-
+  // The app waits under the splash at a slight zoom and settles to full size as it's revealed.
+  const reveal = useSharedValue(0);
+  const revealStyle = useAnimatedStyle(() => (reveal.value < 1 ? { flex: 1, transform: [{ scale: 1 + REVEAL_ZOOM * (1 - reveal.value) }] } : { flex: 1, transform: [] }));
+  const splash = splashDone ? null : <BrandSplash ready={ready} fontsReady={fontsLoaded} reveal={reveal} onVisible={hideNativeSplash} onDone={finishSplash} />;
+  // One stable tree, so the splash stays mounted (and mid-animation) when the app appears beneath it.
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: palette.bg }}>
+      {ready ? (
+      <Animated.View style={revealStyle}>
       <SafeAreaProvider>
         <StatusBar style={isDark ? 'light' : 'dark'} />
         <ErrorBoundary>
@@ -144,6 +152,9 @@ export default function App() {
           <ToastHost />
         </ErrorBoundary>
       </SafeAreaProvider>
+      </Animated.View>
+      ) : null}
+      {splash}
     </GestureHandlerRootView>
   );
 }
