@@ -18,12 +18,15 @@ import { formatCents } from '@/logic/money';
 import type { Category, CostModel } from '@/models';
 import type { RootScreenProps } from '@/navigation/types';
 import { addCard, addLinkCard } from '@/services/deckService';
+import { aiImportAvailable } from '@/services/importService';
 import { haptic } from '@/services/haptics';
 import { errorMessage } from '@/services/me';
 import { Validator } from '@/services/validator';
 import { toast } from '@/stores/toastStore';
 import { useTheme } from '@/theme/theme';
 import { useTripData } from '@/viewmodels/useTripData';
+
+import { LinkImportPanel } from './LinkImportPanel';
 
 const CATEGORIES = Object.keys(CATEGORY_INFO) as Category[];
 const EMOJIS = ['✨', '🍽️', '🏛️', '🎟️', '🌙', '🌿', '🛍️', '🏖️', '🥾', '🎨', '🎶', '🚤'];
@@ -40,10 +43,11 @@ export default function AddCardScreen({ navigation, route }: RootScreenProps<'Ad
   const [costDollars, setCostDollars] = useState(20);
   const [costModel, setCostModel] = useState<CostModel>('perPerson');
   const [duration, setDuration] = useState(90);
-  const [url, setUrl] = useState('');
+  const [url, setUrl] = useState(route.params.url ?? '');
   const [showErrors, setShowErrors] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const parsed = url ? parseSocialUrl(url) : null;
+  const [ai] = useState(aiImportAvailable);
 
   const paste = async () => {
     const text = (await Clipboard.getStringAsync()).trim();
@@ -83,22 +87,37 @@ export default function AddCardScreen({ navigation, route }: RootScreenProps<'Ad
     }
   };
 
+  const modeSwitch = (
+    <View style={{ marginTop: 8, marginBottom: 16 }}>
+      <Segmented
+        accessibilityLabel="What to add"
+        value={mode}
+        onChange={setMode}
+        options={[
+          { id: 'card', label: 'Your idea', emoji: '💡' },
+          { id: 'link', label: ai ? 'From a link' : 'TikTok / IG link', emoji: '🔗' },
+        ]}
+      />
+    </View>
+  );
+
+  if (mode === 'link' && ai && data) {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.bg }}>
+        <SafeAreaView style={{ flex: 1 }} edges={['top']}>
+          <ModalHeader title="Add to the deck" onClose={() => navigation.goBack()} />
+          <LinkImportPanel trip={data.trip} cards={data.cards} initialUrl={route.params.url} header={modeSwitch} onDone={() => navigation.goBack()} />
+        </SafeAreaView>
+      </View>
+    );
+  }
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <ModalHeader title="Add to the deck" onClose={() => navigation.goBack()} />
         <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
-          <View style={{ marginTop: 8, marginBottom: 16 }}>
-            <Segmented
-              accessibilityLabel="What to add"
-              value={mode}
-              onChange={setMode}
-              options={[
-                { id: 'card', label: 'Your idea', emoji: '💡' },
-                { id: 'link', label: 'TikTok / IG link', emoji: '🔗' },
-              ]}
-            />
-          </View>
+          {modeSwitch}
 
           {mode === 'link' ? (
             <>

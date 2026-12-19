@@ -78,9 +78,9 @@ export const TIP_SETS: TipSet[] = [
   },
   {
     id: 'groupDeck',
-    covers: ['Collaboration'],
+    covers: ['Collaboration', 'AI import'],
     steps: [
-      tip('groupDeck.paste', 'Add your own ideas', 'Paste a TikTok or Instagram link and it turns into a card for the crew to swipe.', 'groupDeck'),
+      tip('groupDeck.paste', 'Add your own ideas', 'Paste a TikTok, Instagram or any link — Atlas finds the place and makes it a card for the crew to swipe.', 'groupDeck'),
       tip('groupDeck.agree', 'Where the crew agrees', 'Only group totals show, so you see what everyone likes without anyone being singled out.', 'groupDeck'),
     ],
   },

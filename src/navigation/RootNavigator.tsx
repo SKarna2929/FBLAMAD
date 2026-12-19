@@ -15,6 +15,7 @@ import ScanReceiptScreen from '@/screens/money/ScanReceiptScreen';
 import ChecklistScreen from '@/screens/feed/ChecklistScreen';
 import SettleUpScreen from '@/screens/money/SettleUpScreen';
 import AddCardScreen from '@/screens/plan/AddCardScreen';
+import ImportBookingScreen from '@/screens/plan/ImportBookingScreen';
 import CopilotScreen from '@/screens/plan/CopilotScreen';
 import GroupDeckScreen from '@/screens/plan/GroupDeckScreen';
 import DecisionScreen from '@/screens/plan/DecisionScreen';
@@ -79,6 +80,7 @@ export function RootNavigator() {
           <Stack.Screen name="TripSettings" component={TripSettingsScreen} />
           <Stack.Screen name="Deck" component={DeckScreen} options={{ animation: calm ? 'fade' : 'slide_from_bottom' }} />
           <Stack.Screen name="AddCard" component={AddCardScreen} options={modal} />
+          <Stack.Screen name="ImportBooking" component={ImportBookingScreen} options={modal} />
           <Stack.Screen name="ItemEditor" component={ItemEditorScreen} options={modal} />
           <Stack.Screen name="ItemDetail" component={ItemDetailScreen} />
           <Stack.Screen name="Decision" component={DecisionScreen} options={modal} />
