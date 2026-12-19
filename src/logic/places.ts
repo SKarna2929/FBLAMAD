@@ -38,16 +38,17 @@ export const KIND_LABEL: Record<PlaceKind, string> = {
   area: 'Area',
 };
 
-export const KIND_ICON: Record<PlaceKind, string> = {
-  country: '🗺️',
-  region: '🧭',
-  city: '🏙️',
-  town: '🏘️',
-  island: '🏝️',
-  park: '🏞️',
-  landmark: '📍',
-  area: '📍',
-};
+/** The icon shown for a place with no real photo (Ionicons names; never a picture of somewhere else). */
+export const KIND_ICON = {
+  country: 'flag-outline',
+  region: 'compass-outline',
+  city: 'business-outline',
+  town: 'home-outline',
+  island: 'sunny-outline',
+  park: 'leaf-outline',
+  landmark: 'location-outline',
+  area: 'location-outline',
+} as const satisfies Record<PlaceKind, string>;
 
 /* ───────────────────────────── Photon ───────────────────────────── */
 
@@ -138,23 +139,28 @@ export interface WikiPage {
 /** How far the article's pin may be from the place for its photo to count as "this place". */
 const MAX_KM: Record<PlaceKind, number> = { country: Infinity, region: 400, island: 150, city: 60, town: 30, park: 120, landmark: 30, area: 40 };
 
-/** Wikipedia's lead image is sometimes a locator map, coat of arms or logo — not a photo of the place. */
-const NOT_A_PHOTO = /(locator|location[_ ]map|_map[._]|map_of|mapa|karte|carte|coat[_ ]of[_ ]arms|escudo|blason|wappen|herb[_ ]|seal[_ ]of|logo|emblem|\.svg)/i;
+/**
+ * Wikipedia's lead image is sometimes a flag, locator map, coat of arms, logo or satellite view — not
+ * a photo of the place. None of those are ever shown as a place's photo. PNG files on Wikipedia are
+ * almost always maps and diagrams, so only photo formats count.
+ */
+const NOT_A_PHOTO = /(flag|locator|location[_ ]map|[_ ]map[._ ]|map_of|static_map|mapa|karte|carte|coat[_ ]of[_ ]arms|escudo|blason|wappen|herb[_ ]|seal[_ ]of|logo|emblem|satellite|from[_ ]space|[_ ]topo[._]|relief|comparison|\.svg|\.png)/i;
 
-export function isPlacePhoto(url: string, kind: PlaceKind): boolean {
-  if (kind === 'country' && /flag/i.test(url)) return true;
+export function isPlacePhoto(url: string): boolean {
   let u = url;
   try {
     u = decodeURIComponent(url);
   } catch {
     // keep the raw URL
   }
-  return !NOT_A_PHOTO.test(u) && !/flag[_ ]of/i.test(u);
+  return !NOT_A_PHOTO.test(u);
 }
 
 /**
  * Attaches Wikipedia photos to suggestions. `pages` come from a titles= query; `redirects` maps
- * the requested title to the article title. A page only counts when its coordinates agree.
+ * the requested title to the article title. A page only counts when its coordinates agree. A page
+ * that is the place but has no real photo (a country's flag) still records `wikiTitle`, so the
+ * "Tourism in …" article can supply one.
  */
 export function attachWikiImages(
   suggestions: PlaceSuggestion[],
@@ -170,11 +176,33 @@ export function attachWikiImages(
   };
   return suggestions.map((s) => {
     const page = byTitle.get(follow(s.name));
-    if (!page?.thumbnail?.source || !isPlacePhoto(page.thumbnail.source, s.kind)) return s;
+    if (!page) return s;
     const geo = page.coordinates?.[0];
     if (geo && haversineKm({ lat: s.lat, lng: s.lng }, { lat: geo.lat, lng: geo.lon }) > MAX_KM[s.kind]) return s;
     if (!geo && s.kind !== 'country' && s.kind !== 'region') return s;
-    return { ...s, imageUrl: page.thumbnail.source, wikiTitle: page.title };
+    const src = page.thumbnail?.source;
+    return { ...s, imageUrl: src && isPlacePhoto(src) ? src : null, wikiTitle: page.title };
+  });
+}
+
+/** The article whose lead photo stands in for a place with no photo of its own ("Tourism in Japan"). */
+export function tourismTitle(article: string): string {
+  return `Tourism in ${article}`;
+}
+
+/** Fills in a photo from the place's "Tourism in …" article, for places matched to an article with no real photo. */
+export function attachTourismImages(suggestions: PlaceSuggestion[], pages: WikiPage[], redirects: { from: string; to: string }[] = [], normalized: { from: string; to: string }[] = []): PlaceSuggestion[] {
+  const byTitle = new Map(pages.map((p) => [p.title, p]));
+  // A redirect means there is no tourism article for this place itself ("Tourism in Bali" goes to
+  // "Tourism in Indonesia"), and a photo from elsewhere in the country is not a photo of it.
+  const redirected = new Set(redirects.map((r) => r.from));
+  return suggestions.map((s) => {
+    if (s.imageUrl || !s.wikiTitle) return s;
+    const asked = tourismTitle(s.wikiTitle);
+    const title = normalized.find((n) => n.from === asked)?.to ?? asked;
+    if (redirected.has(title)) return s;
+    const src = byTitle.get(title)?.thumbnail?.source;
+    return src && isPlacePhoto(src) ? { ...s, imageUrl: src } : s;
   });
 }
 
@@ -283,9 +311,9 @@ export function attractionsFromPages(pages: WikiPage[], center: { lat: number; l
       description: capitalize(p.description ?? ''),
       ...kind,
       location: { name: title, lat: geo.lat, lng: geo.lon },
-      imageUrl: p.thumbnail?.source ?? null,
+      imageUrl: p.thumbnail?.source && isPlacePhoto(p.thumbnail.source) ? p.thumbnail.source : null,
       // Search relevance first (it already reflects how notable a page is), photos as a tiebreak.
-      rank: (p.index ?? 99) - (p.thumbnail ? 3 : 0),
+      rank: (p.index ?? 99) - (p.thumbnail?.source && isPlacePhoto(p.thumbnail.source) ? 3 : 0),
     });
   }
   out.sort((a, b) => a.rank - b.rank);
@@ -315,14 +343,18 @@ export function localIdeas(destinationName: string): Omit<Attraction, 'location'
   ];
 }
 
-/** Maps a chosen place onto a bundled destination (for its curated deck and photos), if any. */
+/**
+ * Maps a chosen place onto a bundled destination (for its curated deck and photos), if any. The
+ * country must agree when it is known, so Rome, Georgia (USA) is not Rome, Italy.
+ */
 export function bundledKeyFor(name: string, country: string | null): DestinationKey {
   const n = normalizeQuery(name);
   const c = normalizeQuery(country ?? '');
-  if (n === 'kyoto') return 'kyoto';
-  if (n === 'rome' || n === 'roma') return 'rome';
-  if (n.includes('amalfi') || n === 'positano') return 'amalfi';
-  if (n.includes('cappadocia') || n === 'goreme') return 'cappadocia';
+  const inCountry = (...names: string[]) => !c || names.includes(c);
+  if (n === 'kyoto' && inCountry('japan')) return 'kyoto';
+  if ((n === 'rome' || n === 'roma') && inCountry('italy', 'italia')) return 'rome';
+  if ((n.includes('amalfi') || n === 'positano') && inCountry('italy', 'italia')) return 'amalfi';
+  if ((n.includes('cappadocia') || n === 'goreme') && inCountry('turkiye', 'turkey')) return 'cappadocia';
   if (n === 'maldives' || (c === 'maldives' && n === 'male')) return 'maldives';
   return 'other';
 }

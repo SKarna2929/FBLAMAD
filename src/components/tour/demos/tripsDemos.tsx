@@ -19,7 +19,7 @@ export function CrewDemo(props: DemoProps) {
         <View style={{ width: 200, height: 84, borderRadius: 16, overflow: 'hidden' }}>
           <Image source={images.homeHero} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" />
           <View style={{ flex: 1, padding: 10, justifyContent: 'flex-end', backgroundColor: colors.photoGlass }}>
-            <Text style={[type.h3, { color: colors.onPhoto }]}>Lisbon trip</Text>
+            <Text style={[type.h3, { color: colors.onPhoto }]}>Kyoto trip</Text>
           </View>
         </View>
       </Reveal>
@@ -43,7 +43,7 @@ export function DestinationDemo(props: DemoProps) {
       <Tile style={[styles.row, { width: 220 }]}>
         <Ionicons name="search" size={14} color={colors.subtle} />
         <View style={{ marginLeft: 6, height: 18, flex: 1 }}>
-          {['L', 'Lis', 'Lisbon'].map((t, i) => (
+          {['A', 'Ama', 'Amalfi'].map((t, i) => (
             <Typed key={t} p={p} at={0.08 + i * 0.1} until={i < 2 ? 0.18 + i * 0.1 : 1} text={t} />
           ))}
         </View>
@@ -52,8 +52,8 @@ export function DestinationDemo(props: DemoProps) {
         <View style={[styles.row, { width: 220, borderRadius: 14, backgroundColor: colors.surface, padding: 6 }]}>
           <Image source={images.plan} style={{ width: 44, height: 44, borderRadius: 10 }} contentFit="cover" />
           <View style={{ marginLeft: 8 }}>
-            <Line bold>Lisbon</Line>
-            <Line tone="subtle">Portugal</Line>
+            <Line bold>Amalfi Coast</Line>
+            <Line tone="subtle">Italy</Line>
           </View>
         </View>
       </Reveal>

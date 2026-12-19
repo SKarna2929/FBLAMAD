@@ -45,7 +45,8 @@ import { errorMessage } from '@/services/me';
 import { shareToSocialApp } from '@/services/socialShareService';
 import { closeDeck } from '@/services/tripService';
 import { toast } from '@/stores/toastStore';
-import { COVER_LABELS, covers, tripCover } from '@/theme/images';
+import { PhotoFill, usePlacePhoto } from '@/components/PlacePhoto';
+import { covers, tripCover } from '@/theme/images';
 import { features } from '@/config/features';
 import { useTheme } from '@/theme/theme';
 import { deckDecision, DecisionEntry, TripData, useDecisions, useNeedsSummary, useTripData } from '@/viewmodels/useTripData';
@@ -60,6 +61,7 @@ export default function TripOverviewScreen({ navigation, route }: RootScreenProp
   const data = useTripData(route.params.tripId);
   const decisions = useDecisions(data);
   const needs = useNeedsSummary(data);
+  const photo = usePlacePhoto(data?.trip.place, data ? tripCover(data.trip) : null);
 
   if (!data) {
     return (
@@ -78,7 +80,7 @@ export default function TripOverviewScreen({ navigation, route }: RootScreenProp
       <TourScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false}>
         {/* Hero photo: the trip's name in the serif, where and when, then the crew on a frosted strip. */}
         <View style={{ height: heroH }}>
-          <Image source={tripCover(trip)} placeholder={covers[trip.coverKey]} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={trip.coverUrl ? `Photo of ${trip.destination}` : COVER_LABELS[trip.coverKey]} />
+          <PhotoFill source={photo} label={`Photo of ${trip.destination}`} iconSize={64} />
           <LinearGradient colors={['rgba(20,15,10,0.34)', 'rgba(20,15,10,0)', 'rgba(20,15,10,0.82)']} locations={[0, 0.32, 1]} style={StyleSheet.absoluteFill} />
           <View style={[styles.heroTop, { paddingTop: insets.top + 8 }]}>
             <IconButton icon="chevron-back" accessibilityLabel="Back" onPress={() => navigation.goBack()} variant="glass" size={48} />
@@ -120,7 +122,7 @@ export default function TripOverviewScreen({ navigation, route }: RootScreenProp
               </View>
             </GlassView>
           </PressableScale>
-          {trip.coverUrl ? <Text style={[type.micro, styles.credit]}>Photo: Wikimedia Commons</Text> : null}
+          {photo && typeof photo === 'object' ? <Text style={[type.micro, styles.credit]}>Photo: Wikimedia Commons</Text> : null}
         </View>
 
         {/* Sheet */}

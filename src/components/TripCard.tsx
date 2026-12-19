@@ -1,12 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 
 import { formatRange, relativeDays, todayIso } from '@/logic/dates';
 import { STAGES, tripDayNumber, tripLengthDays } from '@/logic/lifecycle';
 import { brand, sand } from '@/theme/colors';
-import { COVER_LABELS, covers, tripCover } from '@/theme/images';
+import { PhotoFill, useTripPhoto } from '@/components/PlacePhoto';
 import { useTheme } from '@/theme/theme';
 import type { TripSummary } from '@/viewmodels/useTrips';
 import { AvatarStack } from './AvatarStack';
@@ -39,6 +38,7 @@ export function TripCard({ summary, onPress }: { summary: TripSummary; onPress: 
   const { colors, type, highContrast, textScale } = useTheme();
   const { trip, stage, members } = summary;
   const when = tripWhen(summary);
+  const photo = useTripPhoto(trip);
 
   return (
     <PressableScale
@@ -49,7 +49,7 @@ export function TripCard({ summary, onPress }: { summary: TripSummary; onPress: 
       accessibilityHint="Opens the trip"
       style={[styles.card, { minHeight: Math.round(280 * textScale), borderWidth: highContrast ? 1.5 : 0, borderColor: colors.outline }]}
     >
-      <Image source={tripCover(trip)} placeholder={covers[trip.coverKey]} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} accessibilityLabel={trip.coverUrl ? `Photo of ${trip.destination}` : COVER_LABELS[trip.coverKey]} />
+      <PhotoFill source={photo} label={`Photo of ${trip.destination}`} />
       <LinearGradient colors={PHOTO_SCRIM} locations={[0.3, 0.55, 1]} style={StyleSheet.absoluteFill} pointerEvents="none" />
 
       <View style={styles.top}>

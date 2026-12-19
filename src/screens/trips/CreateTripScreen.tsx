@@ -25,7 +25,6 @@ import { destinationFor } from '@/data/catalog';
 import { useDataStore } from '@/data/session';
 import { addDays, diffDays, formatRange, todayIso, weekday } from '@/logic/dates';
 import { Attraction, bundledKeyFor, KIND_ICON, KIND_LABEL, PlaceSuggestion } from '@/logic/places';
-import type { CoverKey } from '@/models';
 import type { RootScreenProps } from '@/navigation/types';
 import { haptic } from '@/services/haptics';
 import { errorMessage } from '@/services/me';
@@ -35,18 +34,19 @@ import { createTrip } from '@/services/tripService';
 import { Validator } from '@/services/validator';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { toast } from '@/stores/toastStore';
-import { COVER_LABELS, covers, fallbackCover } from '@/theme/images';
+import { PhotoFill } from '@/components/PlacePhoto';
+import { findPlacePhoto } from '@/services/placePhotoService';
+import { covers } from '@/theme/images';
 import { DURATION, EASE, riseIn, slideIn } from '@/theme/motion';
 import { useTheme } from '@/theme/theme';
 
 const STEPS = ['Where', 'When', 'Style', 'Go'];
-const COVER_KEYS = Object.keys(covers) as CoverKey[];
 
 /**
  * New trip, as a four-slide flow:
  *   1 Where?  live search of every place on Earth, with photos (offline: popular places)
  *   2 When?   calendar range + quick picks
- *   3 Style   name + cover photo, with a live preview
+ *   3 Style   name, with a live preview on a real photo of the place
  *   4 Go      summary → builds a swipe deck from real sights near the destination
  */
 export default function CreateTripScreen({ navigation }: RootScreenProps<'CreateTrip'>) {
@@ -59,7 +59,6 @@ export default function CreateTripScreen({ navigation }: RootScreenProps<'Create
   const [start, setStart] = useState<string | null>(null);
   const [end, setEnd] = useState<string | null>(null);
   const [name, setName] = useState('');
-  const [cover, setCover] = useState<'place' | CoverKey>('place');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const setCurrent = useSettingsStore((s) => s.setCurrentTrip);
@@ -89,7 +88,12 @@ export default function CreateTripScreen({ navigation }: RootScreenProps<'Create
   const pick = (p: PlaceSuggestion) => {
     setPlace(p);
     setName(`${p.name.split(',')[0]} with the crew`);
-    setCover(p.imageUrl ? 'place' : (destinationFor(bundledKeyFor(p.name, p.country))?.cover ?? fallbackCover(p.name)));
+    // No photo from the search list (a flag or map was all it had): look a real one up in the background.
+    if (!p.imageUrl && bundledKeyFor(p.name, p.country) === 'other') {
+      void findPlacePhoto(p).then((url) => {
+        if (url) setPlace((cur) => (cur && cur.id === p.id ? { ...cur, imageUrl: url } : cur));
+      });
+    }
     haptic.select();
     setTimeout(() => go(1), 160);
   };
@@ -115,8 +119,9 @@ export default function CreateTripScreen({ navigation }: RootScreenProps<'Create
         name,
         destination,
         destinationKey: key,
-        coverKey: cover === 'place' ? (destinationFor(key)?.cover ?? fallbackCover(place.name)) : cover,
-        coverUrl: cover === 'place' ? place.imageUrl : null,
+        // The bundled photo only for its own destination; everywhere else the place's real photo.
+        coverKey: destinationFor(key)?.cover ?? 'kyoto',
+        coverUrl: key === 'other' ? place.imageUrl : null,
         place: { name: place.name, subtitle: place.subtitle, country: place.country, lat: place.lat, lng: place.lng, imageUrl: place.imageUrl },
         startDate: start,
         endDate: end,
@@ -174,8 +179,6 @@ export default function CreateTripScreen({ navigation }: RootScreenProps<'Create
                 place={place}
                 name={name}
                 onName={setName}
-                cover={cover}
-                onCover={setCover}
                 start={start}
                 end={end}
                 error={error}
@@ -186,7 +189,7 @@ export default function CreateTripScreen({ navigation }: RootScreenProps<'Create
                 }}
               />
             ) : null}
-            {step === 3 && place && start && end ? <ReadyStep place={place} name={name} start={start} end={end} cover={cover} busy={busy} error={error} onCreate={create} /> : null}
+            {step === 3 && place && start && end ? <ReadyStep place={place} name={name} start={start} end={end} busy={busy} error={error} onCreate={create} /> : null}
           </Animated.View>
         </KeyboardAvoidingView>
       </SafeAreaView>
@@ -332,7 +335,9 @@ function PlaceThumb({ place, size }: { place: PlaceSuggestion; size: number }) {
       end={{ x: 1, y: 1 }}
       style={{ width: size, height: size, borderRadius: size * 0.28, alignItems: 'center', justifyContent: 'center' }}
     >
-      <Text style={{ fontSize: size * 0.45 }}>{KIND_ICON[place.kind]}</Text>
+      <View aria-hidden>
+        <Ionicons name={KIND_ICON[place.kind]} size={size * 0.42} color="rgba(255,255,255,0.8)" />
+      </View>
     </LinearGradient>
   );
 }
@@ -378,7 +383,9 @@ function PlaceTile({ place, onPress }: { place: PlaceSuggestion; onPress: () => 
         <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} accessible={false} alt="" />
       ) : (
         <LinearGradient colors={['#3A3C42', '#111214']} style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-          <Text style={{ fontSize: 40 }}>{KIND_ICON[place.kind]}</Text>
+          <View aria-hidden>
+            <Ionicons name={KIND_ICON[place.kind]} size={40} color="rgba(255,255,255,0.8)" />
+          </View>
         </LinearGradient>
       )}
       <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.78)']} style={StyleSheet.absoluteFill} />
@@ -475,8 +482,6 @@ function StyleStep({
   place,
   name,
   onName,
-  cover,
-  onCover,
   start,
   end,
   onNext,
@@ -485,8 +490,6 @@ function StyleStep({
   place: PlaceSuggestion;
   name: string;
   onName: (s: string) => void;
-  cover: 'place' | CoverKey;
-  onCover: (c: 'place' | CoverKey) => void;
   start: string;
   end: string;
   onNext: () => void;
@@ -495,8 +498,6 @@ function StyleStep({
   const { colors, type, radii } = useTheme();
   const short = place.name.split(',')[0];
   const ideas = [`${short} with the crew`, `${short} getaway`, `${short} ${weekday(start)}–${weekday(end)}`, `Road to ${short}`];
-  const options: ('place' | CoverKey)[] = [...(place.imageUrl ? (['place'] as const) : []), ...COVER_KEYS];
-  const src = (c: 'place' | CoverKey) => (c === 'place' && place.imageUrl ? { uri: place.imageUrl } : covers[c === 'place' ? fallbackCover(place.name) : c]);
 
   return (
     <View style={{ flex: 1 }}>
@@ -505,7 +506,7 @@ function StyleStep({
           Make it yours
         </Text>
         <View style={{ height: 210, borderRadius: radii.xxl, overflow: 'hidden', marginTop: 16, marginBottom: 16 }}>
-          <Image source={src(cover)} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} accessibilityLabel={cover === 'place' ? `Photo of ${place.name}` : COVER_LABELS[cover]} />
+          <PhotoFill source={placeSource(place)} label={`Photo of ${place.name}`} />
           <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.82)']} style={StyleSheet.absoluteFill} />
           <View style={{ position: 'absolute', left: 18, right: 18, bottom: 16 }}>
             <Text style={[type.overline, { color: 'rgba(255,255,255,0.86)' }]}>{place.name}</Text>
@@ -521,31 +522,6 @@ function StyleStep({
             <Chip key={i} label={i} size="sm" selected={name === i} onPress={() => onName(i)} />
           ))}
         </View>
-        <Text style={[type.overline, { color: colors.subtle, marginBottom: 12 }]}>Cover photo</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -24 }} contentContainerStyle={{ paddingHorizontal: 24, gap: 12 }}>
-          {options.map((c) => {
-            const on = c === cover;
-            return (
-              <PressableScale
-                key={c}
-                onPress={() => onCover(c)}
-                feedback="select"
-                accessibilityRole="radio"
-                accessibilityState={{ checked: on }}
-                aria-checked={on}
-                accessibilityLabel={c === 'place' ? `Photo of ${place.name}` : COVER_LABELS[c]}
-                style={{ width: 92, height: 116, borderRadius: 20, overflow: 'hidden', borderWidth: 3, borderColor: on ? colors.accent : 'transparent' }}
-              >
-                <Image source={src(c)} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} alt="" />
-                {c === 'place' ? (
-                  <View style={styles.coverTag}>
-                    <Text style={[type.micro, { color: '#fff' }]}>{short}</Text>
-                  </View>
-                ) : null}
-              </PressableScale>
-            );
-          })}
-        </ScrollView>
         {error ? (
           <View style={{ marginTop: 12 }}>
             <InlineError message={error} />
@@ -566,7 +542,6 @@ function ReadyStep({
   name,
   start,
   end,
-  cover,
   busy,
   error,
   onCreate,
@@ -575,7 +550,6 @@ function ReadyStep({
   name: string;
   start: string;
   end: string;
-  cover: 'place' | CoverKey;
   busy: string | null;
   error: string | null;
   onCreate: () => void;
@@ -598,7 +572,6 @@ function ReadyStep({
     { icon: 'key', title: 'Invite code', body: 'Share it so your crew can join in one tap' },
     { icon: 'checkbox', title: 'Packing list', body: 'A starter list tailored to the trip' },
   ];
-  const source = cover === 'place' && place.imageUrl ? { uri: place.imageUrl } : covers[cover === 'place' ? fallbackCover(place.name) : cover];
 
   return (
     <View style={{ flex: 1 }}>
@@ -610,7 +583,7 @@ function ReadyStep({
           Here’s what we’ll set up for <Text style={{ color: colors.text }}>{name}</Text>.
         </Text>
         <View style={{ height: 120, borderRadius: radii.xl, overflow: 'hidden', marginBottom: 16 }}>
-          <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} alt="" />
+          <PhotoFill source={placeSource(place)} />
           <LinearGradient colors={['rgba(11,15,23,0.05)', 'rgba(11,15,23,0.65)']} style={StyleSheet.absoluteFill} />
         </View>
         <Card padded={false}>
@@ -651,7 +624,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   kind: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, marginLeft: 8 },
   badge: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', padding: 8, paddingRight: 16, borderRadius: 999, borderWidth: 1, marginTop: 8 },
-  coverTag: { position: 'absolute', left: 6, bottom: 6, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
   summaryRow: { flexDirection: 'row', alignItems: 'center', padding: 16 },
   summaryIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
 });

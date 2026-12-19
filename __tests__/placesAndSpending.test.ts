@@ -50,11 +50,11 @@ describe('destination search', () => {
     expect(ranked.filter((x) => x.name === 'Barcelona')).toHaveLength(1);
   });
   test('locator maps, emblems and logos are not used as place photos', () => {
-    expect(isPlacePhoto('https://upload.wikimedia.org/x/Barceo_locator_map.svg/320px-Barceo.svg.png', 'town')).toBe(false);
-    expect(isPlacePhoto('https://upload.wikimedia.org/x/Escudo_de_Barceo.png', 'town')).toBe(false);
-    expect(isPlacePhoto('https://upload.wikimedia.org/x/Barcelona_skyline.jpg', 'city')).toBe(true);
-    expect(isPlacePhoto('https://upload.wikimedia.org/x/Flag_of_Spain.svg.png', 'country')).toBe(true);
-    expect(isPlacePhoto('https://upload.wikimedia.org/x/Flag_of_Catalonia.svg.png', 'region')).toBe(false);
+    expect(isPlacePhoto('https://upload.wikimedia.org/x/Barceo_locator_map.svg/320px-Barceo.svg.png')).toBe(false);
+    expect(isPlacePhoto('https://upload.wikimedia.org/x/Escudo_de_Barceo.png')).toBe(false);
+    expect(isPlacePhoto('https://upload.wikimedia.org/x/Barcelona_skyline.jpg')).toBe(true);
+    expect(isPlacePhoto('https://upload.wikimedia.org/x/Flag_of_Spain.svg.png')).toBe(false); // a flag is never a place photo
+    expect(isPlacePhoto('https://upload.wikimedia.org/x/Flag_of_Catalonia.svg.png')).toBe(false);
   });
   test('bundled destinations keep their curated decks', () => {
     expect(bundledKeyFor('Kyoto', 'Japan')).toBe('kyoto');
