@@ -22,6 +22,7 @@ const MIGRATION = readdirSync(MIGRATIONS_DIR)
 const SUPABASE_STUB = `
   create role anon nologin;
   create role authenticated nologin;
+  create role service_role nologin;
   create schema auth;
   grant usage on schema auth to anon, authenticated;
   grant usage on schema public to anon, authenticated;

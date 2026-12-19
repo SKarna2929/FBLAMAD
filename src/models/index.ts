@@ -91,7 +91,7 @@ export interface Invite extends Doc {
 
 export type Category = 'food' | 'sight' | 'activity' | 'nightlife' | 'nature' | 'shopping' | 'other';
 export type CostModel = 'perPerson' | 'shared';
-export type SocialPlatform = 'tiktok' | 'instagram';
+export type SocialPlatform = 'tiktok' | 'instagram' | 'youtube' | 'web';
 
 export interface Place {
   name: string;
