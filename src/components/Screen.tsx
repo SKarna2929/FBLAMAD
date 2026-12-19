@@ -5,6 +5,7 @@ import { Edge, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-co
 import { useTabBarInset } from '@/navigation/FloatingTabBar';
 import { useTheme } from '@/theme/theme';
 import { AmbientBackground } from './AmbientBackground';
+import { TourScrollContext, useTourScroll } from './tour/scrollHost';
 import { IconButton } from './IconButton';
 
 interface ScreenProps {
@@ -30,6 +31,7 @@ export function Screen({
   const tabPad = useTabBarInset();
   const insets = useSafeAreaInsets();
   const paddingBottom = tabInset ? tabPad : insets.bottom + spacing.xl;
+  const { ref: tourScrollRef, onScroll: onTourScroll, scrollTo: tourScrollTo } = useTourScroll(tabInset ? tabPad : 0);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -37,11 +39,14 @@ export function Screen({
       <SafeAreaView style={{ flex: 1 }} edges={edges}>
         {scroll ? (
           <ScrollView
+            ref={tourScrollRef}
+            onScroll={onTourScroll}
+            scrollEventThrottle={32}
             contentContainerStyle={[{ paddingHorizontal: spacing.screen, paddingBottom }, contentStyle]}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
           >
-            {children}
+            <TourScrollContext.Provider value={tourScrollTo}>{children}</TourScrollContext.Provider>
           </ScrollView>
         ) : (
           <View style={[{ flex: 1, paddingHorizontal: spacing.screen, paddingBottom }, contentStyle]}>{children}</View>

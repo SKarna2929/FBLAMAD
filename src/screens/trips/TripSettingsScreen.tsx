@@ -1,6 +1,8 @@
 import { Fragment, useState } from 'react';
 import { Text, View } from 'react-native';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
 import { Avatar } from '@/components/Avatar';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -27,6 +29,7 @@ import { useTheme } from '@/theme/theme';
 import { useTripData } from '@/viewmodels/useTripData';
 
 export default function TripSettingsScreen({ navigation, route }: RootScreenProps<'TripSettings'>) {
+  useScreenTips('tripSettings');
   const { colors, type } = useTheme();
   const data = useTripData(route.params.tripId);
   const [name, setName] = useState(data?.trip.name ?? '');
@@ -89,6 +92,7 @@ export default function TripSettingsScreen({ navigation, route }: RootScreenProp
       {error ? <InlineError message={error} /> : null}
 
       <SectionTitle title={`Travelers · ${members.length}`} />
+      <TourTarget id="tripSettings.travelers">
       <Card padded={false}>
         {members.map((m, i) => (
           <Fragment key={m.uid}>
@@ -102,6 +106,7 @@ export default function TripSettingsScreen({ navigation, route }: RootScreenProp
           </Fragment>
         ))}
       </Card>
+      </TourTarget>
 
       {isOrganizer ? (
         <>
@@ -111,6 +116,7 @@ export default function TripSettingsScreen({ navigation, route }: RootScreenProp
           <PrimaryButton label="Save details" icon="checkmark" size="md" disabled={!dirty} onPress={() => run(() => updateTrip(trip, { name, destination }), 'Trip details saved.')} />
 
           <SectionTitle title="Trip Burn" />
+          <TourTarget id="tripSettings.burn">
           <Card>
             <Text style={[type.bodySm, { color: colors.subtle, marginBottom: 8 }]}>
               Sensitive data deletes itself after the trip. The Remember card shows a countdown, and the server deletes expired posts automatically.
@@ -129,8 +135,10 @@ export default function TripSettingsScreen({ navigation, route }: RootScreenProp
               <PrimaryButton label="Save Trip Burn" icon="flame-outline" size="md" disabled={!burnDirty} onPress={() => run(() => updateBurnPolicy(trip, burn), 'Trip Burn updated.')} />
             </View>
           </Card>
+          </TourTarget>
 
           <SectionTitle title="Lifecycle" />
+          <TourTarget id="tripSettings.lifecycle">
           <Card padded={false}>
             {trip.deckClosedAt ? (
               <ListRow icon="refresh-outline" label="Reopen the swipe deck" sublabel="Back to Dream; new swipes count again" onPress={() => run(() => reopenDeck(trip), 'Deck reopened.')} />
@@ -146,6 +154,7 @@ export default function TripSettingsScreen({ navigation, route }: RootScreenProp
             <Divider />
             <ListRow icon="lock-open-outline" label="Refresh comfort zone" sublabel="Everyone re-publishes their budget tier" onPress={() => run(() => refreshComfortZone(trip), 'Comfort zone refreshed.')} />
           </Card>
+          </TourTarget>
         </>
       ) : null}
 

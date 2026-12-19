@@ -3,6 +3,8 @@ import { Pressable, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
 import { Avatar } from '@/components/Avatar';
 import { EmptyState } from '@/components/EmptyState';
 import { InlineError } from '@/components/InlineError';
@@ -25,6 +27,7 @@ import { nameOf, TripData, useTripData } from '@/viewmodels/useTripData';
 
 /** Everyone's photos, check-ins and notes — auto-sorted into "Day 2 · Trastevere" chapters. */
 export default function StoryBoardScreen({ navigation, route }: RootScreenProps<'StoryBoard'>) {
+  useScreenTips('storyBoard');
   const data = useTripData(route.params.tripId);
   const days = useMemo(() => (data ? groupStory(data.posts, data.trip) : []), [data]);
   if (!data) return null;
@@ -33,16 +36,19 @@ export default function StoryBoardScreen({ navigation, route }: RootScreenProps<
   return (
     <Screen>
       <TopBar title="Story Board" subtitle={data.trip.name} right={<IconButton icon="share-social-outline" accessibilityLabel="Share a recap" onPress={() => navigation.navigate('Recap', { tripId: data.trip.id })} size={44} variant="accent" />} />
-      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
+      <TourTarget id="storyBoard.add" style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
         <PrimaryButton label="Photo" icon="camera-outline" size="md" style={{ flex: 1 }} onPress={() => navigation.navigate('AddMemory', { tripId: data.trip.id, kind: 'photo' })} />
         <PrimaryButton label="Check in" icon="location-outline" size="md" variant="secondary" style={{ flex: 1 }} onPress={() => navigation.navigate('AddMemory', { tripId: data.trip.id, kind: 'checkin' })} />
         <PrimaryButton label="Note" icon="create-outline" size="md" variant="secondary" style={{ flex: 1 }} onPress={() => navigation.navigate('AddMemory', { tripId: data.trip.id, kind: 'note' })} />
-      </View>
+      </TourTarget>
       {data.posts.length > 0 && data.trip.endDate < todayIso() ? <InlineError tone="info" message={`Trip Burn: ${burnCopy(burn)}${data.trip.burn.keepStoryBoard ? ' · the Story Board itself is kept.' : '.'}`} /> : null}
       {days.length === 0 ? (
-        <EmptyState icon="images-outline" title="No memories yet" message="Photos, check-ins and notes from everyone land here, sorted by day and place." />
+        <TourTarget id="storyBoard.board">
+          <EmptyState icon="images-outline" title="No memories yet" message="Photos, check-ins and notes from everyone land here, sorted by day and place." />
+        </TourTarget>
       ) : (
-        days.map((d) => (
+        days.map((d, i) => {
+          const block = (
           <View key={d.day}>
             <SectionTitle title={d.title} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
@@ -51,7 +57,15 @@ export default function StoryBoardScreen({ navigation, route }: RootScreenProps<
               ))}
             </View>
           </View>
-        ))
+          );
+          return i === 0 ? (
+            <TourTarget key={d.day} id="storyBoard.board">
+              {block}
+            </TourTarget>
+          ) : (
+            block
+          );
+        })
       )}
     </Screen>
   );

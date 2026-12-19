@@ -5,6 +5,8 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Animated from 'react-native-reanimated';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
 import { Card } from '@/components/Card';
 import { DonutChart, SpendBars } from '@/components/Charts';
 import { Dashes } from '@/components/Dashes';
@@ -36,6 +38,7 @@ type Nav = NativeStackNavigationProp<RootStackParamList>;
  * zone, where the money went, and every expense as its own ticket.
  */
 export default function BudgetScreen() {
+  useScreenTips('budget');
   const navigation = useNavigation<Nav>();
   const current = useCurrentTrip();
   const data = useTripData(current?.trip.id ?? null);
@@ -76,11 +79,17 @@ export default function BudgetScreen() {
       ) : (
         <>
           <SafeSection name="Your summary" resetKey={data.trip.id}>
-            <Totals data={data} />
+            <TourTarget id="budget.summary">
+              <Totals data={data} />
+            </TourTarget>
           </SafeSection>
-          <QuickActions data={data} cap={cap} />
+          <TourTarget id="budget.add">
+            <QuickActions data={data} cap={cap} />
+          </TourTarget>
           <SafeSection name="Your balance" resetKey={data.trip.id}>
-            <BalanceCard data={data} />
+            <TourTarget id="budget.settle">
+              <BalanceCard data={data} />
+            </TourTarget>
           </SafeSection>
           <SafeSection name="Spending by day" resetKey={data.trip.id}>
             <DailySpend data={data} cap={cap} />
@@ -166,7 +175,8 @@ function QuickActions({ data, cap }: { data: TripData; cap: number | null }) {
   ];
   return (
     <View style={[styles.actions, { backgroundColor: colors.surface, borderColor: highContrast ? colors.outline : colors.glassBorder, boxShadow: isDark ? undefined : shadows.soft }]}>
-      {actions.map((a) => (
+      {actions.map((a) => {
+        const btn = (
         <PressableScale key={a.label} onPress={a.onPress} scaleTo={0.92} accessibilityRole="button" accessibilityLabel={a.a11y} style={styles.action}>
           <View style={[styles.actionIcon, { backgroundColor: colors.accentSoft }]}>
             <Ionicons name={a.icon} size={20} color={colors.accentText} />
@@ -175,7 +185,16 @@ function QuickActions({ data, cap }: { data: TripData; cap: number | null }) {
             {a.label}
           </Text>
         </PressableScale>
-      ))}
+        );
+        // The private cap gets its own tip; the wrapper takes the button's share of the row.
+        return a.icon === 'lock-closed' ? (
+          <TourTarget key={a.label} id="budget.cap" style={{ flex: 1 }}>
+            {btn}
+          </TourTarget>
+        ) : (
+          btn
+        );
+      })}
     </View>
   );
 }

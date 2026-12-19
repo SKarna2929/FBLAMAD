@@ -7,6 +7,9 @@ import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
+import { TourScrollView } from '@/components/tour/TourScrollView';
 import { AmbientBackground } from '@/components/AmbientBackground';
 import { CalendarRange } from '@/components/CalendarRange';
 import { Card } from '@/components/Card';
@@ -47,6 +50,7 @@ const COVER_KEYS = Object.keys(covers) as CoverKey[];
  *   4 Go      summary → builds a swipe deck from real sights near the destination
  */
 export default function CreateTripScreen({ navigation }: RootScreenProps<'CreateTrip'>) {
+  useScreenTips('createTrip');
   const { colors, type } = useTheme();
   const today = todayIso();
   const [step, setStep] = useState(0);
@@ -238,12 +242,13 @@ function WhereStep({ selected, onPick }: { selected: PlaceSuggestion | null; onP
   const searching = !showPopular && resultsFor !== query.trim();
 
   return (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+    <TourScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={[type.hero, { color: colors.text, marginTop: 8 }]}>
         Where to?
       </Text>
       <Text style={[type.body, { color: colors.subtle, marginTop: 8, marginBottom: 16 }]}>Search any city, island, country or national park.</Text>
 
+      <TourTarget id="createTrip.destination">
       <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.accent, borderRadius: radii.pill }]}>
         <Ionicons name="search" size={20} color={colors.accentText} style={{ marginRight: 12 }} />
         <TextInput
@@ -260,6 +265,7 @@ function WhereStep({ selected, onPick }: { selected: PlaceSuggestion | null; onP
         {searching ? <ActivityIndicator color={colors.accent} /> : null}
         {query ? <IconButton icon="close-circle" accessibilityLabel="Clear search" onPress={() => setQuery('')} size={34} /> : null}
       </View>
+      </TourTarget>
 
       {offline && !showPopular ? (
         <View style={{ marginTop: 12 }}>
@@ -273,7 +279,13 @@ function WhereStep({ selected, onPick }: { selected: PlaceSuggestion | null; onP
           <View style={styles.grid}>
             {popular.map((p, i) => (
               <Animated.View key={p.id} entering={riseIn(30 * i)} style={{ width: '48%' }}>
-                <PlaceTile place={p} onPress={() => onPick(p)} />
+                {i === 0 ? (
+                  <TourTarget id="createTrip.popular">
+                    <PlaceTile place={p} onPress={() => onPick(p)} />
+                  </TourTarget>
+                ) : (
+                  <PlaceTile place={p} onPress={() => onPick(p)} />
+                )}
               </Animated.View>
             ))}
           </View>
@@ -297,7 +309,7 @@ function WhereStep({ selected, onPick }: { selected: PlaceSuggestion | null; onP
       <Text style={[type.caption, { color: colors.subtle, marginTop: 20, textAlign: 'center' }]}>
         Places © OpenStreetMap contributors (Photon) · Photos: Wikipedia / Wikimedia Commons
       </Text>
-    </ScrollView>
+    </TourScrollView>
   );
 }
 

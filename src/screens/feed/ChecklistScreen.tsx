@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
 import { Avatar } from '@/components/Avatar';
 import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
@@ -27,6 +29,7 @@ type Filter = 'all' | 'mine' | 'open';
 
 /** Shared packing list and to-dos, Reminders-style: two lists, round checkboxes, assignee avatars. */
 export default function ChecklistScreen({ route }: RootScreenProps<'Checklist'>) {
+  useScreenTips('checklist');
   const { colors, type } = useTheme();
   const data = useTripData(route.params.tripId);
   const [filter, setFilter] = useState<Filter>('all');
@@ -40,6 +43,7 @@ export default function ChecklistScreen({ route }: RootScreenProps<'Checklist'>)
   return (
     <Screen>
       <TopBar title="Checklist" subtitle={data.trip.name} />
+      <TourTarget id="checklist.items">
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <ProgressRing ratio={p.ratio} label={`${Math.round(p.ratio * 100)}%`} sublabel="ready" size={76} />
@@ -53,6 +57,7 @@ export default function ChecklistScreen({ route }: RootScreenProps<'Checklist'>)
           </View>
         </View>
       </Card>
+      </TourTarget>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>
         {(
           [

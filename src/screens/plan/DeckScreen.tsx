@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
 import { EmptyState } from '@/components/EmptyState';
 import { HelpTip } from '@/components/HelpTip';
 import { InlineError } from '@/components/InlineError';
@@ -27,6 +29,7 @@ import { useTheme } from '@/theme/theme';
 import { useNeedsSummary, useTripData } from '@/viewmodels/useTripData';
 
 export default function DeckScreen({ navigation, route }: RootScreenProps<'Deck'>) {
+  useScreenTips('deck');
   const { colors, type } = useTheme();
   const data = useTripData(route.params.tripId);
   const needs = useNeedsSummary(data);
@@ -108,7 +111,9 @@ export default function DeckScreen({ navigation, route }: RootScreenProps<'Deck'
         right={<HelpTip title="Swipe to Shape" lines={['Right = yes, left = no, up = must-do. Or use the buttons.', 'Nobody sees your individual swipes — only group totals.', 'You have two vetoes per trip for true deal-breakers (⊘).']} />}
       />
       {ordered.length > 0 ? (
-        <SwipeDeck cards={ordered} onSwipe={onSwipe} onUndo={onUndo} canUndo={history.length > 0} onVeto={(c) => { setVetoError(Validator.vetoLimit(myVetoes)); setVetoCard(c); }} badges={badges} memberCount={data.memberUids.length} />
+        <TourTarget id="deck.card" style={{ flex: 1 }}>
+          <SwipeDeck cards={ordered} onSwipe={onSwipe} onUndo={onUndo} canUndo={history.length > 0} onVeto={(c) => { setVetoError(Validator.vetoLimit(myVetoes)); setVetoCard(c); }} badges={badges} memberCount={data.memberUids.length} />
+        </TourTarget>
       ) : (
         <EmptyState
           icon="checkmark-done-outline"

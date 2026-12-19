@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
 import { Chip } from '@/components/Chip';
 import { InlineError } from '@/components/InlineError';
 import { PrimaryButton } from '@/components/PrimaryButton';
@@ -26,6 +28,7 @@ const GROUPS: { id: 'diet' | 'access' | 'rhythm'; title: string }[] = [
 
 /** Traveler Needs: private by default; the group only sees counts unless you choose to share your name. */
 export default function NeedsScreen({ navigation }: RootScreenProps<'Needs'>) {
+  useScreenTips('needs');
   const { colors, type } = useTheme();
   const multiGen = useSettingsStore((s) => s.multiGen);
   const [flags, setFlags] = useState<NeedFlag[]>([]);
@@ -63,7 +66,8 @@ export default function NeedsScreen({ navigation }: RootScreenProps<'Needs'>) {
     <Screen>
       <TopBar title="My needs" subtitle="Helps the crew plan for everyone" />
       <InlineError tone="info" message="Activities that clash with someone’s needs (stairs, late nights, seafood…) get a gentle badge — without naming anyone unless they choose to." />
-      {GROUPS.map((g) => (
+      {GROUPS.map((g, i) => {
+        const group = (
         <View key={g.id}>
           <SectionTitle title={g.title} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -72,9 +76,18 @@ export default function NeedsScreen({ navigation }: RootScreenProps<'Needs'>) {
             ))}
           </View>
         </View>
-      ))}
+        );
+        return i === 0 ? (
+          <TourTarget key={g.id} id="needs.list">
+            {group}
+          </TourTarget>
+        ) : (
+          group
+        );
+      })}
 
       <SectionTitle title="Who can see it" />
+      <TourTarget id="needs.privacy">
       <Segmented
         accessibilityLabel="Who can see my needs"
         value={share}
@@ -84,6 +97,7 @@ export default function NeedsScreen({ navigation }: RootScreenProps<'Needs'>) {
           { id: 'named', label: 'Show my name', emoji: '👋' },
         ]}
       />
+      </TourTarget>
       <View style={{ flexDirection: 'row', marginTop: 12 }}>
         <Ionicons name="shield-checkmark-outline" size={18} color={colors.subtle} style={{ marginRight: 8, marginTop: 1 }} />
         <Text style={[type.bodySm, { color: colors.subtle, flex: 1 }]}>

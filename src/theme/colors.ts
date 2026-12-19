@@ -83,6 +83,9 @@ export interface ThemeColors {
   onPrimary: string;
   /** Quieter text on a primary-filled card (the labels under the Budget total). */
   onPrimarySubtle: string;
+  /** The guided tour: the dim over everything but the explained element, and the ring around that element. */
+  scrim: string;
+  spotlightRing: string;
   pill: string;
   onPill: string;
   /** Glass over photography: always dark so white text stays ≥ 7:1 in both themes. */
@@ -140,6 +143,8 @@ export const lightColors: ThemeColors = {
   primary: sand.espresso,
   onPrimary: sand.paper,
   onPrimarySubtle: 'rgba(244,241,236,0.82)',
+  scrim: 'rgba(17,18,20,0.72)',
+  spotlightRing: '#FFFFFF',
   pill: '#FFFFFF',
   onPill: sand.espresso,
   photoGlass: 'rgba(38,30,22,0.44)',
@@ -191,6 +196,8 @@ export const darkColors: ThemeColors = {
   primary: '#F3F4F6',
   onPrimary: brand.ink,
   onPrimarySubtle: 'rgba(17,18,20,0.72)',
+  scrim: 'rgba(0,0,0,0.78)',
+  spotlightRing: '#F3F4F6',
   pill: '#FFFFFF',
   onPill: brand.ink,
   photoGlass: 'rgba(12,13,16,0.52)',

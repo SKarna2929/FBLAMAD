@@ -11,6 +11,8 @@ import { IconButton } from '@/components/IconButton';
 import { Divider, ListRow } from '@/components/ListRow';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { PressableScale } from '@/components/PressableScale';
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Screen } from '@/components/Screen';
 import { Sheet } from '@/components/Sheet';
@@ -52,6 +54,9 @@ export default function TripsScreen() {
   const { colors, type, spacing, highContrast } = useTheme();
   const profile = useProfileStore((s) => s.profile);
   const user = useAuthStore((s) => s.user);
+  // The intro (after sign-up) goes first; only one set runs at a time, so 'trips' waits for it.
+  useScreenTips('intro');
+  useScreenTips('trips');
   const ready = useDataStore((s) => s.ready);
   const setCurrent = useSettingsStore((s) => s.setCurrentTrip);
   const trips = useMyTrips();
@@ -81,9 +86,13 @@ export default function TripsScreen() {
   return (
     <Screen tabInset>
       <View style={styles.top}>
-        <IconButton icon="menu" accessibilityLabel="Menu" onPress={() => setMenu(true)} />
+        <TourTarget id="trips.samples">
+          <IconButton icon="menu" accessibilityLabel="Menu" onPress={() => setMenu(true)} />
+        </TourTarget>
         <View style={{ flex: 1 }} />
-        <IconButton icon="add" accessibilityLabel="New trip" onPress={() => navigation.navigate('CreateTrip')} />
+        <TourTarget id="trips.newTrip">
+          <IconButton icon="add" accessibilityLabel="New trip" onPress={() => navigation.navigate('CreateTrip')} />
+        </TourTarget>
         <PressableScale onPress={() => navigation.navigate('Tabs', { screen: 'Profile' })} accessibilityRole="button" accessibilityLabel="Open your profile" scaleTo={0.92} style={{ marginLeft: 8 }}>
           <Avatar config={profile?.avatar ?? DEFAULT_AVATAR} size={48} framing="head" ring={colors.border} accessibilityLabel="" />
         </PressableScale>
@@ -108,23 +117,33 @@ export default function TripsScreen() {
           />
           {query ? <IconButton icon="close" size={32} accessibilityLabel="Clear search" onPress={() => setQuery('')} style={{ marginRight: 8 }} /> : null}
         </View>
-        <IconButton icon="key-outline" accessibilityLabel="Join a friend’s trip with an invite code" onPress={() => navigation.navigate('JoinTrip')} />
+        <TourTarget id="trips.join">
+          <IconButton icon="key-outline" accessibilityLabel="Join a friend’s trip with an invite code" onPress={() => navigation.navigate('JoinTrip')} />
+        </TourTarget>
       </View>
       <OfflineBanner />
 
       {trips.length > 0 ? (
         <>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -spacing.screen, marginTop: 16 }} contentContainerStyle={{ paddingHorizontal: spacing.screen, gap: 8 }}>
-            {TRIP_FILTERS.map((f) => (
-              <FilterPill key={f.id} label={f.label} icon={FILTER_ICONS[f.id]} selected={filter === f.id} onPress={() => setFilter(f.id)} hint={`${count(f.id)} trips. Filters your trips by stage.`} />
-            ))}
-          </ScrollView>
+          <TourTarget id="trips.filters">
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -spacing.screen, marginTop: 16 }} contentContainerStyle={{ paddingHorizontal: spacing.screen, gap: 8 }}>
+              {TRIP_FILTERS.map((f) => (
+                <FilterPill key={f.id} label={f.label} icon={FILTER_ICONS[f.id]} selected={filter === f.id} onPress={() => setFilter(f.id)} hint={`${count(f.id)} trips. Filters your trips by stage.`} />
+              ))}
+            </ScrollView>
+          </TourTarget>
 
           {shown.length > 0 ? (
             <View style={{ gap: 16, marginTop: 16 }}>
-              {shown.map((t) => (
-                <TripCard key={t.trip.id} summary={t} onPress={() => open(t.trip.id)} />
-              ))}
+              {shown.map((t, i) =>
+                i === 0 ? (
+                  <TourTarget key={t.trip.id} id="trips.card">
+                    <TripCard summary={t} onPress={() => open(t.trip.id)} />
+                  </TourTarget>
+                ) : (
+                  <TripCard key={t.trip.id} summary={t} onPress={() => open(t.trip.id)} />
+                ),
+              )}
             </View>
           ) : ready ? (
             <View style={[styles.emptyFilter, { borderColor: colors.outline }]}>
@@ -141,9 +160,15 @@ export default function TripsScreen() {
           <Text style={[type.h1, { color: colors.text, textAlign: 'center', marginTop: 24 }]}>Plan your next escape together</Text>
           <Text style={[type.body, { color: colors.subtle, marginTop: 8, textAlign: 'center' }]}>Create a trip and share its code, join a friend’s trip, or look around with sample trips first.</Text>
           <View style={{ gap: 12, marginTop: 24 }}>
-            <PrimaryButton label="Create a trip" trailingIcon="arrow-forward" onPress={() => navigation.navigate('CreateTrip')} />
-            <PrimaryButton label="Join with a code" icon="key-outline" variant="secondary" onPress={() => navigation.navigate('JoinTrip')} />
-            <PrimaryButton label="Explore 4 sample trips" variant="ghost" onPress={loadSamples} accessibilityHint="Adds one sample trip for each stage: dream, plan, go and remember" />
+            <TourTarget id="trips.newTrip">
+              <PrimaryButton label="Create a trip" trailingIcon="arrow-forward" onPress={() => navigation.navigate('CreateTrip')} />
+            </TourTarget>
+            <TourTarget id="trips.join">
+              <PrimaryButton label="Join with a code" icon="key-outline" variant="secondary" onPress={() => navigation.navigate('JoinTrip')} />
+            </TourTarget>
+            <TourTarget id="trips.samples">
+              <PrimaryButton label="Explore 4 sample trips" variant="ghost" onPress={loadSamples} accessibilityHint="Adds one sample trip for each stage: dream, plan, go and remember" />
+            </TourTarget>
           </View>
         </View>
       ) : null}

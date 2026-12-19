@@ -7,6 +7,7 @@ import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated'
 
 import { Avatar } from '@/components/Avatar';
 import { PressableScale } from '@/components/PressableScale';
+import { TourTarget } from '@/components/tour/TourTarget';
 import { DEFAULT_AVATAR } from '@/logic/avatar';
 import { useProfileStore } from '@/stores/profileStore';
 import { GLIDE, INSTANT } from '@/theme/motion';
@@ -66,6 +67,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
 
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom, FLOAT) }]}>
+      <TourTarget id="tabs.bar">
       <View
         style={[
           styles.bar,
@@ -91,7 +93,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
               if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);
             };
 
-            return (
+            const tab = (
               <PressableScale
                 key={route.key}
                 onPress={onPress}
@@ -122,9 +124,17 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
                 ) : null}
               </PressableScale>
             );
+            return isProfile ? (
+              <TourTarget key={route.key} id="tabs.profile">
+                {tab}
+              </TourTarget>
+            ) : (
+              tab
+            );
           })}
         </View>
       </View>
+      </TourTarget>
     </View>
   );
 }

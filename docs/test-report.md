@@ -1,11 +1,11 @@
 # Test report
 
-Generated from `npm run test:report` on 2026-12-15.
+Generated from `npm run test:report` on 2026-12-16.
 All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (including Trip Copilot,
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**284 of 284 tests passed in 21 suites.**
+**353 of 353 tests passed in 25 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
@@ -101,31 +101,35 @@ physical phone before presenting.
 - ✅ progress counts only this deck
 - ✅ two vetoes max
 
-### `__tests__/contrast.test.ts` — 19 tests
+### `__tests__/contrast.test.ts` — 23 tests
 
 
 **light**
 - ✅ every text colour is at least 4.5:1 on every background
 - ✅ text on filled controls is at least 4.5:1
 - ✅ quieter text on a primary-filled card is at least 4.5:1
+- ✅ the tour spotlight stands out from the dimmed screen
 - ✅ outlines are at least 3:1 against the surfaces they separate
 
 **dark**
 - ✅ every text colour is at least 4.5:1 on every background
 - ✅ text on filled controls is at least 4.5:1
 - ✅ quieter text on a primary-filled card is at least 4.5:1
+- ✅ the tour spotlight stands out from the dimmed screen
 - ✅ outlines are at least 3:1 against the surfaces they separate
 
 **light + stronger contrast**
 - ✅ every text colour is at least 4.5:1 on every background
 - ✅ text on filled controls is at least 4.5:1
 - ✅ quieter text on a primary-filled card is at least 4.5:1
+- ✅ the tour spotlight stands out from the dimmed screen
 - ✅ outlines are at least 3:1 against the surfaces they separate
 
 **dark + stronger contrast**
 - ✅ every text colour is at least 4.5:1 on every background
 - ✅ text on filled controls is at least 4.5:1
 - ✅ quieter text on a primary-filled card is at least 4.5:1
+- ✅ the tour spotlight stands out from the dimmed screen
 - ✅ outlines are at least 3:1 against the surfaces they separate
 
 **sizes**
@@ -483,6 +487,107 @@ physical phone before presenting.
 - ✅ subscribers hear about their collection only, once per batch
 - ✅ removeTree syncs deletes; dropTree forgets silently
 - ✅ remote changes respect pending local edits
+
+### `__tests__/tour.test.ts` — 19 tests
+
+
+**which tips are due**
+- ✅ an unseen set is due, and not after it is seen
+- ✅ skip all turns every set off, show all again turns them back on
+- ✅ markSeen is idempotent and does not mutate its input
+
+**reading stored state**
+- ✅ tolerates nothing stored and junk
+- ✅ a valid state round-trips
+
+**where the tip card goes**
+- ✅ below a target near the top
+- ✅ above a target near the bottom
+- ✅ centred when there is no target
+- ✅ a tall Easy-mode card on a short phone stays on screen
+- ✅ x centres on the target but stays inside the screen
+
+**the spotlight window**
+- ✅ pads the target and caps the corner radius
+- ✅ a target counts as visible only when most of it is on screen
+
+**scrollOffsetFor**
+- ✅ leaves the scroll alone when the element is already comfortably in view
+- ✅ scrolls down so an element below the fold sits a third of the way down
+- ✅ scrolls up for an element above the view, never past the top
+- ✅ a tall element is brought to the top of the view
+
+**sameRect**
+- ✅ treats rects within a pixel as the same, so a finished scroll counts as settled
+- ✅ a rect still moving is not the same
+- ✅ a missing rect is never the same
+
+### `__tests__/tourContent.test.ts` — 34 tests
+
+
+****
+- ✅ there is one tip set for each screen, with unique ids
+- ✅ the intro has 6 steps, starting with a welcome that points at nothing
+- ✅ trips has 2–4 steps (or 1 where allowed)
+- ✅ createTrip has 2–4 steps (or 1 where allowed)
+- ✅ joinTrip has 2–4 steps (or 1 where allowed)
+- ✅ tripOverview has 2–4 steps (or 1 where allowed)
+- ✅ tripSettings has 2–4 steps (or 1 where allowed)
+- ✅ deck has 2–4 steps (or 1 where allowed)
+- ✅ groupDeck has 2–4 steps (or 1 where allowed)
+- ✅ copilot has 2–4 steps (or 1 where allowed)
+- ✅ plan has 2–4 steps (or 1 where allowed)
+- ✅ itemEditor has 2–4 steps (or 1 where allowed)
+- ✅ decision has 2–4 steps (or 1 where allowed)
+- ✅ budget has 2–4 steps (or 1 where allowed)
+- ✅ addExpense has 2–4 steps (or 1 where allowed)
+- ✅ scanReceipt has 2–4 steps (or 1 where allowed)
+- ✅ budgetCap has 2–4 steps (or 1 where allowed)
+- ✅ settleUp has 2–4 steps (or 1 where allowed)
+- ✅ feed has 2–4 steps (or 1 where allowed)
+- ✅ checklist has 2–4 steps (or 1 where allowed)
+- ✅ book has 2–4 steps (or 1 where allowed)
+- ✅ flightResults has 2–4 steps (or 1 where allowed)
+- ✅ storyBoard has 2–4 steps (or 1 where allowed)
+- ✅ recap has 2–4 steps (or 1 where allowed)
+- ✅ profile has 2–4 steps (or 1 where allowed)
+- ✅ needs has 2–4 steps (or 1 where allowed)
+- ✅ editVibes has 2–4 steps (or 1 where allowed)
+- ✅ every step plays a demo that exists
+- ✅ copy is short and tidy
+- ✅ each target belongs to its own screen (or the tab bar)
+- ✅ every Help & features area is covered by a tip
+
+**wiring (source scan)**
+- ✅ every set is started by exactly one useScreenTips call
+- ✅ every step target is wrapped by a TourTarget
+- ✅ no TourTarget id goes unused
+
+### `__tests__/tourDemos.test.ts` — 1 tests
+
+
+****
+- ✅ there are 27 mini-demos, each with its own id
+
+### `__tests__/tourStore.test.ts` — 11 tests
+
+
+**the intro tour**
+- ✅ runs after a sign-up and is remembered for that account
+- ✅ sign-up queues the intro before the new account has loaded
+- ✅ never runs after a plain log-in
+- ✅ switching account clears what was running and pending
+
+**screen tips**
+- ✅ only one set runs at a time
+- ✅ a sheet or modal holds tips back until it closes
+- ✅ a finished set does not run again
+- ✅ skip all stops every set; show all again brings them back but not the intro
+- ✅ next past the last step finishes; back at the first step stays put
+
+**leaving a screen mid-tips**
+- ✅ stops that screen’s tips without marking them seen, so they play next visit
+- ✅ leaves another screen’s running tips alone
 
 ### `__tests__/validator.test.ts` — 8 tests
 

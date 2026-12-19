@@ -7,6 +7,8 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
 import { Card } from '@/components/Card';
 import { CountdownPill } from '@/components/CountdownPill';
 import { Dashes } from '@/components/Dashes';
@@ -56,6 +58,7 @@ const TABS: { id: Tab; label: string }[] = [
  * schedule (date pills and one card per plan), Trip Copilot to draft the days, and the group deck.
  */
 export default function PlanScreen() {
+  useScreenTips('plan');
   const navigation = useNavigation<Nav>();
   const current = useCurrentTrip();
   const data = useTripData(current?.trip.id ?? null);
@@ -123,7 +126,9 @@ function Schedule({ data, decisions, needs, onCopilot }: { data: TripData; decis
   return (
     <Animated.View entering={FadeIn.duration(DURATION.base).easing(EASE)}>
       <View style={{ marginTop: 16 }}>
-        <DayStrip start={trip.startDate} end={trip.endDate} value={day} onChange={setPicked} today={today} />
+        <TourTarget id="plan.days">
+          <DayStrip start={trip.startDate} end={trip.endDate} value={day} onChange={setPicked} today={today} />
+        </TourTarget>
       </View>
 
       <View style={styles.dayHead}>
@@ -136,6 +141,7 @@ function Schedule({ data, decisions, needs, onCopilot }: { data: TripData; decis
             {isToday ? ' · Today' : ''}
           </Text>
         </View>
+        <TourTarget id="plan.add">
         <PressableScale
           onPress={() => navigation.navigate('ItemEditor', { tripId: trip.id, day })}
           scaleTo={0.95}
@@ -147,6 +153,7 @@ function Schedule({ data, decisions, needs, onCopilot }: { data: TripData; decis
           <Ionicons name="add" size={16} color={colors.text} style={{ marginRight: 4 }} />
           <Text style={[type.label, { color: colors.text }]}>Add plan</Text>
         </PressableScale>
+        </TourTarget>
       </View>
 
       {issues.length > 0 ? (
@@ -185,10 +192,10 @@ function Schedule({ data, decisions, needs, onCopilot }: { data: TripData; decis
           </View>
         ) : null}
 
-        {plans.map((item) => {
+        {plans.map((item, n) => {
           const idx = items.indexOf(item);
           const prev = items.slice(0, idx).filter((p) => isSequenced(p)).pop();
-          return (
+          const ticket = (
             <PlanTicket
               key={item.id}
               item={item}
@@ -210,6 +217,13 @@ function Schedule({ data, decisions, needs, onCopilot }: { data: TripData; decis
               isNow={isToday && nowClock >= item.startTime && nowClock < minToTime(endMin(item))}
               onPress={() => navigation.navigate('ItemDetail', { tripId: trip.id, itemId: item.id })}
             />
+          );
+          return n === 0 ? (
+            <TourTarget key={item.id} id="plan.item">
+              {ticket}
+            </TourTarget>
+          ) : (
+            ticket
           );
         })}
       </Animated.View>

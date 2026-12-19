@@ -6,6 +6,9 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
+import { TourScrollView } from '@/components/tour/TourScrollView';
 import { AvatarStack } from '@/components/AvatarStack';
 import { Card } from '@/components/Card';
 import { CardArt } from '@/components/CardArt';
@@ -49,6 +52,7 @@ import { deckDecision, DecisionEntry, TripData, useDecisions, useNeedsSummary, u
 type Nav = RootScreenProps<'TripOverview'>['navigation'];
 
 export default function TripOverviewScreen({ navigation, route }: RootScreenProps<'TripOverview'>) {
+  useScreenTips('tripOverview');
   const { colors, type } = useTheme();
   const insets = useSafeAreaInsets();
   const { height: winH } = useWindowDimensions();
@@ -70,14 +74,16 @@ export default function TripOverviewScreen({ navigation, route }: RootScreenProp
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false}>
+      <TourScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false}>
         {/* Hero photo: the trip's name in the serif, where and when, then the crew on a frosted strip. */}
         <View style={{ height: heroH }}>
           <Image source={tripCover(trip)} placeholder={covers[trip.coverKey]} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={trip.coverUrl ? `Photo of ${trip.destination}` : COVER_LABELS[trip.coverKey]} />
           <LinearGradient colors={['rgba(20,15,10,0.34)', 'rgba(20,15,10,0)', 'rgba(20,15,10,0.82)']} locations={[0, 0.32, 1]} style={StyleSheet.absoluteFill} />
           <View style={[styles.heroTop, { paddingTop: insets.top + 8 }]}>
             <IconButton icon="chevron-back" accessibilityLabel="Back" onPress={() => navigation.goBack()} variant="glass" size={48} />
-            <IconButton icon="settings-outline" accessibilityLabel="Trip settings and members" onPress={() => navigation.navigate('TripSettings', { tripId: trip.id })} variant="glass" size={48} />
+            <TourTarget id="tripOverview.settings">
+              <IconButton icon="settings-outline" accessibilityLabel="Trip settings and members" onPress={() => navigation.navigate('TripSettings', { tripId: trip.id })} variant="glass" size={48} />
+            </TourTarget>
           </View>
           <View style={styles.heroText}>
             <Text style={[type.label, { color: 'rgba(255,255,255,0.9)' }]} numberOfLines={1}>
@@ -122,7 +128,9 @@ export default function TripOverviewScreen({ navigation, route }: RootScreenProp
           <Text style={[type.body, { color: colors.subtle }]}>{STAGES[stage].blurb}</Text>
 
           <OfflineBanner />
-          <StageTrack current={stage} />
+          <TourTarget id="tripOverview.stage">
+            <StageTrack current={stage} />
+          </TourTarget>
           {stage === 'dream' ? <DreamCard data={data} decisions={decisions} navigation={navigation} /> : null}
           {stage === 'plan' ? <PlanCard data={data} decisions={decisions} navigation={navigation} /> : null}
           {stage === 'go' ? <GoCard data={data} navigation={navigation} /> : null}
@@ -133,9 +141,16 @@ export default function TripOverviewScreen({ navigation, route }: RootScreenProp
           {open.length > 0 ? (
             <>
               <SectionTitle title="Open decisions" />
-              {open.map((d) => (
-                <DecisionRow key={d.decision.id} entry={d} onPress={() => navigation.navigate('Decision', { tripId: trip.id, subjectType: d.decision.subject.type, refId: d.decision.subject.refId, decisionId: d.decision.id })} />
-              ))}
+              {open.map((d, i) => {
+                const row = <DecisionRow key={d.decision.id} entry={d} onPress={() => navigation.navigate('Decision', { tripId: trip.id, subjectType: d.decision.subject.type, refId: d.decision.subject.refId, decisionId: d.decision.id })} />;
+                return i === 0 ? (
+                  <TourTarget key={d.decision.id} id="tripOverview.decisions">
+                    {row}
+                  </TourTarget>
+                ) : (
+                  row
+                );
+              })}
             </>
           ) : null}
 
@@ -143,7 +158,9 @@ export default function TripOverviewScreen({ navigation, route }: RootScreenProp
           {stage !== 'remember' ? <TravelCard data={data} navigation={navigation} /> : null}
 
           <SectionTitle title="Your crew" />
-          <InviteCard code={trip.inviteCode} name={trip.name} />
+          <TourTarget id="tripOverview.invite">
+            <InviteCard code={trip.inviteCode} name={trip.name} />
+          </TourTarget>
 
           {needs.length > 0 ? (
             <Card style={{ marginTop: 12 }} onPress={() => navigation.navigate('Needs')} accessibilityLabel={`Group needs: ${summaryText(needs)}. Edit yours.`}>
@@ -158,7 +175,7 @@ export default function TripOverviewScreen({ navigation, route }: RootScreenProp
             </Card>
           ) : null}
         </View>
-      </ScrollView>
+      </TourScrollView>
     </View>
   );
 }

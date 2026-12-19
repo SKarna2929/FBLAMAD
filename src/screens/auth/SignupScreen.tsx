@@ -33,6 +33,7 @@ import type { AvatarConfig, TravelerProfile, TravelPace, TravelVibeId } from '@/
 import type { RootScreenProps } from '@/navigation/types';
 import { haptic } from '@/services/haptics';
 import { NAME_MAX, PasswordStrength, Validator } from '@/services/validator';
+import { useTourStore } from '@/stores/tourStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useProfileStore } from '@/stores/profileStore';
 import { riseIn, settleIn, slideIn } from '@/theme/motion';
@@ -129,6 +130,8 @@ export default function SignupScreen({ navigation }: RootScreenProps<'Signup'>) 
       haptic.warn();
       return;
     }
+    // A brand-new account gets the guided tour once it reaches the app.
+    useTourStore.getState().queueIntro(user.uid);
     const created = await createProfile(user, { avatar, vibes, pace });
     setProfile(created);
     haptic.success();

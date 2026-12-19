@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
+import { TourScrollView } from '@/components/tour/TourScrollView';
 import { Chip } from '@/components/Chip';
 import { InlineError } from '@/components/InlineError';
 import { PrimaryButton } from '@/components/PrimaryButton';
@@ -22,6 +25,7 @@ const QUICK = [0, 50, 80, 100, 150, 200, 300];
 
 /** Quiet Budget: set a private daily cap. Only its tier is shared — never the amount. */
 export default function BudgetCapScreen({ navigation, route }: RootScreenProps<'BudgetCap'>) {
+  useScreenTips('budgetCap');
   const { colors, type, radii } = useTheme();
   const data = useTripData(route.params.tripId);
   const [dollars, setDollars] = useState(100);
@@ -55,12 +59,14 @@ export default function BudgetCapScreen({ navigation, route }: RootScreenProps<'
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <ModalHeader title="My private budget" onClose={() => navigation.goBack()} />
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }}>
+        <TourScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }}>
           <View style={{ alignItems: 'center', marginTop: 12 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.accentSoft, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999 }}>
-              <Ionicons name="lock-closed" size={16} color={colors.text} style={{ marginRight: 8 }} />
-              <Text style={[type.label, { color: colors.text }]}>Only you can see this number</Text>
-            </View>
+            <TourTarget id="budgetCap.amount">
+              <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.accentSoft, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999 }}>
+                <Ionicons name="lock-closed" size={16} color={colors.text} style={{ marginRight: 8 }} />
+                <Text style={[type.label, { color: colors.text }]}>Only you can see this number</Text>
+              </View>
+            </TourTarget>
             <Text style={[type.hero, { color: colors.text, marginTop: 16 }]} accessibilityLabel={`${formatCents(dollars * 100, { whole: true })} per day`}>
               {dollars === 0 ? '$0' : formatCents(dollars * 100, { whole: true })}
               <Text style={[type.h3, { color: colors.subtle }]}> /day</Text>
@@ -92,7 +98,7 @@ export default function BudgetCapScreen({ navigation, route }: RootScreenProps<'
             </View>
           ))}
           {error ? <InlineError message={error} /> : null}
-        </ScrollView>
+        </TourScrollView>
         <CtaBar>
           <PrimaryButton label="Save privately" icon="lock-closed" busy={busy} onPress={save} />
         </CtaBar>

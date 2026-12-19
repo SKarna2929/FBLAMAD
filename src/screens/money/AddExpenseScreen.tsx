@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
+import { TourScrollView } from '@/components/tour/TourScrollView';
 import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
 import { IconButton } from '@/components/IconButton';
@@ -34,6 +37,7 @@ interface LineDraft {
 }
 
 export default function AddExpenseScreen({ navigation, route }: RootScreenProps<'AddExpense'>) {
+  useScreenTips('addExpense');
   const { colors, type } = useTheme();
   const data = useTripData(route.params.tripId);
   const existing = data?.expenses.find((e) => e.id === route.params.expenseId);
@@ -91,7 +95,7 @@ export default function AddExpenseScreen({ navigation, route }: RootScreenProps<
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <ModalHeader title={existing ? 'Edit expense' : 'Add expense'} onClose={() => navigation.goBack()} />
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+        <TourScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
           <ValidatedInput label="Amount (USD)" icon="cash-outline" value={amount} onChangeText={setAmount} validator={Validator.moneyString} showErrors={showErrors} keyboardType="decimal-pad" placeholder="0.00" maxLength={10} autoFocus={!existing} />
           <ValidatedInput label="What for" value={description} onChangeText={setDescription} validator={(v) => Validator.shortText(v, 'Description')} showErrors={showErrors} placeholder="e.g. Dinner in Trastevere" maxLength={60} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
@@ -104,6 +108,7 @@ export default function AddExpenseScreen({ navigation, route }: RootScreenProps<
           <MemberPicker members={data.members} selected={[payer]} onToggle={setPayer} meUid={data.uid} label="Who paid" single />
 
           <Text style={[type.overline, { color: colors.subtle, marginTop: 24, marginBottom: 12 }]}>Split</Text>
+          <TourTarget id="addExpense.split">
           <Segmented
             accessibilityLabel="How to split"
             value={mode}
@@ -114,6 +119,7 @@ export default function AddExpenseScreen({ navigation, route }: RootScreenProps<
               { id: 'itemized', label: 'Itemized' },
             ]}
           />
+          </TourTarget>
           <View style={{ marginTop: 16 }}>
             {mode === 'equal' ? (
               <>
@@ -179,7 +185,7 @@ export default function AddExpenseScreen({ navigation, route }: RootScreenProps<
             </View>
           ) : null}
           <View style={{ marginTop: 16 }}>{error ? <InlineError message={error} /> : null}</View>
-        </ScrollView>
+        </TourScrollView>
         <CtaBar>
           <PrimaryButton label={existing ? 'Save changes' : 'Save expense'} icon="checkmark" onPress={save} />
         </CtaBar>

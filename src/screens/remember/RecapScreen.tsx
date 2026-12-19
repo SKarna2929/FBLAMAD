@@ -3,6 +3,8 @@ import { Platform, StyleSheet, Text, View, ViewInstance } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
 import { AvatarStack } from '@/components/AvatarStack';
 import { BrandMark } from '@/components/BrandMark';
 import { InlineError } from '@/components/InlineError';
@@ -28,6 +30,7 @@ import { useTripData } from '@/viewmodels/useTripData';
  * sheet.
  */
 export default function RecapScreen({ route }: RootScreenProps<'Recap'>) {
+  useScreenTips('recap');
   const { colors, type } = useTheme();
   const data = useTripData(route.params.tripId);
   const cardRef = useRef<ViewInstance>(null);
@@ -75,7 +78,7 @@ export default function RecapScreen({ route }: RootScreenProps<'Recap'>) {
   return (
     <Screen>
       <TopBar title="Share the recap" subtitle={data.trip.name} />
-      <View style={{ alignItems: 'center' }}>
+      <TourTarget id="recap.card" style={{ alignItems: 'center' }}>
         {/* The captured card. collapsable={false} keeps it a real native view on Android. */}
         <View ref={cardRef} collapsable={false} style={styles.card} accessible accessibilityLabel={`Recap card: ${data.trip.name}, ${stats.days} days, ${stats.photos} photos, ${stats.places} places, ${data.members.length} travelers.`}>
           <Image source={tripCover(data.trip)} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} alt="" />
@@ -113,9 +116,9 @@ export default function RecapScreen({ route }: RootScreenProps<'Recap'>) {
             </View>
           </View>
         </View>
-      </View>
+      </TourTarget>
 
-      <View style={{ gap: 12, marginTop: 20 }}>
+      <TourTarget id="recap.share" style={{ gap: 12, marginTop: 20 }}>
         <PrimaryButton label="Share to Instagram Stories" icon="logo-instagram" variant="accent" busy={busy === 'ig'} onPress={() => share('ig')} />
         <PrimaryButton label="TikTok & more" icon="logo-tiktok" variant="secondary" busy={busy === 'sheet'} onPress={() => share('sheet')} />
         <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -126,7 +129,7 @@ export default function RecapScreen({ route }: RootScreenProps<'Recap'>) {
             <PrimaryButton label="Post on X" icon="logo-x" variant="secondary" onPress={() => void post('x')} accessibilityHint="Opens X with the trip recap ready to post" />
           </View>
         </View>
-      </View>
+      </TourTarget>
       {error ? <View style={{ marginTop: 12 }}><InlineError message={error} /></View> : null}
       <Text style={[type.caption, { color: colors.subtle, marginTop: 12, textAlign: 'center' }]}>
         {Platform.OS === 'android' || canShareStoriesOnIos() ? 'Instagram opens straight into the Story composer with this card; WhatsApp & X open with the recap ready — nothing is posted until you tap Share or Send there.' : 'Instagram & TikTok: opens the share sheet. WhatsApp & X open straight into a ready message — nothing is posted until you tap Send.'}

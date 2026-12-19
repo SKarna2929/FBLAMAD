@@ -17,6 +17,7 @@ import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from '@
 
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ToastHost } from '@/components/ToastHost';
+import { TourOverlay } from '@/components/tour/TourOverlay';
 import { closeSession, openSession } from '@/data/session';
 import { RootNavigator } from '@/navigation/RootNavigator';
 import { runTripBurn } from '@/services/burnService';
@@ -24,6 +25,7 @@ import { useAppStore } from '@/stores/appStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useProfileStore } from '@/stores/profileStore';
 import { useSettingsStore } from '@/stores/settingsStore';
+import { useTourStore } from '@/stores/tourStore';
 import { darkColors, lightColors } from '@/theme/colors';
 import { useIsDark } from '@/theme/theme';
 import { setCalmMotion } from '@/theme/motion';
@@ -75,6 +77,11 @@ export default function App() {
   const hydrateSettings = useSettingsStore((s) => s.hydrate);
 
   useEffect(() => bootstrap(), [bootstrap]);
+  // Each account has its own record of which guided-tour tips it has seen.
+  const uid = user?.uid ?? null;
+  useEffect(() => {
+    void useTourStore.getState().hydrate(uid);
+  }, [uid]);
   useEffect(() => {
     void hydrateApp();
     void hydrateSettings();
@@ -133,6 +140,7 @@ export default function App() {
         <ErrorBoundary>
           <NavigationContainer theme={navTheme}>
             <RootNavigator />
+            <TourOverlay />
           </NavigationContainer>
           <ToastHost />
         </ErrorBoundary>

@@ -13,6 +13,9 @@
    phones hold identical sample trips, so the QR split works with **no network**.
 4. Laptop: README, `docs/architecture.md`, and a terminal with `npm test` already run.
 5. Turn on "Do not disturb" on both phones.
+6. First-visit tips: on both phones open **Profile → Help & features**. If you will show the tour,
+   leave tips on and walk every screen once beforehand; otherwise tap **Skip all tips** on the first
+   tip so none appear mid-demo. (Help → **Replay the tour** brings the intro back on cue.)
 
 ## Script
 
@@ -25,6 +28,7 @@
 | *(optional, if ahead of time)* | A | Rome → Getting there → AUS to FCO round trip → pick a fare → Review → Add to plan; Plan shows the flight and warns about a Day 1 plan before landing | "Flights and stays live in the plan, not five tabs. Times are local at each airport, and the app notices when a plan happens before you've landed. These are sample listings — a real provider plugs in behind one interface." |
 | 3:30–4:30 | B | Budget tab → My cap: set $80; zone shows $$. Kyoto → Budget → Matcha café QR on Phone A, Phone B scans → joins | "My $80 never leaves my phone — only a tier goes into one shared minimum. Money is integer cents; splits always add up exactly. Airplane mode: everything still works and the banner counts what's waiting." |
 | 4:30–5:30 | A | Amalfi → Share recap → Instagram Stories opens with the card (on iPhone in Expo Go, tap **WhatsApp** instead — it opens straight into a chat with the recap). Settle up. Trip Burn countdown | "Direct integration with Instagram Stories, WhatsApp and X, TikTok via the share sheet. Invites go straight into the group chat too. Settle Up guarantees at most N−1 payments — we don't claim 'fewest' because that's NP-hard. Location data deletes in 6 days, automatically." |
+| *(optional, first launch)* | B | Profile → Help & features → **Replay the tour**: the screen dims around one button at a time, each stop with a looping mini-demo; Skip ends it | "New travelers get a 30-second tour right after sign-up, and the first time they open any feature a couple of tips point at the real buttons — always skippable, and Help brings them back." |
 | 5:30–6:30 | B | Profile → Display & accessibility → **Easy mode** on (text grows, buttons grow, motion calms). Help screen. Laptop: `licenses.md`, `contrast.test.ts` | "Easy mode for grandparents: larger text, 56-point buttons, stronger contrast, calm motion — one tap, or each on its own. Every text colour passes WCAG AA and a test checks it. The tab bar shows names, not just icons. Every package, photo and font is credited, and a test fails if one is missing." |
 | 6:30–7:00 | A | Trips home | "Collaboration, communication, scheduling, budgeting, organization, trip management — planning through completion. Questions?" |
 

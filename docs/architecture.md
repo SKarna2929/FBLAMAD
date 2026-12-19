@@ -82,6 +82,19 @@ on the first four). `useTheme()` folds them into one cached theme object (`type`
 every component adapts without its own logic. Motion presets read a module flag set from the settings, and `useCalmMotion()`
 combines it with the phone's Reduce Motion.
 
+## Guided tour and first-visit tips
+
+- **Content:** `src/logic/tourContent.ts` is one registry of every tip set (the intro plus one set per feature screen): each step names a
+  target id, a title, a body and a mini-demo. A content test checks copy length, that every demo exists, that every target id is
+  wrapped in the source, and that Help & features mentions the tour.
+- **State:** `tourStore` (Zustand) keeps `{ introDone, off, seen[] }` per account under `tour_v1:<uid>`. The intro is queued only by a
+  sign-up. A set starts only when no other set is running and no sheet or keyboard is up. Leaving a screen mid-way stops its set
+  without marking it seen.
+- **UI:** `<TourTarget id>` registers a real element so it can be measured, and scrolled into view through the nearest
+  `TourScrollView`/`Screen`. `useScreenTips(setId)` starts a screen's set on its first visit. `<TourOverlay/>`, mounted once in
+  `App.tsx`, draws the SVG dim with an animated cut-out and the tip card, which hosts a looping demo from `components/tour/demos/`.
+  Pure geometry (cut-out, card placement, visibility, scroll offsets) lives in `src/logic/tour.ts` and is unit-tested.
+
 ## External services
 
 `src/services/placeService.ts` (destination search + nearby sights) is the only code that talks to
