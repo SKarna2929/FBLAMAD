@@ -6,8 +6,8 @@ import { addDays, diffDays } from './dates';
  *   - location data (check-in places, photo places) after `locationAfterDays`
  *   - personal data (private needs, budget caps, local photo originals) after `personalAfterDays`
  *   - the Story Board itself is kept unless the group opts out
- * Server side this is a Firestore TTL policy on each post's `expireAt`; device side the app
- * purges on launch. The Remember card shows a countdown instead of deleting silently.
+ * Server side an hourly database job deletes posts past `expireAtMs`
+ * (supabase/migrations/…_trip_burn.sql); device side the app purges on launch. The Remember card shows a countdown instead of deleting silently.
  */
 
 export const DEFAULT_BURN: TripBurnPolicy = { locationAfterDays: 7, personalAfterDays: 30, keepStoryBoard: true };

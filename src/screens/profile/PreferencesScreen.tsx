@@ -116,7 +116,7 @@ export default function PreferencesScreen(_props: RootScreenProps<'Preferences'>
 
       <SectionTitle title="Your data" />
       <Card padded={false}>
-        <ListRow icon={mode === 'demo' ? 'phone-portrait-outline' : 'cloud-done-outline'} label={mode === 'demo' ? 'Demo mode · saved on this phone' : 'Cloud sync'} sublabel={mode === 'demo' ? 'Works with zero signal. Add Firebase keys for cloud accounts.' : online ? (pending ? `${pending} changes uploading` : lastSyncedAt ? `Synced ${formatInstant(lastSyncedAt)}` : 'Connected') : `Offline · ${pending} changes waiting`} />
+        <ListRow icon={mode === 'demo' ? 'phone-portrait-outline' : 'cloud-done-outline'} label={mode === 'demo' ? 'Demo mode · saved on this phone' : 'Cloud sync'} sublabel={mode === 'demo' ? 'Works with zero signal. Nothing leaves this phone.' : online ? (pending ? `${pending} changes uploading` : lastSyncedAt ? `Synced ${formatInstant(lastSyncedAt)}` : 'Connected') : `Offline · ${pending} changes waiting`} />
         <Divider />
         <ListRow icon="server-outline" label="Stored in SQLite on this phone" sublabel="Everything opens instantly and works offline." />
         <Divider />

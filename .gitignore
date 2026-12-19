@@ -11,7 +11,7 @@ coverage/
 .env.local
 .env.*.local
 # If you move secrets out of app.json into a config file, add it here:
-src/config/firebase.secrets.ts
+src/config/*.secrets.ts
 
 # OS / editor
 .DS_Store

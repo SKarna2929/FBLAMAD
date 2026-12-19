@@ -1,11 +1,11 @@
 # Test report
 
-Generated from `npm run test:report` on 2026-12-16.
+Generated from `npm run test:report` on 2026-12-17.
 All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (including Trip Copilot,
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**391 of 391 tests passed in 26 suites.**
+**474 of 474 tests passed in 33 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
@@ -517,6 +517,150 @@ physical phone before presenting.
 - ✅ ids and names are unique
 - ✅ every listing is near the destination, sensibly priced and rated, and marked as a sample
 - ✅ both hotels and rentals appear
+
+### `__tests__/supabaseAuth.test.ts` — 16 tests
+
+
+**friendlySupabaseError**
+- ✅ invalid_credentials
+- ✅ user_already_exists
+- ✅ email_exists
+- ✅ weak_password
+- ✅ over_request_rate_limit
+- ✅ over_email_send_rate_limit
+- ✅ email_address_invalid
+- ✅ email_not_confirmed
+- ✅ user_banned
+- ✅ something_new
+- ✅ no connection
+- ✅ never shows the server’s raw text
+
+**mapSupabaseUser**
+- ✅ uses the name saved at sign-up, then the email’s first part, then Traveler
+
+**signUpOutcome**
+- ✅ signed in right away when the project doesn’t ask for email confirmation
+- ✅ asks the person to confirm their email when there is no session yet
+- ✅ an already-registered email comes back with no identities
+
+### `__tests__/supabaseBackend.test.ts` — 6 tests
+
+
+****
+- ✅ a whole trip loads even past the server’s 1000-row page size
+- ✅ rows are written against their real keys; an invite is never overwritten
+- ✅ server refusals keep their code so sync drops them; lost connections are retried
+- ✅ updateIf only succeeds when the row was still at the expected version
+- ✅ insertIfAbsent reports “already there” instead of failing
+- ✅ joining goes through the server’s join_trip check
+
+### `__tests__/supabaseConfig.test.ts` — 8 tests
+
+
+**isSupabaseConfiguredFor**
+- ✅ a project URL with a publishable or anon key turns online mode on
+- ✅ missing, placeholder or insecure settings keep demo mode
+- ✅ a secret key is never accepted, so it can’t ship inside the app
+- ✅ forcing demo mode wins (no-internet venue backup)
+
+**chunkedStorage (sign-in kept in the phone’s secure storage)**
+- ✅ round-trips a session bigger than one secure-storage slot
+- ✅ a shorter session replaces a longer one without leftovers
+- ✅ removing clears every piece; a missing or damaged entry reads as signed out
+- ✅ keys are made safe for secure storage
+
+### `__tests__/supabaseRls.test.ts` — 25 tests
+
+
+**reading**
+- ✅ outsiders and signed-out visitors see nothing
+- ✅ invite codes can’t be listed by members either
+
+**join_trip**
+- ✅ join_trip normalizes and rejects unknown codes
+- ✅ joining twice keeps one seat, and you can’t make yourself organizer
+- ✅ signed-out visitors can’t call it
+- ✅ nobody can join by editing the trip row
+
+**trips**
+- ✅ a new trip starts with only its creator, who must be its organizer; only they delete it
+- ✅ a member’s copy of the trip can’t change it, but they can leave
+- ✅ a stale organizer copy never drops someone who just joined
+- ✅ an organizer who leaves hands the trip to the member they made organizer
+- ✅ when the last person leaves, the trip and everything in it is deleted
+- ✅ travelers can’t remove each other
+- ✅ the organizer removes someone marked as left
+
+**trip documents**
+- ✅ swipes and vetoes are your own, by id
+- ✅ the comfort zone only goes down within a round, and only the organizer starts a new round
+- ✅ decisions are organizer-only
+- ✅ expenses need a whole positive amount; only payer or organizer change it or delete it
+- ✅ messages are yours, at most 500 characters, and can’t be edited
+- ✅ Trip Burn: the server deletes posts whose time is up, and only those
+- ✅ posts: thumbnails are capped; the organizer may edit or remove any post
+- ✅ needs: a named entry must be your own; no extra fields
+- ✅ members: only the organizer changes roles or other people’s rows
+- ✅ shared lists are open to every member and closed to outsiders
+
+**invites and profiles**
+- ✅ only the organizer creates or deletes codes; nobody edits them
+- ✅ anyone signed in reads profiles; only you write yours
+
+### `__tests__/supabaseRows.test.ts` — 6 tests
+
+
+**refFor**
+- ✅ maps each synced path to its table
+- ✅ device-only, unknown and malformed paths have no row
+
+**toRow / fromRow**
+- ✅ trips lift members and organizer into columns for row level security
+- ✅ every table round-trips back to the same path and document
+- ✅ undefined fields are dropped and a missing stamp becomes 0
+- ✅ invites keep only the trip id
+
+### `__tests__/supabaseSync.test.ts` — 17 tests
+
+
+**upload**
+- ✅ outbox survives reload and sends in order
+- ✅ a change the server refuses is dropped instead of blocking the queue
+- ✅ a network failure keeps the change and retries later
+- ✅ deletes are sent as deletes; device-only paths never leave the phone
+
+**download**
+- ✅ start loads my trips and everything in them, and drops trips I’m no longer on
+- ✅ a trip created on this phone but not uploaded yet is kept
+- ✅ a trip or item saved while a catch-up is under way isn’t removed by that catch-up’s older list
+- ✅ live changes arrive: insert, update, delete
+- ✅ remote delete of trip drops its tree
+- ✅ pending local write is not overwritten by remote
+- ✅ a trip that appears live (joined on another phone) brings its contents
+
+**sample trips online**
+- ✅ sample trips stay on the phone: never uploaded, never removed by catch-up
+- ✅ isSamplePath matches only the sample trips and their codes
+
+**online-only operations**
+- ✅ joinByCode returns null for unknown code
+- ✅ joinByCode loads the trip right away
+- ✅ transact retries on a stale updated_at
+- ✅ transact creates the document when it doesn’t exist yet
+
+### `__tests__/supabaseWiring.test.ts` — 5 tests
+
+
+**per-person cache on the phone**
+- ✅ online accounts each get their own database file; demo mode shares one
+- ✅ an odd user id can’t reach outside the app’s folder
+
+**Firebase is fully gone**
+- ✅ no app code imports firebase
+- ✅ firebase is not a dependency and its config files are removed
+
+****
+- ✅ no secret Supabase key is in the app, its settings or the docs
 
 ### `__tests__/sync.test.ts` — 12 tests
 

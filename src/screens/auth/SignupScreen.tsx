@@ -379,7 +379,7 @@ function AccountStep({
 
       {error ? <InlineError message={error} /> : null}
       {demo ? (
-        <InlineError tone="info" message="Demo mode: your account is stored only on this device until Firebase keys are added." />
+        <InlineError tone="info" message="Demo mode: your account is stored only on this device." />
       ) : null}
 
       <Pressable onPress={onSignIn} accessibilityRole="button" style={{ alignSelf: 'center', padding: 12 }} hitSlop={6}>

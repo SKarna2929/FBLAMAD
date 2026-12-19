@@ -3,9 +3,8 @@ import * as SQLite from 'expo-sqlite';
 import type { Doc, SyncOp } from '@/models';
 
 /**
- * SQLite persistence for the DocStore + outbox. This is the offline guarantee: the Firestore JS
- * SDK in React Native only keeps an in-memory cache, so without this everything would vanish
- * when the app is closed offline.
+ * SQLite persistence for the DocStore + outbox. This is the offline guarantee: trips open
+ * instantly with no signal, and changes made offline survive closing the app until they sync.
  *
  * Schema (migrated with PRAGMA user_version):
  *   docs(path TEXT PRIMARY KEY, data TEXT)      every document, as JSON

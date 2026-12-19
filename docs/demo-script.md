@@ -22,7 +22,7 @@
 | Time | Speaker | On screen | Say |
 |---|---|---|---|
 | 0:00–0:30 | A | Phone A: Trips home, chips All / Upcoming / Ongoing / Past | "Group trips fail in four ways: the loudest voice decides, money gets awkward, someone ghosts, and memories scatter. Together We Go is one trip that moves through four stages — Dream, Plan, Go, Remember — with a mechanism for each failure." |
-| 0:30–1:15 | B | Laptop: `architecture.md` diagram, then `npm test` (green) | "MVVM with a Repository over an offline-first store. All algorithms are pure TypeScript with 150+ unit tests. Firestore rules enforce membership, and ownership is built into document ids." |
+| 0:30–1:15 | B | Laptop: `architecture.md` diagram, then `npm test` (green) | "MVVM with a Repository over an offline-first store. All algorithms are pure TypeScript with 150+ unit tests. Row level security in Postgres enforces membership, tested on a real database, and ownership is built into document ids." |
 | 1:15–2:30 | A + B | Cappadocia → Swipe the deck on both phones. Phone B vetoes the Turkish night show. Plan → Group deck | "Everyone swipes privately. We only ever see totals. Two vetoes each, enforced by the database itself. The equity meter makes sure quieter travelers get their must-dos." Paste a TikTok link → it becomes a card. |
 | 2:30–3:30 | A | Plan → Trip Copilot: speak “chill food trip, my grandma’s coming” with keyboard dictation → plan drafts in seconds. Then Rome → itinerary. Add an item at 7:30 PM on day 1 → overlap error. Day 4 villa → countdown → opted out → $150 → $200 | "Validation is semantic, not just 'is this a number': overlaps, trip dates, travel time between real coordinates. And deadlines resolve themselves — Zuri didn't answer, so she's opted out and the cost re-splits." |
 | *(optional, if ahead of time)* | A | Rome → Getting there → AUS to FCO round trip → pick a fare → Review → Add to plan; Plan shows the flight and warns about a Day 1 plan before landing | "Flights and stays live in the plan, not five tabs. Times are local at each airport, and the app notices when a plan happens before you've landed. These are sample listings — a real provider plugs in behind one interface." |
@@ -37,8 +37,8 @@
 
 - **Why not "fewest payments"?** Minimizing transfers is NP-hard (it contains subset-sum). Our greedy
   match clears at least one person per payment, so it's always ≤ N−1 — provably.
-- **How private is the budget really?** The exact number is in the phone's keystore. Firestore holds
-  only `{minTier, epoch, publishedCount}` with no uid; the rules forbid any other field. In a two-person
+- **How private is the budget really?** The exact number is in the phone's keystore. The database holds
+  only `{minTier, epoch, publishedCount}` with no uid; its rules refuse any other field. In a two-person
   trip the minimum reveals the lower tier, and the app says so.
 - **What happens with no internet?** Every write lands in SQLite first plus a write-ahead outbox; the
   outbox drains when the connection returns. Demo mode needs no network at all.
@@ -49,6 +49,6 @@
 - **Are the flights real?** No — sample data generated on the phone (fictional airlines), so the demo works with no internet. The screens talk to a `BookingProvider` interface; a real one would call our own server, because partner API keys can't ship in an app and prices must be re-checked at booking.
 - **How is it accessible?** Easy mode plus separate text size, bigger buttons, stronger contrast, reduce motion and haptics; WCAG AA contrast checked by a unit test; 16 pt body text; 48-point targets; VoiceOver/TalkBack names and states; never colour alone.
 - **Where does data go after the trip?** Trip Burn: post locations are stripped after N days, personal
-  data after M days; Firestore TTL deletes expired posts server-side.
+  data after M days; an hourly database job deletes expired posts server-side.
 - **How do you stop someone from voting for others?** Swipe ids are `${uid}_${cardId}` and the rules
   require the id to start with the signed-in uid.

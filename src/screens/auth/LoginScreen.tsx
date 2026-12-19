@@ -12,7 +12,7 @@ import { IconButton } from '@/components/IconButton';
 import { InlineError } from '@/components/InlineError';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { ValidatedInput } from '@/components/ValidatedInput';
-import { googleClientIds } from '@/config/firebase';
+import { googleClientIds } from '@/config/google';
 import { CREW_PRESETS } from '@/logic/avatar';
 import type { RootScreenProps } from '@/navigation/types';
 import { Validator } from '@/services/validator';
@@ -75,8 +75,8 @@ export default function LoginScreen({ navigation }: RootScreenProps<'Login'>) {
     if (await sendReset(email)) setNotice('Password reset email sent. Check your inbox.');
   };
 
-  const firebase = mode === 'firebase';
-  const googleReady = firebase && !!googleClientIds.webClientId;
+  const online = mode === 'supabase';
+  const googleReady = online && !!googleClientIds.webClientId;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -144,7 +144,7 @@ export default function LoginScreen({ navigation }: RootScreenProps<'Login'>) {
               onSubmitEditing={submit}
             />
 
-            {firebase ? (
+            {online ? (
               <Pressable
                 onPress={onForgot}
                 accessibilityRole="button"

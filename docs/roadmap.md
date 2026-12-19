@@ -1,5 +1,9 @@
 # Together We Go — Roadmap (Phases 2-9)
 
+> **Backend update (Dec 2026):** this plan was written when the cloud backend was Firebase. The app now uses
+> Supabase (Postgres + row level security); Firestore rules and TTL below map to `supabase/migrations/`.
+> Current design: [`architecture.md`](architecture.md) and [`supabase-setup.md`](supabase-setup.md).
+
 Builds on Phase 1 (skeleton, theme, tabs, onboarding, Help, auth, `Validator` + Jest). Feature ids (F1-F13), algorithms (§4) and
 model deltas (§5) refer to [`product-spec.md`](./product-spec.md). Paths use the `src/` conventions and the `@/` alias; new tests
 go in `__tests__/*.test.ts` (the Jest `testMatch`) and must stay pure TS — services that touch Expo modules are kept thin so the

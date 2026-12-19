@@ -1,6 +1,6 @@
 /**
- * Document paths — identical on the device and in Firestore, so the sync layer never has to
- * translate. Everything a trip owns lives under trips/{tripId}/…
+ * Document paths — the same on the device and in sync (supabaseRows.ts maps each path to a
+ * database row), so app code never has to translate. Everything a trip owns lives under trips/{tripId}/…
  */
 export const TRIP_COLLECTIONS = [
   'members',

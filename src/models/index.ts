@@ -1,5 +1,5 @@
 /**
- * Domain models. Pure TypeScript — no React Native / Firebase imports — so every rule that
+ * Domain models. Pure TypeScript — no React Native / Supabase imports — so every rule that
  * touches them (consensus, splitting, settle-up, deadlines, validation) is unit-testable.
  *
  * CONVENTIONS
@@ -61,7 +61,7 @@ export interface Trip extends Doc {
   startDate: string;
   endDate: string;
   organizerUid: string;
-  /** Flattened so Firestore can query `memberUids array-contains uid`. */
+  /** Mirrors the trips.member_uids column, which row level security checks for every read. */
   memberUids: string[];
   inviteCode: string;
   currency: 'USD';
@@ -267,7 +267,7 @@ export interface ComfortZone extends Doc {
   publishedCount: number;
 }
 
-/** Local only (SecureStore). There is deliberately no Firestore path for this type. */
+/** Local only (SecureStore). There is deliberately no synced path for this type. */
 export interface BudgetCap {
   tripId: string;
   dailyCapCents: number;
@@ -329,7 +329,7 @@ export interface StoryItem extends Doc {
   /** Bundled demo art for seeded memories (instead of a thumbnail). */
   coverKey?: CoverKey | null;
   itemId?: string | null;
-  /** Epoch ms after which the server may delete this post (Firestore TTL on `expireAt`). */
+  /** Epoch ms after which the server deletes this post (hourly Trip Burn job). */
   expireAtMs?: number | null;
   createdAt: number;
 }

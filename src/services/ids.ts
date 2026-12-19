@@ -2,7 +2,7 @@ import * as Crypto from 'expo-crypto';
 
 import { generateInviteCode } from '@/logic/inviteCode';
 
-/** Random 20-character document id (same length and alphabet style as Firestore auto-ids). */
+/** Random 20-character document id (letters and digits). */
 export function newId(): string {
   return Crypto.randomUUID().replace(/-/g, '').slice(0, 20);
 }

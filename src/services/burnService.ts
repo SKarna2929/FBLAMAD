@@ -8,7 +8,7 @@ import { me } from './me';
 import { purgeNeedsFromTrip } from './needsService';
 
 /**
- * Device side of Trip Burn (the server side is a Firestore TTL policy on posts.expireAt).
+ * Device side of Trip Burn (the server side is an hourly database job on posts.expireAtMs).
  * Runs at start-up and whenever the trip list is opened. Idempotent: running it twice purges
  * nothing new.
  *

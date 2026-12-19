@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '@/stores/authStore';
 import { useTheme } from '@/theme/theme';
 
-/** Tells the user (and judges) where data lives while Firebase isn't configured. */
+/** Tells the user (and judges) where data lives while the app runs in Demo mode. */
 export function DemoBadge({ compact = false }: { compact?: boolean }) {
   const { colors, type } = useTheme();
   const mode = useAuthStore((s) => s.mode);

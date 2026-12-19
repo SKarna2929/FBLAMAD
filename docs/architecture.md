@@ -1,8 +1,8 @@
 # Architecture
 
 Together We Go is an **offline-first** Expo / React Native app. Every screen reads from a database on
-the phone, so nothing ever waits on the network; in cloud mode a sync layer reconciles that database
-with Firestore in the background.
+the phone, so nothing ever waits on the network; online, a sync layer reconciles that database
+with Supabase (Postgres) in the background.
 
 ## Layers
 
@@ -16,7 +16,7 @@ flowchart TB
         VMH["useTripData · useMyTrips · useConsensus · useDecisions"]
         ZS["Zustand stores<br/>auth · profile · settings · toast · flightDraft"]
     end
-    subgraph D["Domain — src/logic, src/models, validator (pure TypeScript, 284 Jest tests)"]
+    subgraph D["Domain — src/logic, src/models, validator (pure TypeScript, unit-tested)"]
         L["consensus · ghostPrevention · schedule · geo · splitter · settleUp<br/>comfortZone · needs · storyBoard · tripBurn · ripple · outbox · lifecycle<br/>flightSearch · flightBooking · staySearch"]
     end
     subgraph SV["Services — src/services (write operations, validation at the boundary)"]
@@ -25,7 +25,7 @@ flowchart TB
     subgraph DATA["Data — src/data"]
         DS["DocStore<br/>(in-memory, synchronous, subscribable)"]
         SQ["SQLite persistence<br/>(docs + outbox)"]
-        FS["FirestoreSync<br/>(listeners + outbox drain)"]
+        FS["SupabaseSync<br/>(live updates + outbox drain)"]
         KS["OS keystore<br/>(budget caps, needs — never synced)"]
     end
     S --> VMH --> DS
@@ -35,7 +35,7 @@ flowchart TB
     DS --> SQ
     DS <--> FS
     SVS --> KS
-    FS <--> CLOUD[("Cloud Firestore<br/>+ security rules + TTL")]
+    FS <--> CLOUD[("Supabase Postgres<br/>+ row level security + join_trip + Trip Burn job")]
 ```
 
 **Rule of the codebase:** only `src/screens` and `src/components` import React Native UI. `src/logic`,
@@ -116,14 +116,14 @@ cached, and everything falls back to bundled data offline. Parsing and classific
 | Pattern | Where | Why |
 |---|---|---|
 | **MVVM** | Screens (View) → hooks in `src/viewmodels` + Zustand stores (ViewModel) → `src/logic` + `src/models` (Model) | Screens stay dumb; logic is testable |
-| **Repository** | `DocStore` + `paths.ts`; services read and write documents by path, never Firestore directly | One storage interface, swappable backends |
-| **Strategy** | `AuthBackend` with `FirebaseAuthService` / `LocalAuthService`; `Persistence` with SQLite / web implementations; `BookingProvider` with the sample provider | Demo mode and cloud mode share every screen; a real travel API can replace sample data without touching the UI |
+| **Repository** | `DocStore` + `paths.ts`; services read and write documents by path, never the database directly | One storage interface, swappable backends |
+| **Strategy** | `AuthBackend` with `SupabaseAuthService` / `LocalAuthService`; `SyncBackend` with Supabase / in-memory (tests); `Persistence` with SQLite / web implementations; `BookingProvider` with the sample provider | Demo mode and cloud mode share every screen; a real travel API can replace sample data without touching the UI |
 | **Reducer (state machine)** | `draftReducer` in `src/logic/flightBooking.ts` | Every step of the flight-booking flow is a pure, tested transition |
-| **Write-ahead outbox** | `src/logic/outbox.ts` + `firestoreSync.ts` | Writes survive airplane mode and app restarts |
+| **Write-ahead outbox** | `src/logic/outbox.ts` + `supabaseSync.ts` | Writes survive airplane mode and app restarts |
 | **Last-write-wins merge** | `shouldApplyRemote` | Deterministic conflict resolution, never overwrites unsent local edits |
 | **Observer** | `DocStore.subscribe` + `useSyncExternalStore` | Only the collections a screen uses re-render it |
 | **Derived state** | `deriveStage`, `deriveDecisionState`, `computeConsensus` | Lifecycle stage and deadline state are computed from the clock, so two phones can't disagree |
-| **Privacy by design** | `budgetCapService` (keystore only; ESLint bans Firebase imports in that file), `comfortZone.publishTier`, anonymous needs tokens | The group sees aggregates, never individuals |
+| **Privacy by design** | `budgetCapService` (keystore only; ESLint bans Supabase and sync imports in that file), `comfortZone.publishTier`, anonymous needs tokens | The group sees aggregates, never individuals |
 
 ## Data model
 
@@ -131,7 +131,7 @@ Money is integer **cents**; calendar days are ISO `YYYY-MM-DD`; instants are epo
 document has `id` and `updatedAt`. Full types: `src/models/index.ts`.
 
 ```
-trips/{tripId}                          Trip (memberUids array for "my trips" queries)
+trips/{tripId}                          Trip (memberUids = the member_uids column that row level security checks)
 trips/{tripId}/members/{uid}            Member (name + avatar, role, status)
 trips/{tripId}/cards/{cardId}           SwipeCard (catalog, member-added, or TikTok/Instagram link)
 trips/{tripId}/swipes/{uid}_{cardId}    Swipe — doc id = owner
@@ -142,16 +142,20 @@ trips/{tripId}/expenses/{id}            Expense (splitCents always sums to amoun
 trips/{tripId}/payments/{id}            Payment (Settle Up "mark as paid")
 trips/{tripId}/messages/{id}            Message (trip.pinnedMessageId = announcement)
 trips/{tripId}/checklist/{id}           ChecklistItem
-trips/{tripId}/posts/{id}               StoryItem (≤100 KB thumbnail; TTL on expireAt)
+trips/{tripId}/posts/{id}               StoryItem (≤100 KB thumbnail; deleted on the server after expireAtMs)
 trips/{tripId}/needs/{uid | anonToken}  PublishedNeeds (flags only)
 trips/{tripId}/meta/comfort             ComfortZone {minTier, epoch, publishedCount} — no uid, no amount
 invites/{code}                          { tripId } — the code is the capability
 users/{uid}                             public profile (name, avatar, vibes)
 local/…                                 device-only (photo originals) — never enters the outbox
-(keystore)                              BudgetCap, Needs notes — no Firestore path exists
+(keystore)                              BudgetCap, Needs notes — no synced path exists
 ```
 
-Security rules: [`firestore.rules`](../firestore.rules). TTL: [`firestore.indexes.json`](../firestore.indexes.json).
+In Postgres each path is one row (`src/data/supabaseRows.ts`): `trips` (one row per trip),
+`trip_docs` (everything under a trip, keyed by trip, collection and id), `invites` and `profiles`.
+Tables, row level security, the `join_trip` function and the Trip Burn job:
+[`supabase/migrations/`](../supabase/migrations). They are tested on real Postgres in
+`__tests__/supabaseRls.test.ts`. Owner setup and what's protected: [`supabase-setup.md`](supabase-setup.md).
 
 ## Sync, step by step
 
@@ -161,24 +165,25 @@ sequenceDiagram
     participant S as Service
     participant D as DocStore
     participant Q as SQLite (docs + outbox)
-    participant F as Firestore
+    participant F as Supabase
     UI->>S: addExpense(draft)
     S->>S: Validator (syntactic + semantic)
     S->>D: set(path, doc)
     D-->>UI: subscribers re-render instantly
     D->>Q: persist doc + enqueue op (coalesced per path)
     Note over Q,F: offline? the op waits, banner shows "1 change waiting"
-    Q->>F: setDoc(path, fullDoc) when online
-    F-->>Q: ack → op removed from outbox
-    F-->>D: snapshot from other phones → applyRemote (last-write-wins)
+    Q->>F: upsert row when online (row level security checks it)
+    F-->>Q: ack → op removed from outbox (a refused op is dropped, a network error retried)
+    F-->>D: live update from other phones → applyRemote (last-write-wins)
+    Note over F,D: full catch-up on start, on reconnect and every 2 minutes
 ```
 
 ## Modes
 
-| | Demo mode (no Firebase keys) | Cloud mode (keys in `app.json`) |
+| | Demo mode (`EXPO_PUBLIC_FORCE_DEMO=1`, or no project settings) | Online mode (Supabase settings in `app.json`) |
 |---|---|---|
-| Accounts | On-device, salted SHA-256 passwords | Firebase Auth (email + Google) |
-| Data | One shared SQLite DB — several demo travelers on one phone can create and join each other's trips | Per-user SQLite cache + outbox, synced with Firestore |
+| Accounts | On-device, salted SHA-256 passwords | Supabase Auth (email + password, hashed on the server); session in Keychain / Keystore |
+| Data | One shared SQLite DB — several demo travelers on one phone can create and join each other's trips | Per-account SQLite cache + outbox, synced with Supabase |
 | Network | Never needed (the venue backup plan) | Optional; everything works offline and syncs later |
 
 ## Quality gates

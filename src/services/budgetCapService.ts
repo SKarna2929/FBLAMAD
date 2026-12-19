@@ -5,7 +5,7 @@ import type { BudgetCap } from '@/models';
 /**
  * Private daily budget caps. PRIVACY BY DESIGN: this file stores caps in the OS keystore
  * (Android Keystore / iOS Keychain via expo-secure-store) and nowhere else. ESLint forbids this
- * file from importing Firebase or the sync layer, so a cap can't accidentally be uploaded.
+ * file from importing Supabase or the sync layer, so a cap can't accidentally be uploaded.
  */
 
 const keyFor = (uid: string, tripId: string) => `cap.${uid.replace(/[^A-Za-z0-9_-]/g, '_')}.${tripId}`;

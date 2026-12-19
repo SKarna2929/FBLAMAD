@@ -38,10 +38,9 @@ SplashScreen.preventAutoHideAsync().catch(() => undefined);
  * App root.
  *
  * DATA INTEGRITY  : Every trip document lives in an on-device SQLite database first (instant,
- *                   works offline). In cloud mode a write-ahead outbox syncs it with Firestore.
- *                   (The Firestore JS SDK in React Native only has an in-memory cache, so SQLite
- *                   is the real offline guarantee.)
- * SECURITY        : Firebase config is read from app.json extras; no secrets in source. Without
+ *                   works offline). In cloud mode a write-ahead outbox syncs it with Supabase, in
+ *                   order, and keeps every change until the server has accepted it.
+ * SECURITY        : Supabase URL + publishable key come from app.json extras; no secrets in source. Without
  *                   real keys the app runs in Demo mode (device-only accounts, salted + hashed
  *                   passwords). Private budget caps and needs live in the OS keystore only.
  * ACCESSIBILITY   : Appearance follows the OS unless overridden; multi-generational mode scales

@@ -2,7 +2,7 @@
 
 FBLA 2026-27 **Mobile Application Development** entry.
 Android / iOS (Expo Go or EAS build) · Expo SDK 58 · React Native 0.88 · TypeScript (strict) ·
-offline-first SQLite + Firestore sync · 284 Jest tests.
+offline-first SQLite + Supabase sync · 474 Jest tests.
 
 > Group trips fail in four predictable ways: the loudest voice decides, money gets awkward, someone
 > ghosts, and the memories scatter. Together We Go is **one trip that moves through four stages —
@@ -36,8 +36,10 @@ npm install
 npm start          # scan the QR code with the Expo Go app (SDK 58)
 ```
 
-Without Firebase keys the app runs in **Demo mode**: accounts and trips live on the phone, so it works
-with zero signal (the venue backup plan). After signing up, tap **Explore 4 sample trips**: you get one
+The app is connected to a Supabase project, so accounts are real and persist, and **join codes work
+across phones** (see [Online accounts and trips](#online-accounts-and-trips-supabase)). For the venue
+backup plan, `EXPO_PUBLIC_FORCE_DEMO=1 npm start` runs **Demo mode**: accounts and trips live on the
+phone, so it works with zero signal. After signing up, tap **Explore 4 sample trips**: you get one
 trip in each stage. Several demo travelers on one phone share the same device database, so you can
 sign out, create a second traveler, and **join a trip by its code** to see multi-user collaboration.
 
@@ -45,30 +47,24 @@ sign out, create a second traveler, and **join a trip by its code** to see multi
 the demo timers. The Rome "Villa pool day" deadline expires 90 seconds after a reset. See
 [`docs/demo-script.md`](docs/demo-script.md).
 
-## Cloud mode (optional, Firebase)
+## Online accounts and trips (Supabase)
 
-1. Create a Firebase project → **Authentication**: enable Email/Password (and Google if wanted) →
-   **Firestore**: create the database.
-2. Add a **Web app** and paste its six config values into `app.json → expo.extra` (replace every
-   `*_PLACEHOLDER`). For Google sign-in also set `googleWebClientId`.
-3. **Deploy the security rules** (required — without them every write is rejected):
-   ```powershell
-   npm i -g firebase-tools
-   firebase login
-   firebase use --add            # pick your project
-   firebase deploy --only firestore:rules,firestore:indexes
-   ```
-   `firestore.indexes.json` also turns on the **TTL policy** for `posts.expireAt` (Trip Burn).
-4. Put a Meta App ID (developers.facebook.com → Create app) in `extra.metaAppId`. Android sends it with the
-   Stories intent; iPhone requires it for direct Stories sharing.
+Accounts, trips and live updates run on Supabase (Postgres + Auth). Passwords are hashed by Supabase
+and never stored by the app; your sign-in stays in the phone's Keychain / Keystore; trips are readable
+only by their members, enforced by **row level security** in the database; joining goes through a
+server check that adds only you. The full table of what's protected, the owner's one-time dashboard
+steps and a **two-phone test checklist** are in [`docs/supabase-setup.md`](docs/supabase-setup.md).
 
-In cloud mode each user gets a local SQLite cache plus a write-ahead outbox. Every change is instant
+For Instagram Stories on iPhone, put a Meta App ID (developers.facebook.com → Create app) in
+`extra.metaAppId`. Android sends it with the Stories intent.
+
+Online, each account gets its own SQLite cache on the phone plus a write-ahead outbox. Every change is instant
 and offline-safe, and syncs when a connection is available (the banner says what's still waiting).
 
 ## Quality checks
 
 ```powershell
-npm test               # 391 unit tests (pure logic, booking, receipts, guided tour, contrast, seed, licenses, safety guards)
+npm test               # 474 tests (pure logic, booking, receipts, guided tour, database security on real Postgres, sync, licenses, safety guards)
 npm run typecheck      # strict TypeScript, tests included
 npm run lint           # ESLint 9 + Expo + React Compiler rules
 npx expo export --platform android   # full production bundle
@@ -86,7 +82,7 @@ src/
   logic/         pure algorithms: consensus, ghostPrevention, schedule, geo, splitter, settleUp,
                  comfortZone, needs, storyBoard, tripBurn, ripple, outbox, lifecycle, inviteCode,
                  flightSearch + flightBooking (time zones, filters, booking reducer), staySearch…
-  data/          DocStore, SQLite persistence, Firestore sync, catalogs, paths, React hooks
+  data/          DocStore, SQLite persistence, Supabase sync, catalogs, paths, React hooks
   services/      write operations + validation (Validator), keystore-only budget caps,
                  booking/ (BookingProvider interface + sample flight and stay providers)
   viewmodels/    hooks that turn documents into screen data (MVVM)
@@ -96,7 +92,7 @@ src/
   demo/seed.ts   four sample trips, dates relative to "now"
 __tests__/       Jest suites
 docs/            planning + judge-facing documents
-firestore.rules  security rules · firebase.json · firestore.indexes.json (TTL)
+supabase/migrations/  database tables, row level security, join_trip, Trip Burn job
 design/icon.svg  app icon source
 ```
 
@@ -105,6 +101,7 @@ design/icon.svg  app icon source
 - [`docs/product-spec.md`](docs/product-spec.md): vision, feature tiers, algorithms, data model, design tokens
 - [`docs/roadmap.md`](docs/roadmap.md): phases, rubric traceability, demo outline
 - [`docs/architecture.md`](docs/architecture.md): layers, patterns, sync, data model diagrams
+- [`docs/supabase-setup.md`](docs/supabase-setup.md): online accounts, what's encrypted and protected, owner setup, two-phone test
 - [`docs/user-journey.md`](docs/user-journey.md): persona, journey map, UX and accessibility rationale
 - [`docs/design-board.md`](docs/design-board.md): the Figma board: user flow, design tokens and components, mapped to `src/theme`
 - [`docs/test-report.md`](docs/test-report.md): every test and its result (`npm run test:report` regenerates it)
@@ -123,8 +120,9 @@ design/icon.svg  app icon source
   uses `react-native-share` and needs a Meta App ID in `app.json → extra.metaAppId` **and** the app's own
   build (`npx eas build -p ios --profile preview`, which needs an Apple Developer account); Expo Go doesn't
   include that native code. Whenever the direct route isn't available, the app uses the share sheet.
-- Cloud mode and the Firestore rules have not yet been run against a live Firebase project.
-  Test them with the Firebase emulator or a test project before relying on them.
+- The database rules are tested on real Postgres (`__tests__/supabaseRls.test.ts`) and applied to the live
+  project; the two-phone check in `docs/supabase-setup.md` is the end-to-end test to run before a demo.
+- Sign-in is email and password. Google sign-in isn't set up yet.
 - Deadline reminders are in-app countdowns; there are no push notifications.
 - Flight and stay results are **sample data** generated on the phone (fictional airlines and properties),
   so the feature works offline at the venue. "Add to plan" records a choice for the group; it does not

@@ -10,8 +10,8 @@ module.exports = defineConfig([
   {
     files: ['src/services/budgetCapService.ts'],
     rules: {
-      // Private budget caps must never reach the cloud: this file may not import Firestore.
-      'no-restricted-imports': ['error', { patterns: ['firebase/*', '@/services/sync*', '@/config/firebase'] }],
+      // Private budget caps must never reach the cloud: this file may not import Supabase or sync.
+      'no-restricted-imports': ['error', { patterns: ['@supabase/*', '@/config/supabase*', '@/data/supabase*', '@/data/session', '@/services/sync*'] }],
     },
   },
 ]);

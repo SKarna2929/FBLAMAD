@@ -17,7 +17,7 @@ can do, usually on the day).
 | Budgeting | ✅ | Quiet Budget, expenses (equal / % / itemized), QR bill joining, Settle Up in ≤ N−1 payments, spend charts | Budget |
 | Organization | ✅ | Shared packing list with assignees; booking details; flights and stays on the plan | Feed → Checklist · trip page |
 | Trip management | ✅ | Trips, organizer / traveler roles, invite codes, trip settings, Trip Burn | Trips · trip ⚙ |
-| Multiple users | ✅ | Invite code join; demo mode lets several travelers share one phone; cloud mode syncs (Firebase) | Trips → Join |
+| Multiple users | ✅ | Invite code join; demo mode lets several travelers share one phone; online accounts sync live (Supabase) | Trips → Join |
 | Planning → completion | ✅ | Every trip moves Dream → Plan → Go → Remember with the calendar | Trip page stage track |
 | "How can your app make it easier?" | ✅ | Answered in the Help screen, the README and `product-spec.md` §1 | Profile → Help & features |
 
@@ -52,7 +52,7 @@ can do, usually on the day).
 | **Input validated (5)** | ✅ | Syntactic (email, amounts, lengths, codes, links) **and** semantic (trip dates, overlaps, travel time, split sums, veto limits, flight dates, stays within the trip) | `src/services/validator.ts`; try adding an overlapping plan |
 | **Addresses all of the prompt (10)** | ✅ | Every prompt word covered (table §1) and the correlation explained in the in-app Help screen | Help screen |
 | **Social media (5)** | ✅ / 👤 | Four platforms, three of them direct. Works directly with Instagram: the recap opens straight in the Instagram Stories composer (Android; iPhone in the app's own build with a Meta App ID). Works directly with **WhatsApp and X on every phone, Expo Go included**: trip invites and recaps open those apps with the message ready (`src/logic/socialLinks.ts`, 8 tests). TikTok via the share sheet; paste a TikTok / Instagram link to add it to the deck | Past trip → Share recap; trip page → invite code → WhatsApp / X. 👤 Show the Stories beat on an **Android** phone with Instagram installed. On iPhone in Expo Go, show **WhatsApp** (opens straight into a chat with the recap) — Stories there needs an EAS build with `metaAppId`. |
-| **Data handling and storage (5)** | ✅ | Offline-first SQLite + outbox, integer cents, validation at the boundary, private budget caps in the OS keystore (never synced), Firestore member-only rules, Trip Burn auto-deletion, settings kept on the device | `docs/architecture.md`, `firestore.rules` |
+| **Data handling and storage (5)** | ✅ | Offline-first SQLite + outbox, integer cents, validation at the boundary, private budget caps in the OS keystore (never synced), member-only row level security (tested on real Postgres), Trip Burn auto-deletion, settings kept on the device | `docs/architecture.md`, `docs/supabase-setup.md`, `supabase/migrations/` |
 | **Documentation and copyright (5)** | ✅ | Every package, font, image, map and trademark credited; sources listed; a test fails if a package is missing | `docs/licenses.md`, `docs/sources.md`, in-app Credits |
 | **Well-organized statements (10)** | 👤 | Script walks one trip Dream → Remember in a logical order | `docs/demo-script.md` |
 | **Confidence, body language, eye contact, voice (10)** | 👤 | Rehearse three times with a timer; phones on stands so hands are free | — |

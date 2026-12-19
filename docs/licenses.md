@@ -55,6 +55,8 @@ written by the team. Prices in the catalogs are rough estimates for planning, no
 | `@expo/metro-runtime` | 58.0.17 | MIT |
 | `@expo/vector-icons` | 15.1.1 | MIT |
 | `@react-native-async-storage/async-storage` | 2.2.0 | MIT |
+| `@supabase/supabase-js` | 2.120.1 | MIT · Supabase client (accounts, database, live updates) |
+| `react-native-url-polyfill` | 4.0.0 | MIT · full URL support the Supabase client needs on phones |
 | `@react-native-community/netinfo` | 12.0.1 | MIT |
 | `@react-navigation/bottom-tabs` | 7.21.0 | MIT |
 | `@react-navigation/elements` | 2.9.45 | MIT |
@@ -82,7 +84,6 @@ written by the team. Prices in the catalogs are rough estimates for planning, no
 | `expo-sqlite` | 58.0.15 | MIT |
 | `expo-status-bar` | 58.0.4 | MIT |
 | `expo-web-browser` | 58.0.7 | MIT |
-| `firebase` | 13.2.0 | Apache-2.0 |
 | `react` | 19.3.0 | MIT |
 | `react-dom` | 19.3.0 | MIT |
 | `react-native` | 0.88.1 | MIT |
@@ -104,6 +105,7 @@ written by the team. Prices in the catalogs are rough estimates for planning, no
 | Package | Version | License |
 |---|---|---|
 | `@babel/core` | 7.29.13 | MIT |
+| `@electric-sql/pglite` | 0.6.3 | Apache-2.0 · real Postgres in-process, used only by the database security tests |
 | `@react-native/jest-preset` | 0.88.1 | MIT |
 | `@types/jest` | 30.0.0 | MIT |
 | `@types/react` | 19.3.0 | MIT |

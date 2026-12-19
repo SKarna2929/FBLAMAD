@@ -25,7 +25,7 @@ const SECTIONS: { title: string; rows: [string, string][] }[] = [
       ['React & React Native', 'MIT'],
       ['React Navigation', 'MIT'],
       ['Reanimated, Gesture Handler, Worklets', 'MIT'],
-      ['Firebase JS SDK', 'Apache-2.0'],
+      ['Supabase JS client', 'MIT'],
       ['Zustand', 'MIT'],
       ['react-native-svg, view-shot, qrcode-svg', 'MIT'],
       ['react-native-maps', 'MIT — maps © Apple (iPhone) / Google (Android) and their data providers'],

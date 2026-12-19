@@ -6,7 +6,7 @@ import { AuthError } from './authError';
 import type { AuthBackend } from './authService';
 
 /**
- * Demo-mode auth: accounts live only on this device (AsyncStorage). Used when Firebase
+ * Demo-mode auth: accounts live only on this device (AsyncStorage). Used when Supabase
  * keys aren't configured, so the full journey works offline at a venue.
  * Passwords are stored as salted SHA-256 hashes — never in plain text.
  */
@@ -73,7 +73,7 @@ export class LocalAuthService implements AuthBackend {
   }
 
   async signInWithGoogleIdToken(): Promise<AppUser> {
-    throw new AuthError('Google sign-in needs Firebase keys in app.json.');
+    throw new AuthError('Google sign-in isn’t available in Demo mode.');
   }
 
   async sendPasswordReset(): Promise<void> {
