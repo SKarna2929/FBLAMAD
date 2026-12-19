@@ -14,7 +14,7 @@ import {
 import type { PlaceSuggestion } from '@/logic/places';
 import { useAuthStore } from '@/stores/authStore';
 import { ActionError } from './me';
-import { searchPlaces } from './placeService';
+import { searchSpots } from './placeService';
 
 /**
  * AI import: the `import-ai` Edge Function reads a link or a confirmation; this module checks what
@@ -23,7 +23,7 @@ import { searchPlaces } from './placeService';
 
 export interface ImportDeps {
   invoke(body: Record<string, unknown>): Promise<unknown>;
-  search(query: string): Promise<PlaceSuggestion[]>;
+  search(query: string, near?: { lat: number; lng: number } | null): Promise<PlaceSuggestion[]>;
 }
 
 export interface LocatedPlace {
@@ -67,9 +67,7 @@ export const defaultDeps: ImportDeps = {
     if (error) throw new ActionError((await readServerError(error)) ?? 'Import didn’t work this time. Try again.');
     return data;
   },
-  async search(q) {
-    return (await searchPlaces(q)).places;
-  },
+  search: (q, near) => searchSpots(q, near),
 };
 
 async function call(deps: ImportDeps, body: Record<string, unknown>): Promise<unknown> {
@@ -97,7 +95,7 @@ export async function importLink(trip: Trip, url: string, deck: SwipeCard[], dep
     candidates.map(async (candidate): Promise<LocatedPlace> => {
       let place: PlaceSuggestion | null = null;
       try {
-        place = pick(candidate, await deps.search(searchQueryFor(candidate)));
+        place = pick(candidate, await deps.search(searchQueryFor(candidate), trip.place ?? null));
       } catch {
         // Offline map search: still offer the name.
       }

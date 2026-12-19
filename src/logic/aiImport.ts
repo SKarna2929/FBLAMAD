@@ -1,8 +1,12 @@
 import type { Category, SocialPlatform, SwipeCard, Trip } from '@/models';
 import type { ItemDraft } from '@/services/itineraryService';
+import type { PlaceSuggestion } from './places';
 
 import { checkFetchUrl, platformOf } from '../../supabase/functions/_shared/importCore';
+import { AIRPORTS } from '@/data/airports';
+
 import { addDays, isIsoDay } from './dates';
+import { toUtcMin } from './flightSearch';
 import { haversineKm } from './geo';
 
 /**
@@ -204,13 +208,19 @@ export const OUTSIDE_TRIP = 'Outside this trip’s dates';
 export const NO_DATE = 'No date found — added as an idea to schedule';
 const DEFAULT_FLIGHT_MIN = 120;
 
-const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 const dayGap = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 
-/** Clock-to-clock length; times are local to each airport, so an implausible gap falls back to 2 h. */
+const tzOf = (code: string | null) => (code ? AIRPORTS.find((a) => a.code === code)?.tz : undefined);
+
+/**
+ * Times on a confirmation are local to each airport, so the length is only worked out when both
+ * airports' time zones are known (standard time); otherwise it is 2 h, shown as an estimate.
+ */
 function flightMinutes(f: FlightFound): number {
-  if (!f.departDate || !f.departTime || !f.arriveDate || !f.arriveTime) return DEFAULT_FLIGHT_MIN;
-  const m = dayGap(f.departDate, f.arriveDate) * 1440 + minutes(f.arriveTime) - minutes(f.departTime);
+  const fromTz = tzOf(f.fromCode);
+  const toTz = tzOf(f.toCode);
+  if (!f.departDate || !f.departTime || !f.arriveDate || !f.arriveTime || fromTz == null || toTz == null) return DEFAULT_FLIGHT_MIN;
+  const m = toUtcMin(f.arriveDate, f.arriveTime, toTz) - toUtcMin(f.departDate, f.departTime, fromTz);
   return m >= 20 && m <= 36 * 60 ? m : DEFAULT_FLIGHT_MIN;
 }
 
@@ -290,4 +300,45 @@ export function bookingDrafts(found: { flights: FlightFound[]; stays: StayFound[
     });
   }
   return rows;
+}
+
+/* ───────────────────────────── Finding a spot on the map ───────────────────────────── */
+
+/** OSM keys that name a single place someone would go to, best first. Roads, stops and borders are left out. */
+const SPOT_RANK: Record<string, number> = { amenity: 3, tourism: 3, historic: 3, shop: 3, leisure: 2, craft: 2, natural: 2, building: 1, landuse: 1, man_made: 1 };
+
+interface PhotonSpot {
+  geometry?: { coordinates?: number[] };
+  properties?: { name?: string; osm_key?: string; osm_value?: string; osm_type?: string; osm_id?: number; country?: string; city?: string; district?: string; locality?: string; state?: string };
+}
+
+/** Photon results as single spots (a ramen shop, a shrine, a beach), venues first. */
+export function parsePhotonSpots(json: unknown): PlaceSuggestion[] {
+  const features = (obj(json)?.features ?? []) as PhotonSpot[];
+  if (!Array.isArray(features)) return [];
+  const ranked: { p: PlaceSuggestion; rank: number; i: number }[] = [];
+  features.forEach((f, i) => {
+    const p = f?.properties ?? {};
+    const c = f?.geometry?.coordinates;
+    const rank = SPOT_RANK[p.osm_key ?? ''];
+    if (!p.name || !rank || !c || c.length < 2) return;
+    const where = [p.district ?? p.locality, p.city ?? p.state, p.country].filter((x, n, all) => x && all.indexOf(x) === n);
+    ranked.push({
+      i,
+      rank,
+      p: {
+        id: `${p.osm_type ?? 'x'}${p.osm_id ?? i}`,
+        name: p.name,
+        subtitle: where.join(' · '),
+        country: p.country ?? null,
+        kind: p.osm_key === 'natural' || p.osm_key === 'leisure' ? 'park' : 'landmark',
+        lat: c[1],
+        lng: c[0],
+        imageUrl: null,
+        wikiTitle: null,
+        source: 'online',
+      },
+    });
+  });
+  return ranked.sort((a, b) => b.rank - a.rank || a.i - b.i).map((x) => x.p);
 }

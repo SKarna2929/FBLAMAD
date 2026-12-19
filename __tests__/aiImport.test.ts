@@ -7,6 +7,7 @@ import {
   normalizePlaceResult,
   normalizeTime,
   parseImportUrl,
+  parsePhotonSpots,
   searchQueryFor,
 } from '@/logic/aiImport';
 import { isFlight } from '@/logic/schedule';
@@ -121,7 +122,7 @@ describe('normalizeTime / normalizeDate', () => {
 
 const flight = (over: Record<string, unknown> = {}) => ({
   airline: 'Skylark', number: 'SK 214', fromCode: 'SFO', fromCity: 'San Francisco', toCode: 'HND', toCity: 'Tokyo',
-  departDate: '2027-06-12', departTime: '11:05', arriveDate: '2027-06-12', arriveTime: '15:20', confirmation: 'K7Q2MX', ...over,
+  departDate: '2027-06-12', departTime: '11:05', arriveDate: '2027-06-13', arriveTime: '15:20', confirmation: 'K7Q2MX', ...over,
 });
 const stay = (over: Record<string, unknown> = {}) => ({
   name: 'Hotel Kanade', address: '1-2-3 Asakusa, Taito', city: 'Tokyo', checkInDate: '2027-06-12', checkInTime: '3:00 PM',
@@ -160,10 +161,15 @@ describe('bookingDrafts', () => {
       expect(r.draft.tags).toEqual(expect.arrayContaining(['flight', 'imported']));
       expect(validateItem(tokyo, r.draft, [])).toBeNull();
     }
-    expect(rows[0].draft.details?.flight).toMatchObject({ fromCode: 'SFO', toCode: 'HND', arriveDay: '2027-06-12', arriveTime: '15:20' });
+    expect(rows[0].draft.details?.flight).toMatchObject({ fromCode: 'SFO', toCode: 'HND', arriveDay: '2027-06-13', arriveTime: '15:20' });
     expect(rows[0].draft.details?.confirmationCode).toBe('K7Q2MX');
-    expect(rows[0].draft.durationMin).toBe(255);
-    expect(rows[1].draft.durationMin).toBe(120); // times are local to each airport: a negative gap falls back
+    expect(rows[0].draft.durationMin).toBe(675); // SFO 11:05 (UTC−8) → HND 15:20 next day (UTC+9): 11 h 15 min
+    expect(rows[1].draft.durationMin).toBe(645); // HND 17:00 → SFO 10:45, same day: 10 h 45 min
+  });
+
+  test('flight length: unknown airports fall back to 2 h rather than subtracting clock times across zones', () => {
+    const [row] = bookingDrafts(normalizeBookingResult({ flights: [flight({ fromCode: null, toCode: null, arriveDate: '2027-06-13' })], stays: [] }), tokyo);
+    expect(row.draft.durationMin).toBe(120);
   });
 
   test('a stay becomes lodging from check-in to check-out', () => {
@@ -191,5 +197,30 @@ describe('bookingDrafts', () => {
       expect(row.warning).toBe('No date found — added as an idea to schedule');
       expect(validateItem(tokyo, row.draft, [])).toBeNull();
     }
+  });
+});
+
+describe('parsePhotonSpots: single places, not just cities', () => {
+  const feat = (name: string, osm_key: string, osm_value: string, lng = 135.77, lat = 34.97, extra: Record<string, unknown> = {}) => ({
+    geometry: { coordinates: [lng, lat] },
+    properties: { name, osm_key, osm_value, osm_type: 'N', osm_id: name.length, country: 'Japan', city: 'Kyoto', district: 'Fushimi', ...extra },
+  });
+  test('keeps shops, sights, venues and parks; drops roads, stations and boundaries; puts venues first', () => {
+    const out = parsePhotonSpots({
+      features: [
+        feat('Fushimi Inari-taisha', 'landuse', 'religious'),
+        feat('Inari Taisha-mae', 'highway', 'bus_stop'),
+        feat('Fushimi Inari Taisha', 'amenity', 'place_of_worship'),
+        feat('Inari Station', 'railway', 'station'),
+        feat('Fushimi Ward', 'boundary', 'administrative'),
+        feat('Menbakaichidai', 'amenity', 'restaurant'),
+      ],
+    });
+    expect(out.map((p) => p.name)).toEqual(['Fushimi Inari Taisha', 'Menbakaichidai', 'Fushimi Inari-taisha']);
+    expect(out[0]).toMatchObject({ kind: 'landmark', country: 'Japan', subtitle: 'Fushimi · Kyoto · Japan', lat: 34.97, lng: 135.77 });
+  });
+  test('copes with junk', () => {
+    expect(parsePhotonSpots(null)).toEqual([]);
+    expect(parsePhotonSpots({ features: [{ properties: { name: 'x' } }] })).toEqual([]);
   });
 });
