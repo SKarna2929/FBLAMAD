@@ -1,7 +1,8 @@
-import type { Category, CostModel, Place, Swipe, SwipeCard, SwipeDecision, Trip, Veto } from '@/models';
+import type { Category, CostModel, Place, SocialPlatform, Swipe, SwipeCard, SwipeDecision, Trip, Veto } from '@/models';
 import { paths } from '@/data/paths';
 import { getStore } from '@/data/session';
 import { defaultTitle, parseSocialUrl } from '@/logic/linkIntake';
+import { importedPlaceCard, type LocatedPlace } from './importService';
 import { ActionError, me } from './me';
 import { newId } from './ids';
 import { Validator } from './validator';
@@ -115,6 +116,19 @@ export function addLinkCard(trip: Trip, url: string, title: string | null, categ
   };
   getStore().set(paths.doc(trip.id, 'cards', card.id), card);
   return card;
+}
+
+/** The places the user ticked after an AI link import, as deck cards. One link can hold several places. */
+export function addImportedPlaceCards(trip: Trip, chosen: LocatedPlace[], url: string, platform: SocialPlatform, now = Date.now()): SwipeCard[] {
+  const store = getStore();
+  const deck = store.list<SwipeCard>(paths.coll(trip.id, 'cards'));
+  if (deck.some((c) => c.source.url === url)) throw new ActionError('That link is already in the deck.');
+  const uid = me().uid;
+  return chosen.map((f) => {
+    const card = importedPlaceCard(trip, f, url, platform, uid, newId(), now);
+    store.set(paths.doc(trip.id, 'cards', card.id), card);
+    return card;
+  });
 }
 
 export function deleteCard(trip: Trip, card: SwipeCard): void {
