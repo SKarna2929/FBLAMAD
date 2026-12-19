@@ -1,4 +1,4 @@
--- Together We Go — accounts and online trips.
+-- Atlas — accounts and online trips.
 --
 -- Principles (ported from the old firestore.rules):
 --   * Only a trip's members can read anything inside it. Row level security on every table.

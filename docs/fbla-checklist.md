@@ -1,7 +1,7 @@
 # FBLA 2026-27 Mobile Application Development — requirements checklist
 
 Every requirement in the official guidelines (*Mobile Application Development*, updated August 2026) and every row of
-the 110-point rating sheet, with where Together We Go meets it. Status: **✅ done** · **👤 you** (something only the team
+the 110-point rating sheet, with where Atlas meets it. Status: **✅ done** · **👤 you** (something only the team
 can do, usually on the day).
 
 ## 1. The topic

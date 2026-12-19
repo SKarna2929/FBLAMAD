@@ -1,4 +1,4 @@
-# Together We Go — Roadmap (Phases 2-9)
+# Atlas — Roadmap (Phases 2-9)
 
 > **Backend update (Dec 2026):** this plan was written when the cloud backend was Firebase. The app now uses
 > Supabase (Postgres + row level security); Firestore rules and TTL below map to `supabase/migrations/`.

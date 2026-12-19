@@ -1,6 +1,6 @@
 # Architecture
 
-Together We Go is an **offline-first** Expo / React Native app. Every screen reads from a database on
+Atlas is an **offline-first** Expo / React Native app. Every screen reads from a database on
 the phone, so nothing ever waits on the network; online, a sync layer reconciles that database
 with Supabase (Postgres) in the background.
 

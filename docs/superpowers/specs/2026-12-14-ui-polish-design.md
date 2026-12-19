@@ -1,6 +1,6 @@
 # UI polish pass — design (short)
 
-**Intent.** Raise the look and feel of Together We Go for FBLA judging: the rating-sheet rows for UX
+**Intent.** Raise the look and feel of Atlas for FBLA judging: the rating-sheet rows for UX
 design (5), intuitive UI (5) and icons/graphics (5), plus first impressions. Keep the chosen
 Editorial Sand direction (sand surfaces, espresso primary, serif display type, photo cards) and
 perfect it rather than re-skin.

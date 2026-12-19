@@ -1,10 +1,10 @@
-# Together We Go — Product Specification
+# Atlas — Product Specification
 
 > **Backend update (Dec 2026):** this plan was written when the cloud backend was Firebase. The app now uses
 > Supabase (Postgres + row level security); Firestore rules and TTL below map to `supabase/migrations/`.
 > Current design: [`architecture.md`](architecture.md) and [`supabase-setup.md`](supabase-setup.md).
 
-FBLA 2026-27 Mobile Application Development · topic **"Together We Go: Group Trip Planner"**.
+FBLA 2026-27 Mobile Application Development · topic **"Together We Go: Group Trip Planner"** · our app: **Atlas**.
 Planning document for Phases 2-9 (companion: [`roadmap.md`](./roadmap.md)). Vocabulary follows `src/`:
 **screens → stores (Zustand ViewModels) → services/repositories → Firebase/SQLite**, pure-TS `models/` + `logic/` + `validator.ts`
 under Jest. Money is integer **cents**, calendar dates are ISO `YYYY-MM-DD`, instants are epoch ms.
@@ -12,7 +12,7 @@ under Jest. Money is integer **cents**, calendar dates are ISO `YYYY-MM-DD`, ins
 ## 1. Vision & prompt correlation
 
 A group trip fails in four predictable places: nobody wants to be the one who says "too expensive", the loudest person picks the
-activities, the quiet person never answers the group chat, and the memories end up scattered across six camera rolls. Together We Go
+activities, the quiet person never answers the group chat, and the memories end up scattered across six camera rolls. Atlas
 is a **single trip object that morphs through four stages — Dream, Plan, Go, Remember** — and attacks each failure with a
 mechanism rather than a chat thread: private swiping that only reveals consensus, private budget caps that only reveal a group
 "comfort zone", decision deadlines that resolve themselves, and a shared Story Board that posts straight to Instagram Stories.

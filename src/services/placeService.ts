@@ -25,7 +25,7 @@ import {
 
 const PHOTON = 'https://photon.komoot.io/api/';
 const WIKI = 'https://en.wikipedia.org/w/api.php';
-const HEADERS = { 'Api-User-Agent': 'TogetherWeGo/1.0 (FBLA student project; no personal data)', Accept: 'application/json' };
+const HEADERS = { 'Api-User-Agent': 'Atlas/1.0 (FBLA student project; no personal data)', Accept: 'application/json' };
 const TIMEOUT_MS = 7000;
 
 const searchCache = new Map<string, PlaceSuggestion[]>();

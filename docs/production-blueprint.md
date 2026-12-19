@@ -1,6 +1,6 @@
 # Production blueprint
 
-How Together We Go gets from a competition app to a commercial product: the Budget crash and its
+How Atlas gets from a competition app to a commercial product: the Budget crash and its
 fix, the backend, the sync protocol, security, CI/CD and observability.
 
 **What exists today and what is a plan.** Sections 1, 4 (client half) and 6.1 describe code that is

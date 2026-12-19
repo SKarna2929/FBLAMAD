@@ -1,6 +1,6 @@
 # Online accounts and trips (Supabase)
 
-Together We Go stores accounts and shared trips in a Supabase project (Postgres + Auth). The app is
+Atlas stores accounts and shared trips in a Supabase project (Postgres + Auth). The app is
 already connected to the project **together-we-go** (`app.json → expo.extra.supabaseUrl` and
 `supabaseKey`), so `npm start` gives you real accounts that persist and join codes that work across
 phones.

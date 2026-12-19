@@ -21,7 +21,7 @@ interface Props {
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
 export function passNumber(uid: string): string {
-  return `TWG-${hashString(uid).toString(36).toUpperCase().padStart(6, '0').slice(-6)}`;
+  return `ATL-${hashString(uid).toString(36).toUpperCase().padStart(6, '0').slice(-6)}`;
 }
 
 function mrz(profile: TravelerProfile, pass: string): [string, string] {
@@ -30,7 +30,7 @@ function mrz(profile: TravelerProfile, pass: string): [string, string] {
   const first = clean(parts[0] ?? '');
   const last = clean(parts.slice(1).join('<'));
   const date = new Date(profile.createdAt);
-  const line1 = `P<TWG${last ? `${last}<<${first}` : `<${first}`}`.padEnd(34, '<').slice(0, 34);
+  const line1 = `P<ATL${last ? `${last}<<${first}` : `<${first}`}`.padEnd(34, '<').slice(0, 34);
   const line2 = `${pass.replace('-', '')}<<${MONTHS[date.getMonth()]}${date.getFullYear()}<<${profile.pace.toUpperCase()}`
     .padEnd(34, '<')
     .slice(0, 34);
@@ -92,7 +92,7 @@ export function PassportCard({ profile, compact = false }: Props) {
       <View style={styles.header}>
         <View style={styles.row}>
           <BrandMark size={26} />
-          <Text style={[type.overline, { color: colors.text, marginLeft: 8 }]}>Together We Go</Text>
+          <Text style={[type.overline, { color: colors.text, marginLeft: 8 }]}>Atlas</Text>
         </View>
         <Text style={[type.overline, { color: colors.accentText }]}>Traveler pass</Text>
       </View>

@@ -162,7 +162,7 @@ export default function HelpScreen({ navigation }: RootScreenProps<'Help'>) {
   return (
     <Screen ambient="top">
       <TopBar title="How it works" />
-      <ScreenHeader overline="Together We Go" title="Plan it. Bring the crew. Go together." subtitle="A group trip planner that fixes the four ways group trips go wrong: the loudest voice wins, money gets awkward, someone ghosts, and the memories scatter." />
+      <ScreenHeader overline="Atlas" title="Plan it. Bring the crew. Go together." subtitle="A group trip planner that fixes the four ways group trips go wrong: the loudest voice wins, money gets awkward, someone ghosts, and the memories scatter." />
 
       <Card style={{ marginBottom: 16 }}>
         <Text accessibilityRole="header" style={[type.h3, { color: colors.text }]}>
