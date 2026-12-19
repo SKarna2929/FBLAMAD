@@ -1,13 +1,18 @@
 import { View } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
+import { Image } from 'expo-image';
 
-import { brand } from '@/theme/colors';
+import { sand } from '@/theme/colors';
+
+const MARK = require('../../assets/brand/mark.png');
 
 interface Props {
   size?: number;
 }
 
-/** Atlas mark: a dotted route joining three travelers on a midnight tile. */
+/**
+ * The Atlas mark: the official globe-and-plane logo on a cream tile, the same as the app icon. The
+ * cream tile keeps the brown and gold legible on photos, light screens and dark screens alike.
+ */
 export function BrandMark({ size = 44 }: Props) {
   return (
     <View
@@ -17,25 +22,16 @@ export function BrandMark({ size = 44 }: Props) {
       style={{
         width: size,
         height: size,
-        borderRadius: size * 0.32,
-        backgroundColor: brand.midnight,
+        borderRadius: size * 0.26,
+        backgroundColor: sand.paper,
+        borderWidth: 1,
+        borderColor: sand.sand,
         alignItems: 'center',
         justifyContent: 'center',
+        overflow: 'hidden',
       }}
     >
-      <Svg width={size * 0.7} height={size * 0.7} viewBox="0 0 32 32">
-        <Path
-          d="M6 25 C 10 12, 18 26, 26 7"
-          stroke="#FFFFFF"
-          strokeWidth={2.4}
-          strokeLinecap="round"
-          strokeDasharray="0.1 4.6"
-          fill="none"
-        />
-        <Circle cx={6} cy={25} r={3.6} fill="#FFFFFF" />
-        <Circle cx={16} cy={18.4} r={3} fill="#FFFFFF" />
-        <Circle cx={26} cy={7} r={3.6} fill="#FFFFFF" />
-      </Svg>
+      <Image source={MARK} style={{ width: size * 0.86, height: size * 0.86 }} contentFit="contain" accessible={false} alt="" />
     </View>
   );
 }

@@ -38,7 +38,7 @@ the "ghost"), **Aisha's grandmother** (joins family trips; needs larger text and
 - **Instructions inside the app.** A 4-slide introduction, a permanent Help screen that maps every part of the FBLA prompt to a
   feature and where it lives, "?" explainers, and empty states that say what to do next.
 - **One look, everywhere.** White canvas, near-black buttons, photos for colour, the same journey card for plans and flights,
-  so learning one screen teaches the next. The route-and-dots app icon reappears as the in-app logo.
+  so learning one screen teaches the next. The Atlas globe-and-plane app icon reappears as the in-app logo.
 - **Undo over confirm.** Destructive actions confirm once and then offer a 5-second Undo toast; swipes
   have an Undo button; vetoes can be taken back.
 
