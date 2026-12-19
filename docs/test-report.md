@@ -1,16 +1,67 @@
 # Test report
 
-Generated from `npm run test:report` on 2026-12-18.
+Generated from `npm run test:report` on 2026-12-19.
 All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (including Trip Copilot,
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**502 of 502 tests passed in 37 suites.**
+**582 of 582 tests passed in 41 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
 (`.github/workflows/ci.yml`). Unit tests cannot see device-only failures; run the demo script on a
 physical phone before presenting.
+
+### `__tests__/aiImport.test.ts` — 32 tests
+
+
+**parseImportUrl**
+- ✅ accepts TikTok, Instagram, YouTube and any public https page
+- ✅ refuses http, private hosts and non-links
+
+**normalizePlaceResult: the AI’s JSON is never trusted**
+- ✅ empty material yields no places
+- ✅ keeps a well-formed place
+- ✅ low confidence is dropped
+- ✅ bad items are dropped one by one; extra fields ignored; unknown category becomes other
+- ✅ duplicates collapse and at most five are kept
+
+**searchQueryFor and distanceWarning**
+- ✅ search uses name and city, else country
+- ✅ warns only when far from the trip
+
+**dedupeAgainstDeck**
+- ✅ same link already in deck → link
+- ✅ same place name → place
+- ✅ new → null
+
+**normalizeTime / normalizeDate**
+- ✅ 10:40 PM → 22:40
+- ✅ 10:40pm → 22:40
+- ✅ 12:05 AM → 00:05
+- ✅ 12:30 PM → 12:30
+- ✅ 22:40 → 22:40
+- ✅ 7:05 → 07:05
+- ✅ 10.40 → 10:40
+- ✅ noonish → null
+- ✅ 25:00 → null
+- ✅ null → null
+- ✅ dates must be real YYYY-MM-DD days
+
+**normalizeBookingResult**
+- ✅ malformed input gives empty lists
+- ✅ cleans fields, normalizes dates and times, drops entries with nothing usable
+
+**bookingDrafts**
+- ✅ a round trip becomes one plan item per leg, each on its own day, and each passes the plan’s own checks
+- ✅ flight length: unknown airports fall back to 2 h rather than subtracting clock times across zones
+- ✅ a stay becomes lodging from check-in to check-out
+- ✅ outside the trip’s dates → shown, but not addable
+- ✅ no date found → added as an unscheduled idea
+
+**parsePhotonSpots: single places, not just cities**
+- ✅ keeps shops, sights, venues and parks; drops roads, stations and boundaries; puts venues first
+- ✅ copes with junk
 
 ### `__tests__/appStoreReady.test.ts` — 3 tests
 
@@ -84,6 +135,14 @@ physical phone before presenting.
 - ✅ bar chart: fractions stay inside 0…1 and flag days over the limit
 - ✅ donut: empty, zero-total and corrupt slices draw nothing instead of dividing by zero
 - ✅ donut: arcs are finite, ordered, and fill the circle
+
+### `__tests__/clipboardLink.test.ts` — 3 tests
+
+
+**linkWorthOffering: offer a copied link once**
+- ✅ a copied import link is offered
+- ✅ the same link is not offered twice
+- ✅ ordinary text, http links, and long pastes are ignored
 
 ### `__tests__/consensus.test.ts` — 21 tests
 
@@ -236,6 +295,71 @@ physical phone before presenting.
 - ✅ it passes the flight rules: a day of slack each side, long-haul length allowed
 - ✅ flights are not checked for overlaps or walking time with the day’s plans
 - ✅ a flight into the trip misses the plans before it lands; a flight home misses the plans after it leaves
+
+### `__tests__/importCore.test.ts` — 34 tests
+
+
+**checkFetchUrl: the server only fetches public https pages**
+- ✅ rejects http://www.tiktok.com/@a/video/123456
+- ✅ rejects https://127.0.0.1/
+- ✅ rejects https://10.0.0.5/x
+- ✅ rejects https://192.168.1.4/
+- ✅ rejects https://169.254.169.254/latest/meta-data
+- ✅ rejects https://[::1]/
+- ✅ rejects https://localhost/
+- ✅ rejects https://printer.local/
+- ✅ rejects https://db.internal/
+- ✅ rejects https://user:pw@example.com/
+- ✅ rejects https://example.com:8443/
+- ✅ rejects not a url
+- ✅ accepts an ordinary public https link
+
+**oembedUrl**
+- ✅ TikTok and YouTube have public oEmbed; other sites none
+
+**extractPageMeta**
+- ✅ reads open-graph tags, decodes entities, strips scripts and styles
+- ✅ caps the text at 4000 characters
+- ✅ falls back to <title> and copes with nothing
+
+**schemas and prompts**
+- ✅ every object in both schemas is closed
+- ✅ the place prompt names the trip and forbids guessing
+- ✅ the booking prompt gives the trip dates and forbids invention
+
+**isPrivateIp: resolved addresses are checked too**
+- ✅ 127.0.0.1 is private
+- ✅ 10.1.2.3 is private
+- ✅ 172.20.0.1 is private
+- ✅ 192.168.0.9 is private
+- ✅ 169.254.169.254 is private
+- ✅ 100.64.0.1 is private
+- ✅ 0.0.0.0 is private
+- ✅ ::1 is private
+- ✅ fd00::1 is private
+- ✅ fe80::1 is private
+- ✅ ::ffff:10.0.0.1 is private
+- ✅ 8.8.8.8 is public
+- ✅ 151.101.1.69 is public
+- ✅ 2606:4700::1111 is public
+
+### `__tests__/importService.test.ts` — 9 tests
+
+
+**importLink**
+- ✅ sends the link and destination, and locates each place, preferring the matching country
+- ✅ no match on the map → place is null, the candidate is still offered
+- ✅ a far-away match is flagged and a deck duplicate is marked
+- ✅ a bad link never reaches the server
+- ✅ server messages, like the daily limit, pass through as they are
+
+**importBooking**
+- ✅ sends exactly one input with the trip dates and returns plan rows
+- ✅ nothing to send → a clear message
+
+**importedPlaceCard**
+- ✅ a located place becomes a deck card with its map point and photo
+- ✅ an unlocated place keeps its name and area, with no map point
 
 ### `__tests__/itinerary.test.ts` — 24 tests
 
@@ -629,7 +753,7 @@ physical phone before presenting.
 - ✅ removing clears every piece; a missing or damaged entry reads as signed out
 - ✅ keys are made safe for secure storage
 
-### `__tests__/supabaseRls.test.ts` — 25 tests
+### `__tests__/supabaseRls.test.ts` — 27 tests
 
 
 **reading**
@@ -666,6 +790,10 @@ physical phone before presenting.
 **invites and profiles**
 - ✅ only the organizer creates or deletes codes; nobody edits them
 - ✅ anyone signed in reads profiles; only you write yours
+
+**AI import daily cap**
+- ✅ only the server counts imports; signed-in people can’t call the counter or read the table
+- ✅ the count stops one past the limit
 
 ### `__tests__/supabaseRows.test.ts` — 6 tests
 

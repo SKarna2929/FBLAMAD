@@ -36,6 +36,24 @@ the app or this repo**. The app ignores such a key (it stays in Demo mode), and 
 4. Free projects **pause after about a week with no activity**. Before a presentation, open the
    project in the dashboard; if it says *Paused*, press **Restore** (takes a minute or two).
 
+## AI import (the `import-ai` Edge Function)
+
+The **From a link** and **Import a booking** features run in the Supabase Edge Function `import-ai`
+(`supabase/functions/import-ai`). It only accepts signed-in users, counts at most **30 imports per person
+per day** (table `ai_import_usage`, which only the server can read or write), fetches only public
+`https` pages, and sends what it reads to Anthropic's Claude (`claude-opus-5-5`) once. Nothing sent is stored.
+
+To turn it on (owner, one time):
+
+1. Create an account at **platform.claude.com** and add a payment method or credits.
+2. Under **API keys**, create a key for Atlas.
+3. In the Supabase dashboard: **Edge Functions → Secrets → Add new secret**, name `ANTHROPIC_API_KEY`,
+   paste the key there, and Save. Never put this key in the app, `app.json`, chat messages or this repo.
+
+Until the secret is set, the app says *AI import isn’t set up on the server yet.* Each import costs
+roughly 1–5 US cents. If the AI's safety checks decline a request, the server retries it on a fallback
+model automatically (Anthropic's server-side refusal fallback).
+
 ## Starting over with a new project
 
 Only needed if you ever create a different project.
