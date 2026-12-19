@@ -243,3 +243,17 @@ describe('invites and profiles', () => {
     expect(((await h.as(C, `select data from profiles where uid = $1`, [A]))[0].data as { displayName: string }).displayName).toBe('A');
   });
 });
+
+describe('AI import daily cap', () => {
+  test('only the server counts imports; signed-in people can’t call the counter or read the table', async () => {
+    await denied(h.as(A, `select bump_ai_import($1, 30) n`, [A]));
+    await denied(h.as(null, `select bump_ai_import($1, 30) n`, [A]));
+    expect(Number((await h.admin(`select bump_ai_import($1, 30) n`, [A]))[0].n)).toBe(1);
+    const seen = await h.as(A, 'select count(*) n from ai_import_usage').then((r) => Number(r[0].n), () => 0);
+    expect(seen).toBe(0);
+  });
+  test('the count stops one past the limit', async () => {
+    for (let i = 0; i < 4; i++) await h.admin(`select bump_ai_import($1, 2)`, [A]);
+    expect(Number((await h.admin(`select count from ai_import_usage where uid = $1`, [A]))[0].count)).toBe(3);
+  });
+});

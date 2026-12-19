@@ -23,9 +23,12 @@ never fall out of date. The table is generated from each installed package's own
 | Photon by Komoot (`photon.komoot.io`) | Destination search autocomplete | Free public API; data © OpenStreetMap contributors, Open Database License (ODbL). Attribution is shown under the search results. |
 | Wikipedia / Wikimedia Commons (`en.wikipedia.org`) | Place photos and famous sights near a destination | Text CC BY-SA 4.0; images under their individual free licenses (mostly CC BY-SA). The app credits “Photo: Wikimedia Commons” wherever these photos appear (search results, trip covers, swipe cards). |
 
+| Anthropic Claude API (`claude-opus-5-5`), called from the `import-ai` Supabase Edge Function | AI import: finding the place in a shared link, and the flights and stays in a pasted confirmation | Anthropic Commercial Terms. Called only when a signed-in user taps Find the place or imports a booking; the link's public text and cover image, or the confirmation, are sent once and not stored by Atlas. The API key lives only in the Edge Function's secrets. |
+| TikTok and YouTube oEmbed (`www.tiktok.com/oembed`, `www.youtube.com/oembed`) | Reading a shared post's caption, author and cover image for AI import | The platforms' public oEmbed endpoints; called from the Edge Function, never from the phone. |
+
 | Apple Maps (iOS) / Google Maps (Android) via `react-native-maps` | The map on the stay search screen | Map tiles and data © Apple / Google and their data providers; the map shows its own legal attribution. Only the map's position is sent, never trip or user data. |
 
-Only what the user types into the destination search (and the chosen place's coordinates) is sent to these
+Apart from AI import (above), only what the user types into the destination search (and the chosen place's coordinates) is sent to these
 services. No account, name, trip or location data is ever sent.
 
 ## Trademarks
@@ -69,6 +72,7 @@ written by the team. Prices in the catalogs are rough estimates for planning, no
 | `expo-clipboard` | 58.0.4 | MIT |
 | `expo-constants` | 58.0.15 | MIT |
 | `expo-crypto` | 58.0.7 | MIT |
+| `expo-document-picker` | 58.0.5 | MIT |
 | `expo-file-system` | 58.0.13 | MIT |
 | `expo-font` | 58.0.11 | MIT |
 | `expo-haptics` | 58.0.7 | MIT |

@@ -1,4 +1,5 @@
 import { POPULAR_PLACES } from '@/data/places';
+import { parsePhotonSpots } from '@/logic/aiImport';
 import {
   Attraction,
   attachTourismImages,
@@ -183,4 +184,15 @@ export async function nearbyAttractions(center: { lat: number; lng: number }, de
   } catch {
     return [];
   }
+}
+
+/**
+ * Single spots (a restaurant, a shrine, a beach) for AI import, biased toward `near` (the trip),
+ * with a Wikipedia photo when one is close enough to count as the same place.
+ */
+export async function searchSpots(query: string, near?: { lat: number; lng: number } | null, signal?: AbortSignal): Promise<PlaceSuggestion[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  const json = await getJson(`${PHOTON}?${qs({ q, limit: 10, lang: 'en', ...(near ? { lat: near.lat, lon: near.lng, zoom: 10 } : {}) })}`, signal);
+  return addImages(parsePhotonSpots(json).slice(0, 5), signal);
 }

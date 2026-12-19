@@ -76,7 +76,7 @@ export default function GroupDeckScreen({ navigation, route }: RootScreenProps<'
           <View style={{ flexDirection: 'row', gap: 12 }}>
             <PrimaryButton label="Add idea" icon="add" variant="secondary" size="md" style={{ flex: 1 }} onPress={() => navigation.navigate('AddCard', { tripId: data.trip.id, mode: 'card' })} />
             <TourTarget id="groupDeck.paste" style={{ flex: 1 }}>
-              <PrimaryButton label="TikTok / IG" icon="link" variant="secondary" size="md" onPress={() => navigation.navigate('AddCard', { tripId: data.trip.id, mode: 'link' })} />
+              <PrimaryButton label="From a link" icon="link" variant="secondary" size="md" onPress={() => navigation.navigate('AddCard', { tripId: data.trip.id, mode: 'link' })} />
             </TourTarget>
           </View>
         </View>

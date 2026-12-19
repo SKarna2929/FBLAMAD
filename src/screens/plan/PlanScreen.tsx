@@ -10,6 +10,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { TourTarget } from '@/components/tour/TourTarget';
 import { useScreenTips } from '@/components/tour/useScreenTips';
 import { Card } from '@/components/Card';
+import { ClipboardLinkBanner } from '@/components/ClipboardLinkBanner';
 import { CountdownPill } from '@/components/CountdownPill';
 import { Dashes } from '@/components/Dashes';
 import { DayStrip } from '@/components/DayStrip';
@@ -79,6 +80,7 @@ export default function PlanScreen() {
       ) : (
         <>
           <Segmented accessibilityLabel="Plan sections" value={tab} onChange={setTab} options={TABS} />
+          <ClipboardLinkBanner onImport={(url) => navigation.navigate('AddCard', { tripId: data.trip.id, mode: 'link', url })} />
           {tab === 'schedule' ? <Schedule data={data} decisions={decisions} needs={needs} onCopilot={() => setTab('copilot')} /> : null}
           {tab === 'copilot' ? <CopilotPanel data={data} /> : null}
           {tab === 'deck' ? <DeckPanel data={data} decisions={decisions} /> : null}
@@ -234,6 +236,8 @@ function Schedule({ data, decisions, needs, onCopilot }: { data: TripData; decis
       <IdeasRow data={data} />
 
       <PrimaryButton label="Plan my days with Copilot" trailingIcon="sparkles" onPress={onCopilot} style={{ marginTop: 24 }} />
+      <PrimaryButton label="Import a flight or hotel booking" icon="mail-open-outline" variant="secondary" size="md" onPress={() => navigation.navigate('ImportBooking', { tripId: trip.id })} style={{ marginTop: 12 }} />
+      <Text style={[type.caption, { color: colors.subtle, marginTop: 8 }]}>Paste a confirmation email, or pick a screenshot or PDF — Atlas puts it on the plan.</Text>
     </Animated.View>
   );
 }
@@ -536,9 +540,9 @@ function DeckPanel({ data, decisions }: { data: TripData; decisions: Map<string,
       <SectionTitle title="Add to the deck" />
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <PrimaryButton label="A place" icon="add" variant="secondary" size="md" style={{ flex: 1 }} onPress={() => navigation.navigate('AddCard', { tripId: data.trip.id, mode: 'card' })} />
-        <PrimaryButton label="Paste a link" icon="link-outline" variant="secondary" size="md" style={{ flex: 1 }} onPress={() => navigation.navigate('AddCard', { tripId: data.trip.id, mode: 'link' })} />
+        <PrimaryButton label="From a link" icon="link-outline" variant="secondary" size="md" style={{ flex: 1 }} onPress={() => navigation.navigate('AddCard', { tripId: data.trip.id, mode: 'link' })} />
       </View>
-      <Text style={[type.caption, { color: colors.subtle, marginTop: 8 }]}>A TikTok or Instagram link becomes a card the whole crew can swipe on.</Text>
+      <Text style={[type.caption, { color: colors.subtle, marginTop: 8 }]}>Paste a TikTok, Instagram, YouTube or web link — Atlas finds the place and makes it a card the crew can swipe on.</Text>
     </Animated.View>
   );
 }

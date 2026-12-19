@@ -37,7 +37,8 @@ export type RootStackParamList = {
   TripOverview: { tripId: string };
   TripSettings: { tripId: string };
   Deck: { tripId: string };
-  AddCard: { tripId: string; mode?: 'card' | 'link' };
+  AddCard: { tripId: string; mode?: 'card' | 'link'; url?: string };
+  ImportBooking: { tripId: string };
   ItemEditor: { tripId: string; itemId?: string; day?: string };
   ItemDetail: { tripId: string; itemId: string };
   Decision: { tripId: string; subjectType: 'deck' | 'item'; refId: string; decisionId?: string };

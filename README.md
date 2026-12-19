@@ -2,7 +2,7 @@
 
 FBLA 2026-27 **Mobile Application Development** entry for the topic *Together We Go: Group Trip Planner*.
 Android / iOS (Expo Go or EAS build) · Expo SDK 58 · React Native 0.88 · TypeScript (strict) ·
-offline-first SQLite + Supabase sync · 502 Jest tests.
+offline-first SQLite + Supabase sync · 582 Jest tests.
 
 > Group trips fail in four predictable ways: the loudest voice decides, money gets awkward, someone
 > ghosts, and the memories scatter. Atlas is **one trip that moves through four stages —
@@ -14,6 +14,7 @@ offline-first SQLite + Supabase sync · 502 Jest tests.
 |---|---|---|
 | Planning (AI) | **Trip Copilot** — describe your trip (type, or dictate with the keyboard mic) or take a 60-second quiz; an on-device engine ranks real places and drafts every day around budget, pace, needs and travel time | Plan |
 | Anywhere on Earth | **Destination search** with photos (OpenStreetMap + Wikipedia) in a 4-slide New Trip flow; new trips get a swipe deck of real, famous places nearby | Trips → New trip |
+| AI import | **Places from any link** — paste a TikTok, Instagram, YouTube or web link and an AI (Claude) works out the exact place, pins it on the map with a photo, and asks before adding it to the deck · **Bookings from confirmations** — paste a flight or hotel email, or pick a screenshot or PDF, and the flights and stays land on the plan | Plan → Deck → From a link · Plan → Import a flight or hotel booking |
 | Collaboration | **Swipe to Shape** — private yes / no / must-do swipes, two vetoes each, a Consensus Map that shows totals only, a preference-equity meter and a compatibility map | Plan → Deck / Consensus |
 | Communication | **Feed** — the trip's group chat with one pinned announcement · **Ghost Prevention** deadlines that auto-opt-out silent members | Feed · deadline pills |
 | Scheduling | **Itinerary** with semantic validation (trip dates, overlaps, travel time between real coordinates) · **Ripple Effect** when a plan is cancelled | Plan → Itinerary |
@@ -21,7 +22,7 @@ offline-first SQLite + Supabase sync · 502 Jest tests.
 | Organization | Shared packing list with assignees and a progress ring · booking details (check-in/out, confirmation codes) | Feed → Checklist · items |
 | Trip management | Trips, organizer/traveler roles, 6-character invite codes, lifecycle home with Upcoming / Ongoing / Past | Trips |
 | Planning → completion | Stage-morphing trip page; **Story Board** sorted by day and place; **Trip Burn** auto-deletes sensitive data | Trip page |
-| Social media | Recap card **straight into Instagram Stories**; invites and recaps **straight into WhatsApp and X** (works in Expo Go on iPhone and Android); TikTok and others via the share sheet; paste a TikTok/Instagram link to add it to the deck | Recap · Trip page → Invite code · Plan → Paste link |
+| Social media | Recap card **straight into Instagram Stories**; invites and recaps **straight into WhatsApp and X** (works in Expo Go on iPhone and Android); TikTok and others via the share sheet; paste a link to add its place to the deck | Recap · Trip page → Invite code · Plan → From a link |
 | Onboarding | **Guided tour** after sign-up: six spotlight stops that dim everything but the button being explained, each with a looping mini-demo · **first-visit tips** on every feature screen (2–4 each) · Skip, Skip all tips, and Replay / Show all tips again in Help | First launch · every screen · Profile → Help & features |
 | Accessibility | **Easy mode** (larger text, 56 pt buttons, stronger contrast, calm motion in one tap) plus separate Text size, Bigger buttons, Stronger contrast, Reduce motion and Haptics settings · every text colour ≥ 4.5:1 (checked by a test) · 16 pt body text, nothing under 12 pt · VoiceOver/TalkBack labels and states · traveler **Needs** (private by default) | Profile → Display & accessibility |
 
@@ -62,7 +63,7 @@ and offline-safe, and syncs when a connection is available (the banner says what
 ## Quality checks
 
 ```powershell
-npm test               # 502 tests (pure logic, booking, receipts, guided tour, database security on real Postgres, sync, licenses, safety guards)
+npm test               # 582 tests (pure logic, AI import checks, booking, receipts, guided tour, database security on real Postgres, sync, licenses, safety guards)
 npm run typecheck      # strict TypeScript, tests included
 npm run lint           # ESLint 9 + Expo + React Compiler rules
 npx expo export --platform android   # full production bundle
@@ -120,6 +121,12 @@ assets/brand/     official Atlas logo; scripts/brand-icons.js renders the app ic
   include that native code. Whenever the direct route isn't available, the app uses the share sheet.
 - The database rules are tested on real Postgres (`__tests__/supabaseRls.test.ts`) and applied to the live
   project; the two-phone check in `docs/supabase-setup.md` is the end-to-end test to run before a demo.
+- AI import needs an online account and the `ANTHROPIC_API_KEY` secret on the `import-ai` Edge Function
+  (see `docs/supabase-setup.md`); up to 30 imports per person per day. Instagram often hides posts
+  behind a login, so the AI may not be able to tell the place — the app then asks for the name instead.
+  Sharing straight from TikTok or Instagram into Atlas (the share sheet) needs the app's own build; in Expo Go,
+  copy the link and Atlas offers it when you open the Plan tab. Forwarding emails to Atlas isn't set up yet:
+  paste the confirmation instead.
 - Sign-in is email and password. Google sign-in isn't set up yet.
 - Deadline reminders are in-app countdowns; there are no push notifications.
 - Flights and stays are **hidden** (`src/config/features.ts`) until the search uses real prices. The
