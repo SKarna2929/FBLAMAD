@@ -21,11 +21,9 @@ import { useDataStore } from '@/data/session';
 import { DEFAULT_AVATAR } from '@/logic/avatar';
 import { matchesFilter, TRIP_FILTERS, TripFilter } from '@/logic/lifecycle';
 import type { RootStackParamList } from '@/navigation/types';
-import { loadSampleTrips } from '@/services/demoService';
 import { useAuthStore } from '@/stores/authStore';
 import { useProfileStore } from '@/stores/profileStore';
 import { useSettingsStore } from '@/stores/settingsStore';
-import { toast } from '@/stores/toastStore';
 import { covers } from '@/theme/images';
 import { useTheme } from '@/theme/theme';
 import { useMyTrips } from '@/viewmodels/useTrips';
@@ -73,11 +71,6 @@ export default function TripsScreen() {
     navigation.navigate('TripOverview', { tripId });
   };
 
-  const loadSamples = () => {
-    loadSampleTrips();
-    toast('Four sample trips loaded — one for each stage.', { tone: 'success' });
-  };
-
   const go = (to: () => void) => {
     setMenu(false);
     to();
@@ -86,7 +79,7 @@ export default function TripsScreen() {
   return (
     <Screen tabInset>
       <View style={styles.top}>
-        <TourTarget id="trips.samples">
+        <TourTarget id="trips.menu">
           <IconButton icon="menu" accessibilityLabel="Menu" onPress={() => setMenu(true)} />
         </TourTarget>
         <View style={{ flex: 1 }} />
@@ -158,16 +151,13 @@ export default function TripsScreen() {
         <View style={{ marginTop: 24 }}>
           <PhotoFan />
           <Text style={[type.h1, { color: colors.text, textAlign: 'center', marginTop: 24 }]}>Plan your next escape together</Text>
-          <Text style={[type.body, { color: colors.subtle, marginTop: 8, textAlign: 'center' }]}>Create a trip and share its code, join a friend’s trip, or look around with sample trips first.</Text>
+          <Text style={[type.body, { color: colors.subtle, marginTop: 8, textAlign: 'center' }]}>Create a trip and share its code, or join a friend’s trip with theirs.</Text>
           <View style={{ gap: 12, marginTop: 24 }}>
             <TourTarget id="trips.newTrip">
               <PrimaryButton label="Create a trip" trailingIcon="arrow-forward" onPress={() => navigation.navigate('CreateTrip')} />
             </TourTarget>
             <TourTarget id="trips.join">
               <PrimaryButton label="Join with a code" icon="key-outline" variant="secondary" onPress={() => navigation.navigate('JoinTrip')} />
-            </TourTarget>
-            <TourTarget id="trips.samples">
-              <PrimaryButton label="Explore 4 sample trips" variant="ghost" onPress={loadSamples} accessibilityHint="Adds one sample trip for each stage: dream, plan, go and remember" />
             </TourTarget>
           </View>
         </View>
@@ -177,8 +167,6 @@ export default function TripsScreen() {
         <ListRow icon="add" label="New trip" sublabel="Pick a place and dates, then invite the crew" onPress={() => go(() => navigation.navigate('CreateTrip'))} />
         <Divider />
         <ListRow icon="key-outline" label="Join with a code" sublabel="Got a 6-character invite code?" onPress={() => go(() => navigation.navigate('JoinTrip'))} />
-        <Divider />
-        <ListRow icon="albums-outline" label="Sample trips" sublabel="Load or reset one trip for each stage" onPress={() => go(loadSamples)} />
         <Divider />
         <ListRow icon="person-circle-outline" label="Profile and settings" onPress={() => go(() => navigation.navigate('Tabs', { screen: 'Profile' }))} />
         <Divider />

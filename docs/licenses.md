@@ -36,7 +36,7 @@ from the Ionicons set. This project is not affiliated with or endorsed by any of
 
 ## Written content
 
-Flight and stay results are **sample data generated on the phone**: the airlines (Skylark Air, Northwind Airways, Bluefin Air,
+Flight and stay results (hidden in the app until real prices are connected) are **sample data generated on the phone**: the airlines (Skylark Air, Northwind Airways, Bluefin Air,
 Lumen Airways, Paper Crane Air), flight numbers, hotels and rentals are fictional and invented on purpose so they cannot be
 mistaken for a real company or property. Airport codes and coordinates (`src/data/airports.ts`) are public IATA facts.
 

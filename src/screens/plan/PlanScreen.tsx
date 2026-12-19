@@ -39,6 +39,7 @@ import type { CopilotSession } from '@/services/copilotService';
 import { useAuthStore } from '@/stores/authStore';
 import { tripCover } from '@/theme/images';
 import { DURATION, EASE } from '@/theme/motion';
+import { features } from '@/config/features';
 import { useTheme } from '@/theme/theme';
 import { DecisionEntry, TripData, useDecisions, useNeedsSummary, useTripData } from '@/viewmodels/useTripData';
 import { tripCenter } from '@/viewmodels/useStaySearch';
@@ -167,7 +168,7 @@ function Schedule({ data, decisions, needs, onCopilot }: { data: TripData; decis
       ) : null}
 
       <Animated.View key={day} entering={FadeIn.duration(DURATION.fast).easing(EASE)}>
-        {stays.length === 0 && !data.items.some((i) => i.kind === 'lodging' && i.status !== 'cancelled' && i.day != null && i.day <= day && (i.endDay ?? i.day) > day) ? (
+        {features.booking && stays.length === 0 && !data.items.some((i) => i.kind === 'lodging' && i.status !== 'cancelled' && i.day != null && i.day <= day && (i.endDay ?? i.day) > day) ? (
           <PressableScale
             onPress={() => navigation.navigate('Book', { tripId: trip.id, tab: 'Stays' })}
             scaleTo={0.98}

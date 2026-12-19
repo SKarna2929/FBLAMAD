@@ -71,7 +71,7 @@ can do, usually on the day).
 | Judges may not scan QR codes or click links | ✅ | Only Phone B scans Phone A's bill QR; nothing is handed to the judges |
 | Nothing left with the judges | 👤 | Printed planning documents can be shown, then taken back |
 | No food or animals | 👤 | — |
-| 3-minute set-up, no talking to judges | 👤 | Setup checklist in `docs/demo-script.md` (reset sample trips just before walking in — the 90-second deadline demo depends on it) |
+| 3-minute set-up, no talking to judges | 👤 | Setup checklist in `docs/demo-script.md` (prepare the four real trips the day before; set the 10-minute deadline just before walking in) |
 | 7-minute presentation, 3-minute Q&A, one-minute warning | 👤 | Script is timed to 7:00; the flight beat is marked optional |
 | Every team member presents | 👤 | Speaker column in the script |
 | Dress code, photo ID, name badge, on time (5-point penalties) | 👤 | — |
@@ -82,4 +82,4 @@ can do, usually on the day).
 2. Test the Instagram Stories share on an Android phone with Instagram signed in.
 3. Rehearse with `docs/demo-script.md` three times, timed.
 4. Optional: print the journey map, architecture diagram and roadmap as visual aids (show them, then take them back).
-5. Before walking in: Profile → Display & accessibility → **Reset sample trips**.
+5. Before walking in: set the 10-minute deadline on Rome (see the demo script's setup checklist).

@@ -5,12 +5,20 @@ All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (incl
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**474 of 474 tests passed in 33 suites.**
+**468 of 468 tests passed in 33 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
 (`.github/workflows/ci.yml`). Unit tests cannot see device-only failures; run the demo script on a
 physical phone before presenting.
+
+### `__tests__/appStoreReady.test.ts` — 3 tests
+
+
+****
+- ✅ flights and stays stay hidden while their results would be made up
+- ✅ when booking is off, no screen links into it
+- ✅ there are no sample trips anywhere in the app
 
 ### `__tests__/avatar.test.ts` — 11 tests
 
@@ -165,18 +173,6 @@ physical phone before presenting.
 - ✅ respects existing itinerary items and the day budget
 - ✅ slots nudge around existing plans instead of giving up
 - ✅ early birds start earlier than night owls; each day gets a theme
-
-### `__tests__/demoSeed.test.ts` — 7 tests
-
-
-**demo seed**
-- ✅ exactly one trip per lifecycle stage for any "now"
-- ✅ every seeded itinerary is valid: inside the trip, no overlaps, feasible travel
-- ✅ every expense split sums to its bill and only includes members
-- ✅ membership is consistent and invite codes are valid
-- ✅ the Ghost Prevention demo decision expires about 90 s after seeding
-- ✅ no private data in the seed: no budget caps anywhere
-- ✅ stable ids so two demo phones hold identical sample trips
 
 ### `__tests__/flightSearch.test.ts` — 36 tests
 
@@ -620,7 +616,7 @@ physical phone before presenting.
 - ✅ undefined fields are dropped and a missing stamp becomes 0
 - ✅ invites keep only the trip id
 
-### `__tests__/supabaseSync.test.ts` — 17 tests
+### `__tests__/supabaseSync.test.ts` — 15 tests
 
 
 **upload**
@@ -637,10 +633,6 @@ physical phone before presenting.
 - ✅ remote delete of trip drops its tree
 - ✅ pending local write is not overwritten by remote
 - ✅ a trip that appears live (joined on another phone) brings its contents
-
-**sample trips online**
-- ✅ sample trips stay on the phone: never uploaded, never removed by catch-up
-- ✅ isSamplePath matches only the sample trips and their codes
 
 **online-only operations**
 - ✅ joinByCode returns null for unknown code

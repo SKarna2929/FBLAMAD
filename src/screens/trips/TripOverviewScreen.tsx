@@ -46,6 +46,7 @@ import { shareToSocialApp } from '@/services/socialShareService';
 import { closeDeck } from '@/services/tripService';
 import { toast } from '@/stores/toastStore';
 import { COVER_LABELS, covers, tripCover } from '@/theme/images';
+import { features } from '@/config/features';
 import { useTheme } from '@/theme/theme';
 import { deckDecision, DecisionEntry, TripData, useDecisions, useNeedsSummary, useTripData } from '@/viewmodels/useTripData';
 
@@ -155,7 +156,7 @@ export default function TripOverviewScreen({ navigation, route }: RootScreenProp
           ) : null}
 
           {/* Decisions come before travel: they have deadlines. Travel isn't shown once the trip is over. */}
-          {stage !== 'remember' ? <TravelCard data={data} navigation={navigation} /> : null}
+          {features.booking && stage !== 'remember' ? <TravelCard data={data} navigation={navigation} /> : null}
 
           <SectionTitle title="Your crew" />
           <TourTarget id="tripOverview.invite">

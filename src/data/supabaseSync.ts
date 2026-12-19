@@ -77,8 +77,6 @@ export class SupabaseSync {
     private saveQueue: (q: SyncOp[]) => void,
     private onStatus: (s: SyncStatus) => void,
     private newId: () => string,
-    /** Paths that never sync (sample trips): not uploaded, not removed by catch-up. */
-    private deviceOnly: (path: string) => boolean = () => false,
   ) {}
 
   /* ─────────── outbox ─────────── */
@@ -92,7 +90,7 @@ export class SupabaseSync {
 
   /** StoreHooks.onLocalWrite */
   record = (path: string, data: Doc | null): void => {
-    if (!refFor(path) || this.deviceOnly(path)) return; // device-only documents never leave the phone
+    if (!refFor(path)) return; // device-only documents never leave the phone
     this.queue = enqueue(this.queue, { id: this.newId(), path, op: data ? 'set' : 'delete', data, createdAt: Date.now() }, this.inFlight);
     this.saveQueue(this.queue);
     this.emit();
@@ -231,7 +229,7 @@ export class SupabaseSync {
 
   /** A local document a catch-up must not remove even though the server's list lacks it. */
   private keepsLocal(path: string): boolean {
-    return this.isPending(path) || this.sentSinceRead.has(path) || this.deviceOnly(path);
+    return this.isPending(path) || this.sentSinceRead.has(path);
   }
 
   private onRemote = (c: RemoteChange): void => {

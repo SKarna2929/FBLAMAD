@@ -16,7 +16,7 @@ const GIVE_UP_MS = 3000;
 /**
  * Runs this screen's tips the first time it's opened. It waits for the screen to settle, for any
  * other tips or sheet to finish, and for the first tip's element to exist (it may appear later, say
- * once sample trips load). If the element exists but can't be brought on screen it gives up quietly
+ * once the trips load). If the element exists but can't be brought on screen it gives up quietly
  * after a few seconds, without marking anything seen; it tries again next time the screen opens.
  *
  * Leaving the screen while its tips are showing stops them (they'd point at a screen that's gone);

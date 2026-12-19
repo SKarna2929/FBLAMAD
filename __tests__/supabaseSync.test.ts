@@ -2,7 +2,6 @@ import type { Doc, SyncOp } from '@/models';
 import { DocStore } from '@/data/docStore';
 import { fromRow, refFor, RowRef, toRow, type RowTable } from '@/data/supabaseRows';
 import { RemoteChange, SupabaseSync, SyncBackend } from '@/data/supabaseSync';
-import { isSamplePath } from '@/demo/samplePaths';
 
 type Row = Record<string, unknown>;
 const key = (ref: RowRef) => JSON.stringify(ref);
@@ -88,7 +87,7 @@ function setup(queue: SyncOp[] = []) {
   const store = new DocStore();
   let saved: SyncOp[] = queue;
   let n = 0;
-  const sync = new SupabaseSync(backend, store, (q) => (saved = q), () => undefined, () => `op${++n}`, isSamplePath);
+  const sync = new SupabaseSync(backend, store, (q) => (saved = q), () => undefined, () => `op${++n}`);
   sync.loadQueue(queue);
   store.setHooks({ onLocalWrite: sync.record, isPending: sync.isPending });
   return { backend, store, sync, saved: () => saved };
@@ -242,34 +241,6 @@ describe('download', () => {
     await settle();
     expect(t.store.get('trips/t2/items/i9')).toMatchObject({ title: 'Gion' });
     t.sync.stop();
-  });
-});
-
-describe('sample trips online', () => {
-  test('sample trips stay on the phone: never uploaded, never removed by catch-up', async () => {
-    const t = setup();
-    t.backend.seed('trips/t1', trip());
-    t.sync.start('u1');
-    await settle();
-    t.store.set('trips/sample-kyoto', trip('sample-kyoto'));
-    t.store.set('trips/sample-kyoto/swipes/anna_c1', { id: 'anna_c1', uid: 'anna', updatedAt: 1 } as Doc);
-    t.store.set('invites/KYTQ27', { id: 'KYTQ27', tripId: 'sample-kyoto', updatedAt: 1 } as Doc);
-    await settle();
-    expect(t.backend.sent).toEqual([]);
-    expect(t.saved()).toEqual([]);
-    await t.sync.refresh();
-    expect(t.store.get('trips/sample-kyoto')).toBeDefined();
-    expect(t.store.get('trips/sample-kyoto/swipes/anna_c1')).toBeDefined();
-    expect(t.store.get('trips/t1')).toBeDefined();
-    t.sync.stop();
-  });
-  test('isSamplePath matches only the sample trips and their codes', () => {
-    expect(isSamplePath('trips/sample-rome')).toBe(true);
-    expect(isSamplePath('trips/sample-rome/items/x')).toBe(true);
-    expect(isSamplePath('invites/RMEX26')).toBe(true);
-    expect(isSamplePath('trips/sample-romeo')).toBe(false);
-    expect(isSamplePath('trips/t1/items/sample-rome')).toBe(false);
-    expect(isSamplePath('invites/ABC123')).toBe(false);
   });
 });
 
