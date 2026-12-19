@@ -7,6 +7,7 @@ import { TourTarget } from '@/components/tour/TourTarget';
 import { useScreenTips } from '@/components/tour/useScreenTips';
 import { TourScrollView } from '@/components/tour/TourScrollView';
 import { Chip } from '@/components/Chip';
+import { ReceiptFill, ReceiptScanSheet } from '@/components/money/ReceiptScanSheet';
 import { EmptyState } from '@/components/EmptyState';
 import { IconButton } from '@/components/IconButton';
 import { InlineError } from '@/components/InlineError';
@@ -23,6 +24,7 @@ import { categorize, SPEND_CATEGORIES, SPEND_ORDER } from '@/logic/spending';
 import type { RootScreenProps } from '@/navigation/types';
 import { haptic } from '@/services/haptics';
 import { errorMessage } from '@/services/me';
+import { receiptScanAvailable } from '@/services/receiptScanner';
 import { addExpense, ExpenseDraft, validateExpense } from '@/services/moneyService';
 import { Validator } from '@/services/validator';
 import { toast } from '@/stores/toastStore';
@@ -51,6 +53,7 @@ export default function AddExpenseScreen({ navigation, route }: RootScreenProps<
   const [open, setOpen] = useState(existing?.open ?? false);
   const [percents, setPercents] = useState<Record<string, number>>(() => existing?.percents ?? evenPercents(data?.memberUids ?? []));
   const [lines, setLines] = useState<LineDraft[]>(() => existing?.lines?.map((l) => ({ label: l.label, amount: centsToInput(l.cents), uids: l.uids })) ?? [{ label: '', amount: '', uids: data ? [data.uid] : [] }]);
+  const [scanOpen, setScanOpen] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -70,6 +73,24 @@ export default function AddExpenseScreen({ navigation, route }: RootScreenProps<
   const liveError = Validator.moneyString(amount) ?? validateExpense(data.trip, [...data.memberByUid.values()], draft);
   const percentTotal = Object.values(percents).reduce((s, p) => s + p, 0);
   const toggle = (list: string[], uid: string) => (list.includes(uid) ? list.filter((u) => u !== uid) : [...list, uid]);
+
+  const openScan = () => {
+    if (receiptScanAvailable()) setScanOpen(true);
+    else toast('Receipt scanning works in the installed app, because it reads the photo on your phone. Type the amount instead.');
+  };
+
+  /** Fills the form from an accepted receipt scan; the person still checks it and saves. */
+  const applyReceipt = (fill: ReceiptFill) => {
+    setAmount(centsToInput(fill.totalCents));
+    if (!description.trim() && fill.merchant) setDescription(fill.merchant.slice(0, 60));
+    if (fill.items) {
+      const sharers = uids.length ? uids : [data.uid];
+      setMode('itemized');
+      setLines(fill.items.map((i) => ({ label: i.label.slice(0, 40), amount: centsToInput(i.cents), uids: sharers })));
+    }
+    setError(null);
+    toast(fill.items ? 'Filled in by item. Pick who had what, then save.' : 'Amount filled in from the receipt. Check it, then save.', { tone: 'success' });
+  };
 
   const save = () => {
     setError(null);
@@ -96,6 +117,9 @@ export default function AddExpenseScreen({ navigation, route }: RootScreenProps<
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <ModalHeader title={existing ? 'Edit expense' : 'Add expense'} onClose={() => navigation.goBack()} />
         <TourScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+          <TourTarget id="addExpense.scan" style={{ marginBottom: 12 }}>
+            <PrimaryButton label="Scan a receipt" icon="receipt-outline" variant="secondary" size="md" onPress={openScan} accessibilityHint="Take a photo of the receipt and fill in the amount from it" />
+          </TourTarget>
           <ValidatedInput label="Amount (USD)" icon="cash-outline" value={amount} onChangeText={setAmount} validator={Validator.moneyString} showErrors={showErrors} keyboardType="decimal-pad" placeholder="0.00" maxLength={10} autoFocus={!existing} />
           <ValidatedInput label="What for" value={description} onChangeText={setDescription} validator={(v) => Validator.shortText(v, 'Description')} showErrors={showErrors} placeholder="e.g. Dinner in Trastevere" maxLength={60} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
@@ -186,6 +210,7 @@ export default function AddExpenseScreen({ navigation, route }: RootScreenProps<
           ) : null}
           <View style={{ marginTop: 16 }}>{error ? <InlineError message={error} /> : null}</View>
         </TourScrollView>
+        <ReceiptScanSheet visible={scanOpen} onClose={() => setScanOpen(false)} onUse={applyReceipt} />
         <CtaBar>
           <PrimaryButton label={existing ? 'Save changes' : 'Save expense'} icon="checkmark" onPress={save} />
         </CtaBar>

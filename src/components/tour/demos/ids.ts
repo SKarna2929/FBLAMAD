@@ -2,7 +2,7 @@
 export const DEMO_IDS = [
   'crew', 'destination', 'joinCode', 'stages', 'tabs', 'replay',
   'swipe', 'groupDeck', 'copilot', 'itinerary', 'clash', 'decision',
-  'budget', 'privateCap', 'expenseSplit', 'scanBill', 'settleUp',
+  'budget', 'privateCap', 'expenseSplit', 'scanBill', 'receiptPhoto', 'settleUp',
   'feed', 'checklist', 'booking', 'flights', 'memory', 'recapShare',
   'roles', 'invite', 'easyMode', 'needs',
 ] as const;

@@ -101,6 +101,46 @@ export function ScanBillDemo(props: DemoProps) {
   );
 }
 
+/** A receipt photo is read on the phone: a sweep down the paper, then the total fills the amount. */
+export function ReceiptPhotoDemo(props: DemoProps) {
+  const p = useLoop(props);
+  const { colors } = useTheme();
+  const sweep = useAnimatedStyle(() => ({ transform: [{ translateY: seg(p.value, 0.08, 0.46) * 104 }], opacity: 1 - seg(p.value, 0.46, 0.52) }));
+  const totalRow = useAnimatedStyle(() => ({ backgroundColor: seg(p.value, 0.48, 0.56) > 0.5 ? colors.successSoft : 'transparent' }));
+  const rows: [string, string][] = [
+    ['Pizza', '12.00'],
+    ['Pasta', '14.50'],
+    ['Tax', '3.42'],
+  ];
+  return (
+    <Stage size={props.size}>
+      <View style={[styles.row, { gap: 14 }]}>
+        <Tile style={{ width: 118, paddingVertical: 10, gap: 2 }}>
+          {rows.map(([l, a]) => (
+            <View key={l} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Line tone="subtle">{l}</Line>
+              <Line tone="subtle">{a}</Line>
+            </View>
+          ))}
+          <Animated.View style={[{ flexDirection: 'row', justifyContent: 'space-between', borderRadius: 6, marginTop: 2 }, totalRow]}>
+            <Line bold>TOTAL</Line>
+            <Line bold>29.92</Line>
+          </Animated.View>
+          <Animated.View style={[{ position: 'absolute', left: 6, right: 6, top: 6, height: 2, backgroundColor: colors.success }, sweep]} />
+        </Tile>
+        <View style={{ gap: 6 }}>
+          <Reveal p={p} at={0.3} from="pop">
+            <Badge icon="camera" />
+          </Reveal>
+          <Reveal p={p} at={0.58} from="left">
+            <Chip label="Amount · $29.92" icon="checkmark" tone="good" />
+          </Reveal>
+        </View>
+      </View>
+    </Stage>
+  );
+}
+
 /** Settle up: six people, the fewest payments, and everyone's square. */
 export function SettleUpDemo(props: DemoProps) {
   const p = useLoop(props);

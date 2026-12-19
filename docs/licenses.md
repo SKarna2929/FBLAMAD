@@ -51,6 +51,7 @@ written by the team. Prices in the catalogs are rough estimates for planning, no
 | `@dicebear/core` | 9.4.3 | MIT |
 | `@expo-google-fonts/plus-jakarta-sans` | 0.4.2 | MIT AND OFL-1.1 |
 | `@expo-google-fonts/instrument-serif` | 0.4.1 | MIT AND OFL-1.1 |
+| `@infinitered/react-native-mlkit-text-recognition` | 5.0.1 | MIT · wraps Google ML Kit Text Recognition (on-device; [ML Kit terms](https://developers.google.com/ml-kit/terms)) |
 | `@expo/metro-runtime` | 58.0.17 | MIT |
 | `@expo/vector-icons` | 15.1.1 | MIT |
 | `@react-native-async-storage/async-storage` | 2.2.0 | MIT |

@@ -129,7 +129,9 @@ export const TIP_SETS: TipSet[] = [
   {
     id: 'addExpense',
     covers: ['Budgeting'],
-    steps: [tip('addExpense.split', 'Split it fairly', 'Split equally, by percent or by item. Pick who it’s for and the shares add up to the cent.', 'expenseSplit')],
+    steps: [
+      tip('addExpense.scan', 'Snap the receipt', 'Take a photo of the receipt and the exact total fills in. Check it, then save.', 'receiptPhoto'),
+      tip('addExpense.split', 'Split it fairly', 'Split equally, by percent or by item. Pick who it’s for and the shares add up to the cent.', 'expenseSplit')],
   },
   {
     id: 'scanReceipt',
