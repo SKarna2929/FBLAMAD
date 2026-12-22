@@ -74,5 +74,5 @@ streets; each can also be chosen alone, and switching Easy mode off restores the
 The design went through three rounds of reference boards (a dark photo-first concept, a blue travel concept, and the final
 white, monochrome bus-travel concept the team chose). The final layout — round icon buttons, a large two-line title, a search
 pill, icon-and-name filter pills, journey cards with a dotted route — is built as the component library in `src/components`:
-`TripCard`, `DayStrip`, `Dashes`, `FlightCard`, `StatusPill`, `AvatarStack`, `PrimaryButton`, `FloatingTabBar`.
+`TripPost`, `DayStrip`, `Dashes`, `FlightCard`, `StatusPill`, `AvatarStack`, `PrimaryButton`, `FloatingTabBar`.
 The design tokens and their contrast ratios are in `docs/product-spec.md` §6.

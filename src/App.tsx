@@ -25,6 +25,7 @@ import { runTripBurn } from '@/services/burnService';
 import { useAppStore } from '@/stores/appStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useCardStore } from '@/stores/cardStore';
+import { useHomeStore } from '@/stores/homeStore';
 import { useProfileStore } from '@/stores/profileStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useTourStore } from '@/stores/tourStore';
@@ -87,6 +88,7 @@ export default function App() {
     void hydrateApp();
     void hydrateSettings();
     void useCardStore.getState().hydrate();
+    void useHomeStore.getState().hydrate();
   }, [hydrateApp, hydrateSettings]);
 
   useEffect(() => {

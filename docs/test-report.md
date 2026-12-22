@@ -5,7 +5,7 @@ All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (incl
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**611 of 611 tests passed in 42 suites.**
+**637 of 637 tests passed in 44 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
@@ -294,6 +294,49 @@ physical phone before presenting.
 - ✅ it passes the flight rules: a day of slack each side, long-haul length allowed
 - ✅ flights are not checked for overlaps or walking time with the day’s plans
 - ✅ a flight into the trip misses the plans before it lands; a flight home misses the plans after it leaves
+
+### `__tests__/homeFeed.test.ts` — 22 tests
+
+
+**story people**
+- ✅ I come first, then new stories (latest first), then seen ones, then the rest by name
+- ✅ a story holds the last week, oldest first, and says whether any of it is new
+- ✅ my own story is never "new" to me
+- ✅ someone on two trips appears once, with posts from both
+- ✅ people who left, and posts Trip Burn has expired, are gone
+
+**activity**
+- ✅ what the crew did, newest first, and never my own
+- ✅ a heart on my story counts; a heart on someone else’s does not
+- ✅ stops at 30 days, leaves out the founding organizer and caps the list
+- ✅ the bell counts only what came after I last looked
+- ✅ last active is the latest thing anyone did
+
+**hearts**
+- ✅ turn on and off without touching the others
+- ✅ keep the newest 300, but always the trip
+- ✅ who loved it, ignoring people who left and broken records
+- ✅ reads like a sentence
+
+****
+- ✅ a story reply says what it answers, so it makes sense in the group chat
+- ✅ time ago
+
+**the ask bar**
+- ✅ nothing typed, nothing offered
+- ✅ a TikTok or Instagram link becomes an idea for the deck, and nothing else
+- ✅ an unsafe link says why instead of searching for it
+- ✅ my trips by name or place come first, then planning a new one
+- ✅ an invite code is offered first when it must be a code, second when it could be a city
+- ✅ needs letters to be a place
+
+### `__tests__/homeStore.test.ts` — 3 tests
+
+
+****
+- ✅ seen stories and the bell are remembered per account
+- ✅ marking what is already seen changes nothing, and the bell never goes back
+- ✅ keeps the newest 400 and survives broken storage
 
 ### `__tests__/importCore.test.ts` — 34 tests
 
@@ -752,7 +795,7 @@ physical phone before presenting.
 - ✅ removing clears every piece; a missing or damaged entry reads as signed out
 - ✅ keys are made safe for secure storage
 
-### `__tests__/supabaseRls.test.ts` — 27 tests
+### `__tests__/supabaseRls.test.ts` — 28 tests
 
 
 **reading**
@@ -771,6 +814,7 @@ physical phone before presenting.
 - ✅ a stale organizer copy never drops someone who just joined
 - ✅ an organizer who leaves hands the trip to the member they made organizer
 - ✅ when the last person leaves, the trip and everything in it is deleted
+- ✅ I can save my own hearts, but not put them in someone else’s name
 - ✅ travelers can’t remove each other
 - ✅ the organizer removes someone marked as left
 

@@ -2,7 +2,7 @@
 
 FBLA 2026-27 **Mobile Application Development** entry for the topic *Together We Go: Group Trip Planner*.
 Android / iOS (Expo Go or EAS build) · Expo SDK 58 · React Native 0.88 · TypeScript (strict) ·
-offline-first SQLite + Supabase sync · 582 Jest tests.
+offline-first SQLite + Supabase sync · 637 Jest tests.
 
 > Group trips fail in four predictable ways: the loudest voice decides, money gets awkward, someone
 > ghosts, and the memories scatter. Atlas is **one trip that moves through four stages —
@@ -20,9 +20,9 @@ offline-first SQLite + Supabase sync · 582 Jest tests.
 | Scheduling | **Itinerary** with semantic validation (trip dates, overlaps, travel time between real coordinates) · **Ripple Effect** when a plan is cancelled | Plan → Itinerary |
 | Budgeting | **Trip cards**: your share, the crew’s total and what you paid as a stack of metal cards to swipe and turn over, with freeze, a private trip limit, limit alerts and hidden amounts · spend-by-day chart against your comfort zone, category breakdown, transactions by day · **Quiet Budget** (private cap → shared tier) · splits to the cent · **Receipt scanning** (snap a receipt; the exact total, tax, tip and items are read on the phone and filled in for you to check) · **QR bill joining** · **Settle Up** in ≤ N−1 payments | Budget |
 | Organization | Shared packing list with assignees and a progress ring · booking details (check-in/out, confirmation codes) | Feed → Checklist · items |
-| Trip management | Trips, organizer/traveler roles, 6-character invite codes, lifecycle home with Upcoming / Ongoing / Past | Trips |
+| Trip management | Trips, organizer/traveler roles, 6-character invite codes, every trip as a post on Home, sorted by Upcoming / Ongoing / Past | Trips |
 | Planning → completion | Stage-morphing trip page; **Story Board** sorted by day and place; **Trip Burn** auto-deletes sensitive data | Trip page |
-| Social media | Recap card **straight into Instagram Stories**; invites and recaps **straight into WhatsApp and X** (works in Expo Go on iPhone and Android); TikTok and others via the share sheet; paste a link to add its place to the deck | Recap · Trip page → Invite code · Plan → From a link |
+| Social media | **Social Home**: the crew’s photos, check-ins and notes as a stories row and full-screen viewer, hearts the crew can see, replies that land in the group chat, and a bell with everyone’s activity (all real, all private to the trip) · Recap card **straight into Instagram Stories**; invites and recaps **straight into WhatsApp and X** (works in Expo Go on iPhone and Android); TikTok and others via the share sheet; paste a link to add its place to the deck | Trips · Recap · Trip page → Invite code · Plan → From a link |
 | Onboarding | **Guided tour** after sign-up: six spotlight stops that dim everything but the button being explained, each with a looping mini-demo · **first-visit tips** on every feature screen (2–4 each) · Skip, Skip all tips, and Replay / Show all tips again in Help | First launch · every screen · Profile → Help & features |
 | Accessibility | **Easy mode** (larger text, 56 pt buttons, stronger contrast, calm motion in one tap) plus separate Text size, Bigger buttons, Stronger contrast, Reduce motion and Haptics settings · every text colour ≥ 4.5:1 (checked by a test) · 16 pt body text, nothing under 12 pt · VoiceOver/TalkBack labels and states · traveler **Needs** (private by default) | Profile → Display & accessibility |
 
@@ -63,7 +63,7 @@ and offline-safe, and syncs when a connection is available (the banner says what
 ## Quality checks
 
 ```powershell
-npm test               # 611 tests (trip cards, pure logic, AI import checks, booking, receipts, guided tour, database security on real Postgres, sync, licenses, safety guards)
+npm test               # 637 tests (Home feed, trip cards, pure logic, AI import checks, booking, receipts, guided tour, database security on real Postgres, sync, licenses, safety guards)
 npm run typecheck      # strict TypeScript, tests included
 npm run lint           # ESLint 9 + Expo + React Compiler rules
 npx expo export --platform android   # full production bundle
@@ -87,7 +87,7 @@ src/
   viewmodels/    hooks that turn documents into screen data (MVVM)
   stores/        Zustand: auth, profile, settings (incl. accessibility), toasts, flight draft, saved
   screens/       trips · plan · money · feed · remember · profile · auth · help
-  components/    design system (SwipeDeck, TripCard, Sheet, CountdownPill, …)
+  components/    design system (SwipeDeck, TripPost, Sheet, CountdownPill, …)
 __tests__/       Jest suites
 docs/            planning + judge-facing documents
 supabase/migrations/  database tables, row level security, join_trip, Trip Burn job

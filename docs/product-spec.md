@@ -56,8 +56,8 @@ deriveStage(trip, todayIso, confirmedItemCount): TripStage
 | Go | Ongoing | Today's timeline (next item + travel time), spend today vs. comfort zone, offline badge, regroup window if active | **Add expense** | Check in · Post a memory |
 | Remember | Past | Story Board cover collage, Settle Up status ("2 payments left"), Trip Burn countdown | **Share recap** | Settle up · Export trip |
 
-Home list filter chips map directly to stages: **All** = every trip · **Upcoming** = Dream + Plan · **Ongoing** = Go ·
-**Past** = Remember. Each trip card carries a `StatusPill` (icon + text, §6) for the same stage so the chip filter is never the only cue.
+The Home list’s “Your trips” filter maps directly to stages: **All** = every trip · **Upcoming** = Dream + Plan · **Ongoing** = Go ·
+**Past** = Remember. Each trip post names the same stage with an icon and text, so the filter is never the only cue.
 
 ```mermaid
 flowchart LR
@@ -104,7 +104,7 @@ by-product). **Rubric:** addresses prompt, data handling (member-only rules). **
 the code shown on Phone A; the avatar stack gains a face.
 
 ### F2 · Lifecycle home — MUST
-§2. One `TripCard` component renders four variants from `deriveStage`. **Rubric:** addresses "planning through completion", intuitive
+§2. Home is a small social feed made only of real crew activity (`src/logic/homeFeed.ts`): a header with the bell, a stories row (the last 7 days of Story Board memories, new ones ringed), one bar that finds a trip, plans a place, saves a link or takes an invite code, then each trip as a `TripPost` to open, share, chat about and love. Hearts are stored on each member’s own entry, which the database lets only them (or the organizer) write. What you’ve already seen stays on the phone. **Rubric:** addresses "planning through completion", intuitive
 UI, innovation. **Expo:** pure UI. **Demo:** four seeded trips, one per stage, so every chip has content.
 
 ### F3 · Swipe to Shape + 2 vetoes + Consensus Map — MUST
@@ -434,7 +434,7 @@ mode) slides, rises and zooms become plain fades, screens fade instead of slidin
 
 ### 6.3 Component patterns (`src/components/`)
 `PrimaryButton` (ink pill; `trailingIcon` draws a round white arrow chip) · `Chip` (selected = ink, otherwise grey; role `button`,
-`tab` or `radio`) · `IconButton` (round; size follows the touch setting) · `Card` · `TripCard` (home trip card with "View trip") ·
+`tab` or `radio`) · `IconButton` (round; size follows the touch setting) · `Card` · `HomeHeader` + `StoryRow` + `StoryViewer` + `AskBar` + `TripPost` + `ActivitySheet` (Home) ·
 `TripBand` (Plan header) · `CardDeck` + `MetalCard` + `SpentPanel` (Budget’s trip cards) · `Slider` · `DayStrip` (date pills) · `Dashes` (dotted routes and tear lines) · `SettingSwitch` (a whole-row
 switch with a check mark, not colour alone) · `Stepper` · `Segmented` · `Sheet` (named dialog) · `StatusPill` · `CountdownPill` ·
 `SwipeDeck` · `ConsensusBar` · `OfflineBanner` · `FloatingTabBar` · booking: `StayMap` (+ `StayMap.web`), `StayPin`, `StayCard`,

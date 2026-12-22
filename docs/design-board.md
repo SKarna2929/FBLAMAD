@@ -58,7 +58,7 @@ text styles above:
 | IconButton | surface, accent, photo | `src/components/IconButton.tsx` |
 | CountdownPill | open, warning, autoOptOut, locked | `src/components/CountdownPill.tsx` |
 | Card | surface, raised, sunken | `src/components/Card.tsx` |
-| TripCard | taken from the Home capture | `src/components/TripCard.tsx` |
+| TripCard | taken from the Home capture | `src/components/TripCard.tsx` (since replaced by `src/components/home/TripPost.tsx`) |
 
 An **In use** example puts instances together the way the Trip page shows an open decision.
 

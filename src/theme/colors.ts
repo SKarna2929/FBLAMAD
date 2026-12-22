@@ -42,6 +42,12 @@ export const brand = {
 /** The Sunrise gradient (coral → amber). Text on it uses `onGradient`. */
 export const sunrise = [brand.coral, brand.amber] as const;
 
+/**
+ * The social glow on Home: the ring around a story you haven't opened, and the edge of the ask bar.
+ * Decoration only. It never carries text, and what it marks is always said in words too.
+ */
+export const glow = ['#FF6B6B', '#F59E0B', '#A06BE0', '#4C8DF6'] as const;
+
 /** Graphite into ink, for the few deep surfaces (the Copilot badge and orb). White text on it is ≥ 10:1. */
 export const graphite = ['#3A3C42', '#1C1D21', '#0B0B0C'] as const;
 

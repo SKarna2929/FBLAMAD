@@ -1,15 +1,15 @@
 import { ReactNode, useMemo } from 'react';
-import { ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import * as Clipboard from 'expo-clipboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TourTarget } from '@/components/tour/TourTarget';
 import { useScreenTips } from '@/components/tour/useScreenTips';
 import { TourScrollView } from '@/components/tour/TourScrollView';
 import { AvatarStack } from '@/components/AvatarStack';
+import { InviteCard } from '@/components/InviteCard';
 import { Card } from '@/components/Card';
 import { CardArt } from '@/components/CardArt';
 import { CountdownPill } from '@/components/CountdownPill';
@@ -22,14 +22,12 @@ import { PressableScale } from '@/components/PressableScale';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { ProgressRing } from '@/components/ProgressRing';
 import { SectionTitle } from '@/components/Screen';
-import { tripWhen } from '@/components/TripCard';
+import { tripWhen } from '@/components/tripLook';
 import { useNow } from '@/data/hooks';
 import { stretchLevel, TIERS } from '@/logic/comfortZone';
 import { deckProgress } from '@/logic/deckBuilder';
 import { clockOf, diffDays, formatDay, formatDuration, formatRange, formatTime, isoFromEpoch, minToTime, relativeDays, timeToMin } from '@/logic/dates';
 import { finishedSwipers } from '@/logic/consensus';
-import { formatInviteCode } from '@/logic/inviteCode';
-import { inviteMessage, type SocialTarget } from '@/logic/socialLinks';
 import { STAGE_ORDER, STAGES, tripDayNumber, tripLengthDays } from '@/logic/lifecycle';
 import { formatCents } from '@/logic/money';
 import { summaryText } from '@/logic/needs';
@@ -42,7 +40,6 @@ import type { RootScreenProps } from '@/navigation/types';
 import { confirmAction } from '@/services/dialog';
 import { haptic } from '@/services/haptics';
 import { errorMessage } from '@/services/me';
-import { shareToSocialApp } from '@/services/socialShareService';
 import { closeDeck } from '@/services/tripService';
 import { toast } from '@/stores/toastStore';
 import { PhotoFill, usePlacePhoto } from '@/components/PlacePhoto';
@@ -590,57 +587,6 @@ function DecisionRow({ entry, onPress }: { entry: DecisionEntry; onPress: () => 
     <Card onPress={onPress} style={{ marginBottom: 12 }} accessibilityLabel={`${entry.decision.title}. Open decision.`}>
       <Text style={[type.h3, { color: colors.text, marginBottom: 8 }]}>{entry.decision.title}</Text>
       <CountdownPill entry={entry} />
-    </Card>
-  );
-}
-
-function InviteCard({ code, name }: { code: string; name: string }) {
-  const { colors, type, textScale } = useTheme();
-  const roomy = textScale <= 1.1;
-  const hint = 'Opens WhatsApp or X with the invite ready to send.';
-  const message = inviteMessage(name, formatInviteCode(code));
-  const share = () => {
-    void Share.share({ message });
-  };
-  const sendTo = async (target: SocialTarget) => {
-    try {
-      await shareToSocialApp(target, message, target === 'x' ? ['AtlasApp'] : []);
-      haptic.tap();
-    } catch (e) {
-      toast(errorMessage(e));
-    }
-  };
-  const copy = async () => {
-    await Clipboard.setStringAsync(code);
-    haptic.success();
-    toast('Invite code copied');
-  };
-  const copyAndShare = (
-    <>
-      <IconButton icon="copy-outline" accessibilityLabel="Copy invite code" onPress={copy} />
-      <View style={{ width: roomy ? 10 : 0 }} />
-      <IconButton icon="share-social-outline" accessibilityLabel="Share invite with any app (SMS, Instagram DM…)" onPress={share} variant="accent" />
-    </>
-  );
-  return (
-    <Card style={{ marginTop: 16 }}>
-      <View style={styles.row}>
-        <View style={{ flex: 1 }}>
-          <Text style={[type.overline, { color: colors.subtle }]}>Invite code</Text>
-          <Text accessibilityLabel={`Invite code ${code.split('').join(' ')}`} style={[type.display, { color: colors.text, letterSpacing: roomy ? 3 : 1, marginTop: 4 }]}>
-            {formatInviteCode(code)}
-          </Text>
-        </View>
-        {roomy ? copyAndShare : null}
-      </View>
-      {/* With large text the code gets the full width, and every button moves to one row beneath it. */}
-      <View style={[styles.row, { marginTop: 12, gap: 10 }]}>
-        {roomy ? null : copyAndShare}
-        <IconButton icon="logo-whatsapp" accessibilityLabel="Send the invite in WhatsApp" onPress={() => void sendTo('whatsapp')} />
-        <IconButton icon="logo-x" accessibilityLabel="Post the invite on X" onPress={() => void sendTo('x')} />
-        {roomy ? <Text style={[type.caption, { color: colors.subtle, flex: 1 }]}>{hint}</Text> : null}
-      </View>
-      {roomy ? null : <Text style={[type.caption, { color: colors.subtle, marginTop: 8 }]}>{hint}</Text>}
     </Card>
   );
 }

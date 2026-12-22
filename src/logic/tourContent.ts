@@ -30,8 +30,10 @@ export const TIP_SETS: TipSet[] = [
     id: 'trips',
     covers: ['Trip management'],
     steps: [
+      tip('trips.stories', 'Your crew’s stories', 'Photos, check-ins and notes from this week. Tap one to watch, love it or reply.', 'memory'),
+      tip('trips.ask', 'One bar for anything', 'Type a trip or a place, or paste a TikTok or Instagram link. You choose what happens next.', 'destination'),
       tip('trips.filters', 'Sort your trips', 'See what’s coming up, what’s happening now and what’s done.', 'stages'),
-      tip('trips.card', 'Open a trip', 'Tap a trip to see its plan, its crew and what still needs deciding.', 'crew'),
+      tip('trips.card', 'Open a trip', 'Tap a trip to see its plan. Share it, chat about it or love it from here too.', 'crew'),
     ],
   },
   {
