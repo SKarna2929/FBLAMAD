@@ -435,7 +435,7 @@ mode) slides, rises and zooms become plain fades, screens fade instead of slidin
 ### 6.3 Component patterns (`src/components/`)
 `PrimaryButton` (ink pill; `trailingIcon` draws a round white arrow chip) · `Chip` (selected = ink, otherwise grey; role `button`,
 `tab` or `radio`) · `IconButton` (round; size follows the touch setting) · `Card` · `TripCard` (home trip card with "View trip") ·
-`TripBand` (Plan / Budget header) · `DayStrip` (date pills) · `Dashes` (dotted routes and tear lines) · `SettingSwitch` (a whole-row
+`TripBand` (Plan header) · `CardDeck` + `MetalCard` + `SpentPanel` (Budget’s trip cards) · `Slider` · `DayStrip` (date pills) · `Dashes` (dotted routes and tear lines) · `SettingSwitch` (a whole-row
 switch with a check mark, not colour alone) · `Stepper` · `Segmented` · `Sheet` (named dialog) · `StatusPill` · `CountdownPill` ·
 `SwipeDeck` · `ConsensusBar` · `OfflineBanner` · `FloatingTabBar` · booking: `StayMap` (+ `StayMap.web`), `StayPin`, `StayCard`,
 `FlightCard`, `FlightDetailsSheet`, `PlacePickerSheet`.

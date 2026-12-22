@@ -1,4 +1,4 @@
-import { barChartGeometry, byCategory, byDay, categorize, donutGeometry, groupByDay, ratio, safeCents, shareOf, summarize } from '../src/logic/spending';
+import { barChartGeometry, byCategory, byDay, categorize, groupByDay, ratio, safeCents, shareOf, summarize } from '../src/logic/spending';
 import { netBalances, settleUp } from '../src/logic/settleUp';
 import type { Expense } from '../src/models';
 
@@ -113,22 +113,5 @@ describe('chart geometry can never hand the screen a NaN', () => {
     expect(g.bars.map((b) => b.over)).toEqual([false, false, true, false]);
     expect(g.limitFraction).toBeGreaterThan(0);
     expect(g.limitFraction).toBeLessThan(1);
-  });
-  test('donut: empty, zero-total and corrupt slices draw nothing instead of dividing by zero', () => {
-    expect(donutGeometry([], 400)).toEqual([]);
-    expect(donutGeometry([{ key: 'a', value: 0 }], 400)).toEqual([]);
-    expect(donutGeometry([{ key: 'a', value: Number.NaN }], 400)).toEqual([]);
-    expect(donutGeometry([{ key: 'a', value: 10 }], Number.NaN)).toEqual([]);
-    expect(donutGeometry([{ key: 'a', value: 10 }], 0)).toEqual([]);
-  });
-  test('donut: arcs are finite, ordered, and fill the circle', () => {
-    const arcs = donutGeometry([{ key: 'food', value: 3_000 }, { key: 'stay', value: 1_000 }, { key: 'none', value: 0 }], 400, 2);
-    expect(arcs.map((a) => a.key)).toEqual(['food', 'stay']);
-    expect(allFinite(arcs.flatMap((a) => [a.length, a.offset]))).toBe(true);
-    expect(arcs[0].offset).toBe(0);
-    expect(arcs[1].offset).toBeCloseTo(300);
-    expect(arcs[0].length + arcs[1].length).toBeCloseTo(400 - 4);
-    // A single slice is a full, unbroken ring.
-    expect(donutGeometry([{ key: 'only', value: 5 }], 400)[0].length).toBe(400);
   });
 });

@@ -78,8 +78,8 @@ const ITEMS: Item[] = [
   },
   {
     keyword: 'Budgeting',
-    feature: 'Quiet Budget · Expenses · Settle Up',
-    detail: 'Set a private daily limit — the group only sees a shared comfort zone. Snap a receipt and the exact total fills in (read on your phone, never uploaded). Split bills equally, by percent or by item; scan a bill’s QR to join it. Settle Up needs at most N−1 payments.',
+    feature: 'Trip cards · Quiet Budget · Expenses · Settle Up',
+    detail: 'Swipe between three cards: your share, the crew’s total and what you paid. Tap one to turn it over. Freeze your card and Atlas checks with you before you add an expense. Hide amounts, then hold a card to peek. Set a private limit — the group only sees a shared comfort zone. Snap a receipt and the exact total fills in (read on your phone, never uploaded). Split bills equally, by percent or by item; scan a bill’s QR to join it. Settle Up needs at most N−1 payments.',
     where: 'Budget · Add expense → Scan a receipt',
     icon: 'wallet',
     bubble: 'mint',

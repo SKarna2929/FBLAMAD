@@ -19,9 +19,11 @@ export function useTourScroll(bottomCover = 0) {
   const ref = useRef<ScrollViewInstance | null>(null);
   const offset = useRef(0);
 
-  const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    offset.current = e.nativeEvent.contentOffset.y;
+  /** For a scroll view driven by an animated handler, which reports just the number. */
+  const setOffset = useCallback((y: number) => {
+    offset.current = y;
   }, []);
+  const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => setOffset(e.nativeEvent.contentOffset.y), [setOffset]);
 
   const scrollTo = useCallback(
     (node: ViewInstance) =>
@@ -40,5 +42,5 @@ export function useTourScroll(bottomCover = 0) {
     [bottomCover],
   );
 
-  return { ref, onScroll, scrollTo };
+  return { ref, onScroll, setOffset, scrollTo };
 }

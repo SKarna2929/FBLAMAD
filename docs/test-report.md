@@ -1,11 +1,11 @@
 # Test report
 
-Generated from `npm run test:report` on 2026-12-19.
+Generated from `npm run test:report` on 2026-12-22.
 All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (including Trip Copilot,
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**582 of 582 tests passed in 41 suites.**
+**611 of 611 tests passed in 42 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
@@ -103,15 +103,7 @@ physical phone before presenting.
 - ✅ Android adaptive icon: transparent, cream behind it, logo inside the safe zone
 - ✅ favicon and in-app mark are the Atlas logo, not the old route-and-dots motif
 
-### `__tests__/budgetLabels.test.ts` — 3 tests
-
-
-**capActionLabel**
-- ✅ asks you to set a cap when there is none
-- ✅ shows the daily cap in whole dollars
-- ✅ rounds the same way the rest of the app shows whole dollars
-
-### `__tests__/budgetSafety.test.ts` — 14 tests
+### `__tests__/budgetSafety.test.ts` — 12 tests
 
 
 **safe money maths**
@@ -133,8 +125,15 @@ physical phone before presenting.
 **chart geometry can never hand the screen a NaN**
 - ✅ bar chart: no bars, all zeros, no limit, zero limit
 - ✅ bar chart: fractions stay inside 0…1 and flag days over the limit
-- ✅ donut: empty, zero-total and corrupt slices draw nothing instead of dividing by zero
-- ✅ donut: arcs are finite, ordered, and fill the circle
+
+### `__tests__/cardStore.test.ts` — 4 tests
+
+
+****
+- ✅ a new phone: nothing frozen, amounts showing, alerts on
+- ✅ freezing is per traveler and per trip
+- ✅ choices survive a restart
+- ✅ a damaged record falls back to the defaults
 
 ### `__tests__/clipboardLink.test.ts` — 3 tests
 
@@ -965,6 +964,57 @@ physical phone before presenting.
 **leaving a screen mid-tips**
 - ✅ stops that screen’s tips without marking them seen, so they play next visit
 - ✅ leaves another screen’s running tips alone
+
+### `__tests__/tripCards.test.ts` — 30 tests
+
+
+**what each card counts**
+- ✅ my share, the crew’s total, and what I paid at the till
+- ✅ a card lists only the expenses it counts, so its rows add up to its total
+
+**the trip limit**
+- ✅ is the private daily cap times the days of the trip
+- ✅ counts everything spent on the trip, deposits paid ahead included
+- ✅ going over fills the bar and shows by how much
+- ✅ only my card has a limit: the crew never sees one
+- ✅ an empty trip and corrupt amounts stay finite
+
+**limit alerts**
+- ✅ speak up once, when an expense crosses 80 % or the limit itself
+
+**the back of each card**
+- ✅ mine: how it is going, and what is left for each day still to come
+- ✅ mine: before the trip, what was paid ahead stands in for a daily average
+- ✅ mine: no "left per day" without a limit, over it, or after the trip
+- ✅ crew: per person
+- ✅ paid: where that leaves me
+- ✅ nothing spent: zeros, never NaN
+
+**alert wording**
+- ✅ says where that leaves you
+- ✅ never prints an amount while amounts are hidden
+
+**trip clock**
+- ✅ 2027-06-01 → starts in 9 days
+- ✅ 2027-06-09 → starts tomorrow
+- ✅ 2027-06-10 → 5 days to go
+- ✅ 2027-06-13 → 2 days to go
+- ✅ 2027-06-14 → last day
+- ✅ 2027-06-15 → trip ended
+
+**the stack**
+- ✅ rotates to the card asked for, and wraps around
+
+**the limit slider**
+- ✅ stops on whole $5 steps and never leaves its ends
+- ✅ stretches to fit a bigger cap set earlier, so opening the sheet never lowers it
+
+**card finishes**
+- ✅ the light stage: every text on it reads at 4.5:1
+- ✅ the dark stage: every text on it reads at 4.5:1
+- ✅ titanium: lettering reads at 4.5:1 on every part of the metal
+- ✅ champagne: lettering reads at 4.5:1 on every part of the metal
+- ✅ graphite: lettering reads at 4.5:1 on every part of the metal
 
 ### `__tests__/validator.test.ts` — 8 tests
 

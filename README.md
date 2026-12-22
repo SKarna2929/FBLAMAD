@@ -18,7 +18,7 @@ offline-first SQLite + Supabase sync · 582 Jest tests.
 | Collaboration | **Swipe to Shape** — private yes / no / must-do swipes, two vetoes each, a Consensus Map that shows totals only, a preference-equity meter and a compatibility map | Plan → Deck / Consensus |
 | Communication | **Feed** — the trip's group chat with one pinned announcement · **Ghost Prevention** deadlines that auto-opt-out silent members | Feed · deadline pills |
 | Scheduling | **Itinerary** with semantic validation (trip dates, overlaps, travel time between real coordinates) · **Ripple Effect** when a plan is cancelled | Plan → Itinerary |
-| Budgeting | Wallet-style **Budgeting** tab: your share, spend-by-day chart against your comfort zone, category donut, transactions by day · **Quiet Budget** (private cap → shared tier) · splits to the cent · **Receipt scanning** (snap a receipt; the exact total, tax, tip and items are read on the phone and filled in for you to check) · **QR bill joining** · **Settle Up** in ≤ N−1 payments | Budget |
+| Budgeting | **Trip cards**: your share, the crew’s total and what you paid as a stack of metal cards to swipe and turn over, with freeze, a private trip limit, limit alerts and hidden amounts · spend-by-day chart against your comfort zone, category breakdown, transactions by day · **Quiet Budget** (private cap → shared tier) · splits to the cent · **Receipt scanning** (snap a receipt; the exact total, tax, tip and items are read on the phone and filled in for you to check) · **QR bill joining** · **Settle Up** in ≤ N−1 payments | Budget |
 | Organization | Shared packing list with assignees and a progress ring · booking details (check-in/out, confirmation codes) | Feed → Checklist · items |
 | Trip management | Trips, organizer/traveler roles, 6-character invite codes, lifecycle home with Upcoming / Ongoing / Past | Trips |
 | Planning → completion | Stage-morphing trip page; **Story Board** sorted by day and place; **Trip Burn** auto-deletes sensitive data | Trip page |
@@ -63,7 +63,7 @@ and offline-safe, and syncs when a connection is available (the banner says what
 ## Quality checks
 
 ```powershell
-npm test               # 582 tests (pure logic, AI import checks, booking, receipts, guided tour, database security on real Postgres, sync, licenses, safety guards)
+npm test               # 611 tests (trip cards, pure logic, AI import checks, booking, receipts, guided tour, database security on real Postgres, sync, licenses, safety guards)
 npm run typecheck      # strict TypeScript, tests included
 npm run lint           # ESLint 9 + Expo + React Compiler rules
 npx expo export --platform android   # full production bundle

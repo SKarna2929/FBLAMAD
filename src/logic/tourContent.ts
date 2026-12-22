@@ -120,9 +120,9 @@ export const TIP_SETS: TipSet[] = [
     id: 'budget',
     covers: ['Budgeting'],
     steps: [
-      tip('budget.summary', 'Your share at a glance', 'What you’ve spent and what you owe, worked out for you.', 'budget'),
-      tip('budget.cap', 'A private cap', 'Set a daily limit only you can see. The crew sees just a comfort zone.', 'privateCap'),
-      tip('budget.add', 'Add or scan', 'Log an expense, or scan the QR on a friend’s bill to join their split.', 'scanBill'),
+      tip('budget.summary', 'Three cards, one trip', 'Your share, the crew’s total and what you paid. Swipe to switch, tap to turn a card over.', 'budget'),
+      tip('budget.cap', 'A private limit', 'Set a limit only you can see and watch it count down. The crew sees just a comfort zone.', 'privateCap'),
+      tip('budget.add', 'Add or scan', 'Tap + to log an expense. To join a friend’s split, use Scan bill under the cards.', 'scanBill'),
       tip('budget.settle', 'Settle up', 'When the trip’s done, pay back in the fewest payments.', 'settleUp'),
     ],
   },

@@ -24,6 +24,7 @@ import { RootNavigator } from '@/navigation/RootNavigator';
 import { runTripBurn } from '@/services/burnService';
 import { useAppStore } from '@/stores/appStore';
 import { useAuthStore } from '@/stores/authStore';
+import { useCardStore } from '@/stores/cardStore';
 import { useProfileStore } from '@/stores/profileStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useTourStore } from '@/stores/tourStore';
@@ -85,6 +86,7 @@ export default function App() {
   useEffect(() => {
     void hydrateApp();
     void hydrateSettings();
+    void useCardStore.getState().hydrate();
   }, [hydrateApp, hydrateSettings]);
 
   useEffect(() => {

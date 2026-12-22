@@ -154,27 +154,3 @@ export function barChartGeometry(bars: { key: string; value: number }[], limit: 
     limitFraction: cap != null ? ratio(cap, top) : null,
   };
 }
-
-export interface ArcGeometry {
-  key: string;
-  /** Visible length of this slice along the circle. */
-  length: number;
-  /** Where the slice starts along the circle. */
-  offset: number;
-}
-
-/** Arc lengths for the category donut. Slices with no value are dropped; an empty chart is []. */
-export function donutGeometry(slices: { key: string; value: number }[], circumference: number, gap = 2.5): ArcGeometry[] {
-  if (!Number.isFinite(circumference) || circumference <= 0) return [];
-  const live = slices.map((x) => ({ key: x.key, value: safeCents(x.value) })).filter((x) => x.value > 0);
-  const total = live.reduce((sum, x) => sum + x.value, 0);
-  if (total <= 0) return [];
-  const spacing = live.length > 1 ? gap : 0;
-  let offset = 0;
-  return live.map((x) => {
-    const span = ratio(x.value, total) * circumference;
-    const arc = { key: x.key, length: Math.max(0, span - spacing), offset };
-    offset += span;
-    return arc;
-  });
-}

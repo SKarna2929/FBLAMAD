@@ -70,7 +70,7 @@ a motion helper function. It fails when the old line is put back.
 | Culprit | What was checked | Result |
 |---|---|---|
 | **Null / undefined in data** | Every read of `splitCents`, `amountCents`, `comfort`, tier lookups, stored category | **Second crash found.** An expense saved without a split table made `netBalances` throw (`Object.entries(undefined)`), which would take the screen down. Fixed: `isSoundExpense` skips a malformed record on both sides so balances still sum to zero. `shareOf`, `safeCents` and a validated `categorize` cover the rest. |
-| **Division by zero** | Category shares, daily average, donut arcs, bar heights, limit line | All division goes through `ratio(part, whole)`, which returns 0 for a zero, negative or non-finite denominator. Chart sizes come from `barChartGeometry` and `donutGeometry`, which only return finite numbers. |
+| **Division by zero** | Category shares, daily average, bar heights, limit line | All division goes through `ratio(part, whole)`, which returns 0 for a zero, negative or non-finite denominator. Chart sizes come from `barChartGeometry`, which only returns finite numbers. |
 | **Navigation stack** | Budget is a tab (no `pop`); its pushes are `AddExpense`, `ExpenseDetail`, `SettleUp`, `ScanReceipt`, `BudgetCap` | No unsafe `goBack` on the tab. Not the cause. |
 | **Re-render loops / leaks in effects** | `useFocusEffect` that reads the private cap | It depended on the whole `data` object, so it re-read the keystore on every data change. Now keyed on the trip id, with an `alive` flag so a late read can't set state after blur. Not a loop, but wasteful and now fixed. |
 | **Native drawing layer** | Per-bar `<Svg>` elements with percentage strings | The bar chart is now plain Views; only the donut uses SVG, with the same primitives as the progress ring used across the app. |
@@ -82,9 +82,10 @@ A render error in one card no longer takes the screen with it: each Budget secti
 
 | File | Role |
 |---|---|
-| `src/logic/spending.ts` | `safeCents`, `shareOf`, `ratio`, `byCategory`, `byDay`, `summarize`, `groupByDay`, `barChartGeometry`, `donutGeometry` — pure, total functions |
+| `src/logic/spending.ts` | `safeCents`, `shareOf`, `ratio`, `byCategory`, `byDay`, `summarize`, `groupByDay`, `barChartGeometry` — pure, total functions |
+| `src/logic/tripCards.ts` | What each trip card counts, the trip limit, limit alerts — pure, total functions |
 | `src/logic/settleUp.ts` | `isSoundExpense`, `netBalances`, `settleUp` |
-| `src/components/Charts.tsx` | `DonutChart`, `SpendBars` — draw only from the geometry helpers |
+| `src/components/Charts.tsx` | `SpendBars` — draws only from the geometry helpers |
 | `src/components/SafeSection.tsx` | Section-level error boundary |
 | `src/screens/money/BudgetScreen.tsx` | The screen |
 | `__tests__/budgetSafety.test.ts` | Empty trips, zero totals, NaN / Infinity / negative / missing-split / unknown-category records |
