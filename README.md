@@ -109,6 +109,11 @@ assets/brand/     official Atlas logo; scripts/brand-icons.js renders the app ic
 - [`docs/licenses.md`](docs/licenses.md): every package, image, font and trademark (enforced by a test)
 - [`docs/sources.md`](docs/sources.md): standards and references
 
+## How it was made
+
+The team directed Atlas and used **Claude Code** (Anthropic) to write and test most of the code and to draft these documents.
+FBLA asks for AI use to be credited: see [`docs/licenses.md`](docs/licenses.md#use-of-artificial-intelligence).
+
 ## Known limitations
 
 - Destination search and "real places nearby" need internet (Photon + Wikipedia, no keys). Offline, search falls back to ~100 popular places and new trips get a starter deck. Wikipedia rate-limits heavy use from one network.

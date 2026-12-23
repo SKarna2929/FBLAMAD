@@ -21,7 +21,26 @@ are selected; versions below are the SDK 51 pins at the time of writing.
 Sizing: S ≈ a weekend, M ≈ two weeks of evenings, L ≈ a month. Phases 3, 5 and 8 are L; 2, 4, 7 are M; 6 and 9 are S-M.
 
 
-## Status — November 2026
+## Status — December 23, 2026
+
+**Every MUST and SHOULD feature is built**, and the app now does more than this plan asked for. All checks pass:
+637 tests in 44 suites, strict typecheck and lint. The Android production bundle last built on December 22.
+
+| Date (2026) | Delivered |
+|---|---|
+| Nov 5 | Baseline, models, the pure logic for every feature, offline data layer (144 tests) |
+| Nov 6 | Screens for phases 2–8, security rules, icon, judge documents, photo-first redesign, Trip Copilot |
+| Nov 7–16 | Smoother motion, Budget crash fix, CI, production blueprint, design system |
+| Dec 14 | WhatsApp and X sharing, UI polish, Figma board (280 tests) |
+| Dec 15 | Guided tour with mini-demos, receipt scanning |
+| Dec 17 | Supabase accounts, row level security and sync replace Firebase; no made-up data in the app |
+| Dec 18 | Accurate place photos, splash, renamed Atlas, official logo, AI import; PRs #3–#12 merged |
+| Dec 22 | Budget trip cards; Home as a small private social feed (637 tests) |
+
+Left for the team: build the standalone APK, run the two-phone test, add the AI import key, and rehearse.
+The rest of this page is the original plan, kept as it was so the changes can be seen.
+
+## Status — November 2026 (superseded)
 
 **Phases 2–9 are implemented.** Every MUST and SHOULD feature (F1–F11) and the F12 Ripple Effect are in
 the app; F13 Split & Regroup (COULD tier) is the only planned feature not built. Added after the plan: **F14 travel booking**

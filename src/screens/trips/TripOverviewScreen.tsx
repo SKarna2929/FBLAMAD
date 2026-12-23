@@ -85,6 +85,8 @@ export default function TripOverviewScreen({ navigation, route }: RootScreenProp
               <IconButton icon="settings-outline" accessibilityLabel="Trip settings and members" onPress={() => navigation.navigate('TripSettings', { tripId: trip.id })} variant="glass" size={48} />
             </TourTarget>
           </View>
+          {/* One column pinned to the bottom, so the title moves up when the crew strip or the name needs more room. */}
+          <View style={styles.heroFoot}>
           <View style={styles.heroText}>
             <Text style={[type.label, { color: 'rgba(255,255,255,0.9)' }]} numberOfLines={1}>
               {trip.destination}
@@ -100,8 +102,7 @@ export default function TripOverviewScreen({ navigation, route }: RootScreenProp
             onPress={() => navigation.navigate('TripSettings', { tripId: trip.id })}
             scaleTo={0.98}
             accessibilityRole="button"
-            accessibilityLabel={`${members.length} travelers. Open members`}
-            style={styles.crewWrap}
+            accessibilityLabel={`${members.length} ${members.length === 1 ? 'traveler' : 'travelers'}. ${STAGES[stage].status}. ${tripWhen({ trip, stage, members })}. Open members`}
           >
             <GlassView tone="photo" intensity={30} style={styles.crew}>
               <AvatarStack avatars={members.map((m) => m.avatar)} size={36} max={2} borderColor="rgba(255,255,255,0.9)" />
@@ -110,15 +111,13 @@ export default function TripOverviewScreen({ navigation, route }: RootScreenProp
                   {members.length} {members.length === 1 ? 'traveler' : 'travelers'}
                 </Text>
                 <Text style={[type.caption, { color: 'rgba(255,255,255,0.78)', marginTop: 2 }]} numberOfLines={2}>
-                  {STAGES[stage].status} · {STAGES[stage].label} stage
+                  {STAGES[stage].status} · {tripWhen({ trip, stage, members })}
                 </Text>
               </View>
-              <View style={styles.when}>
-                <Ionicons name={STAGES[stage].icon} size={14} color="#fff" style={{ marginRight: 4 }} />
-                <Text style={[type.caption, { color: '#fff' }]}>{tripWhen({ trip, stage, members })}</Text>
-              </View>
+              <Ionicons name="chevron-forward" size={18} color="rgba(255,255,255,0.9)" />
             </GlassView>
           </PressableScale>
+          </View>
           {photo && typeof photo === 'object' ? <Text style={[type.micro, styles.credit]}>Photo: Wikimedia Commons</Text> : null}
         </View>
 
@@ -598,12 +597,11 @@ const styles = StyleSheet.create({
   stayIcon: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   stayGo: { minHeight: 40, paddingHorizontal: 16, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16 },
-  heroText: { position: 'absolute', left: 24, right: 24, bottom: 148 },
+  heroFoot: { position: 'absolute', left: 16, right: 16, bottom: 60 },
+  heroText: { paddingHorizontal: 8, marginBottom: 16 },
   caps: { textTransform: 'uppercase', marginTop: 2 },
-  crewWrap: { position: 'absolute', left: 16, right: 16, bottom: 48 },
   crew: { flexDirection: 'row', alignItems: 'center', padding: 12, borderRadius: 20, borderWidth: 1 },
-  when: { flexDirection: 'row', alignItems: 'center', minHeight: 36, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)' },
-  credit: { position: 'absolute', right: 16, bottom: 40, color: 'rgba(255,255,255,0.8)' },
+  credit: { position: 'absolute', right: 24, bottom: 38, color: 'rgba(255,255,255,0.8)' },
   sheet: { marginTop: -32, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: 24, paddingTop: 24 },
   plan: { width: 250, padding: 8, paddingBottom: 12, borderRadius: 28 },
   planGo: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
