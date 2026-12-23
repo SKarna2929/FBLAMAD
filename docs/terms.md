@@ -44,4 +44,4 @@ Atlas is provided “as is”. As far as the law allows, we aren’t liable for 
 
 ## Changes and contact
 
-If we change these terms in an important way, we’ll tell you in the app. Questions: grajus1504@gmail.com.
+If we change these terms in an important way, we’ll tell you in the app. Questions: atlastripsnow@gmail.com.

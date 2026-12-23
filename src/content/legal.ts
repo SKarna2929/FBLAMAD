@@ -5,7 +5,7 @@
  */
 
 /** Shown publicly. `npm run release:check` (and every production build) fails while it's the placeholder. */
-export const CONTACT_EMAIL = 'grajus1504@gmail.com';
+export const CONTACT_EMAIL = 'atlastripsnow@gmail.com';
 
 /** Bump when the terms change; stored with each account at sign-up. */
 export const TERMS_VERSION = '2026-12-23';

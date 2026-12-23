@@ -2,7 +2,7 @@
 
 Atlas is a group trip planner made by a student team. If something isn’t working or you have a question, email us:
 
-**[grajus1504@gmail.com](mailto:grajus1504@gmail.com)**
+**[atlastripsnow@gmail.com](mailto:atlastripsnow@gmail.com)**
 
 It helps to tell us what you were doing, what you saw, and which phone you have. A screenshot is useful too. Please never send your password.
 
