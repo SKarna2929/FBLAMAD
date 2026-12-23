@@ -25,20 +25,20 @@ function inkBox(img: Png, bg?: [number, number, number]) {
 const hex = (h: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
 
 describe('Atlas brand assets', () => {
-  test('store icon: 1024 × 1024, fully opaque, the logo on the brand cream', () => {
+  test('store icon: 1024 × 1024, fully opaque, the logo on white', () => {
     const icon = png(app.icon.replace('./', ''));
     expect([icon.width, icon.height]).toEqual([1024, 1024]);
     for (let i = 3; i < icon.data.length; i += 4) expect(icon.data[i]).toBe(255);
-    expect(Array.from(icon.data.slice(0, 3))).toEqual(hex('#F4F1EC'));
-    const box = inkBox(icon, hex('#F4F1EC'));
+    expect(Array.from(icon.data.slice(0, 3))).toEqual(hex('#FFFFFF'));
+    const box = inkBox(icon, hex('#FFFFFF'));
     // Logo is present and comfortably inside the corners iOS rounds away.
     expect(box.x1 - box.x0).toBeGreaterThan(600);
     expect(box.x0).toBeGreaterThan(80);
     expect(box.y0).toBeGreaterThan(80);
   });
 
-  test('Android adaptive icon: transparent, cream behind it, logo inside the safe zone', () => {
-    expect(app.android.adaptiveIcon.backgroundColor).toBe('#F4F1EC');
+  test('Android adaptive icon: transparent, white behind it, logo inside the safe zone', () => {
+    expect(app.android.adaptiveIcon.backgroundColor).toBe('#FFFFFF');
     const fg = png(app.android.adaptiveIcon.foregroundImage.replace('./', ''));
     expect([fg.width, fg.height]).toEqual([1024, 1024]);
     expect(fg.data[3]).toBe(0);
