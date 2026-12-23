@@ -71,6 +71,6 @@ Atlas is for people aged 13 and over. If you think a younger child has made an a
 
 ## Your choices and contact
 
-You can edit your profile and trips in the app. To ask for a copy of your data, a correction or a deletion, or to ask anything else, email contact@example.com.
+You can edit your profile and trips in the app. To ask for a copy of your data, a correction or a deletion, or to ask anything else, email grajus1504@gmail.com.
 
 If this policy changes, we’ll update the date at the top, and tell you in the app if the change is important.
