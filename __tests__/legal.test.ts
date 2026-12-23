@@ -21,6 +21,10 @@ test('the policy names every outside service the code talks to, and gives a cont
   expect(hosts).toEqual(['en.wikipedia.org', 'photon.komoot.io']);
 });
 
+test('the support page shows the same contact email', () => {
+  expect(read('docs/support.md')).toContain(`mailto:${CONTACT_EMAIL}`);
+});
+
 test('sign-up requires the terms, and both documents open signed in or out', () => {
   expect(read('src/screens/auth/SignupScreen.tsx')).toMatch(/agreed \? null : MUST_AGREE/);
   const profile = read('src/screens/profile/ProfileScreen.tsx');

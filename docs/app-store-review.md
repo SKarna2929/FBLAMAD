@@ -4,7 +4,10 @@
 
 1. Set `CONTACT_EMAIL` in `src/content/legal.ts`, then run `UPDATE_DOCS=1 npx jest legal`. Production builds fail until this is done (`npm run release:check`).
 2. Apply `supabase/migrations/20261223000000_account_and_safety.sql` to the live project. Until then, Delete account and Report fail with a message, and blocks stay on the phone.
-3. Publish `docs/privacy-policy.md` at a public web address and enter it in App Store Connect → App Privacy. Use `docs/terms.md` as the license agreement, or link it in the description.
+3. In App Store Connect, enter these links (public while this repository is public):
+   - Privacy Policy URL: https://github.com/SKarna2929/FBLAMAD/blob/main/docs/privacy-policy.md
+   - Support URL: https://github.com/SKarna2929/FBLAMAD/blob/main/docs/support.md
+   - Terms, as the license agreement or in the description: https://github.com/SKarna2929/FBLAMAD/blob/main/docs/terms.md
 4. Create a demo account for the reviewer, on a trip with a second account that has posted a message and a Story Board post, so they can try reporting and blocking.
 
 ## Notes for the reviewer (paste into App Review Information)
