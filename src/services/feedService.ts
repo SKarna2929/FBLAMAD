@@ -1,6 +1,7 @@
-import type { ChecklistItem, Message, Trip } from '@/models';
+import type { ChecklistItem, Member, Message, Trip } from '@/models';
 import { paths } from '@/data/paths';
 import { getStore } from '@/data/session';
+import { setLike, TRIP_LIKE } from '@/logic/homeFeed';
 import { ActionError, me } from './me';
 import { newId } from './ids';
 import { Validator } from './validator';
@@ -34,6 +35,17 @@ export function deleteMessage(trip: Trip, m: Message): void {
 export function pinMessage(trip: Trip, messageId: string | null): void {
   if (trip.organizerUid !== me().uid) throw new ActionError('Only the organizer can pin announcements.');
   getStore().update<Trip>(paths.trip(trip.id), { pinnedMessageId: messageId });
+}
+
+/** Turns my heart on a trip (or one of its stories) on or off. The crew sees it. */
+export function toggleLike(tripId: string, key: string = TRIP_LIKE, now = Date.now()): boolean {
+  const store = getStore();
+  const path = paths.doc(tripId, 'members', me().uid);
+  const mine = store.get<Member>(path);
+  if (!mine) throw new ActionError('You’re no longer on this trip.');
+  const on = mine.likes?.[key] === undefined;
+  store.update<Member>(path, { likes: setLike(mine.likes, key, on, now) }, now);
+  return on;
 }
 
 export function addChecklistItem(trip: Trip, text: string, category: ChecklistItem['category'], assigneeUid: string | null, now = Date.now()): ChecklistItem {

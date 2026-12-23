@@ -23,6 +23,8 @@ import { closeSession, openSession } from '@/data/session';
 import { RootNavigator } from '@/navigation/RootNavigator';
 import { runTripBurn } from '@/services/burnService';
 import { useAuthStore } from '@/stores/authStore';
+import { useCardStore } from '@/stores/cardStore';
+import { useHomeStore } from '@/stores/homeStore';
 import { useProfileStore } from '@/stores/profileStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useTourStore } from '@/stores/tourStore';
@@ -81,6 +83,8 @@ export default function App() {
   }, [uid]);
   useEffect(() => {
     void hydrateSettings();
+    void useCardStore.getState().hydrate();
+    void useHomeStore.getState().hydrate();
   }, [hydrateSettings]);
 
   useEffect(() => {

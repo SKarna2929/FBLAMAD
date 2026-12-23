@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,14 +19,16 @@ import { Stepper } from '@/components/Stepper';
 import { ValidatedInput } from '@/components/ValidatedInput';
 import { centsToInput, formatCents } from '@/logic/money';
 import { computeSplit } from '@/logic/splitter';
-import type { ExpenseLine, SpendCategory, SplitMode } from '@/models';
+import { cardView, limitAlert, limitAlertText } from '@/logic/tripCards';
+import type { Expense, ExpenseLine, SpendCategory, SplitMode } from '@/models';
 import { categorize, SPEND_CATEGORIES, SPEND_ORDER } from '@/logic/spending';
 import type { RootScreenProps } from '@/navigation/types';
 import { haptic } from '@/services/haptics';
 import { errorMessage } from '@/services/me';
 import { receiptScanAvailable } from '@/services/receiptScanner';
-import { addExpense, ExpenseDraft, validateExpense } from '@/services/moneyService';
+import { addExpense, ExpenseDraft, getMyCap, validateExpense } from '@/services/moneyService';
 import { Validator } from '@/services/validator';
+import { useCardStore } from '@/stores/cardStore';
 import { toast } from '@/stores/toastStore';
 import { useTheme } from '@/theme/theme';
 import { nameOf, useTripData } from '@/viewmodels/useTripData';
@@ -56,6 +58,15 @@ export default function AddExpenseScreen({ navigation, route }: RootScreenProps<
   const [scanOpen, setScanOpen] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cap, setCap] = useState<number | null>(null);
+  // Only a new expense is held back by a frozen card; fixing one that's already there isn't spending.
+  const frozen = useCardStore((s) => (data ? s.isFrozen(data.uid, data.trip.id) : false)) && !existing;
+
+  useEffect(() => {
+    getMyCap(route.params.tripId)
+      .then((c) => setCap(c?.dailyCapCents ?? null))
+      .catch(() => undefined);
+  }, [route.params.tripId]);
 
   const amountCents = Validator.moneyString(amount) ? 0 : Validator.toCents(amount);
   const parsedLines: ExpenseLine[] = lines.map((l) => ({ label: Validator.sanitize(l.label), cents: Validator.moneyString(l.amount) ? 0 : Validator.toCents(l.amount), uids: l.uids }));
@@ -92,6 +103,16 @@ export default function AddExpenseScreen({ navigation, route }: RootScreenProps<
     toast(fill.items ? 'Filled in by item. Pick who had what, then save.' : 'Amount filled in from the receipt. Check it, then save.', { tone: 'success' });
   };
 
+  /** What to say after saving: a limit alert if this expense crossed the line, otherwise the usual. */
+  const savedNote = (e: Expense): { text: string; tone: 'success' | 'info' } => {
+    const { limitAlerts, hideAmounts } = useCardStore.getState();
+    const input = { uid: data.uid, startDate: data.trip.startDate, endDate: data.trip.endDate, capCents: cap };
+    const after = cardView('mine', { ...input, expenses: [...data.expenses.filter((x) => x.id !== e.id), e] });
+    const alert = limitAlerts ? limitAlert(cardView('mine', { ...input, expenses: data.expenses }).spent, after.spent, after.limit) : null;
+    if (alert) return { text: limitAlertText(alert, after, hideAmounts), tone: 'info' };
+    return { text: e.open ? 'Saved — show its QR code so others can join.' : 'Expense saved.', tone: 'success' };
+  };
+
   const save = () => {
     setError(null);
     if (liveError) {
@@ -102,8 +123,11 @@ export default function AddExpenseScreen({ navigation, route }: RootScreenProps<
     }
     try {
       const e = addExpense(data.trip, [...data.memberByUid.values()], draft, undefined, existing?.id);
-      haptic.success();
-      toast(e.open ? 'Saved — show its QR code so others can join.' : 'Expense saved.', { tone: 'success' });
+      if (frozen) useCardStore.getState().setFrozen(data.uid, data.trip.id, false);
+      const note = savedNote(e);
+      if (note.tone === 'info') haptic.warn();
+      else haptic.success();
+      toast(note.text, { tone: note.tone });
       if (e.open && !existing) navigation.replace('ExpenseDetail', { tripId: data.trip.id, expenseId: e.id });
       else navigation.goBack();
     } catch (err) {
@@ -117,6 +141,15 @@ export default function AddExpenseScreen({ navigation, route }: RootScreenProps<
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <ModalHeader title={existing ? 'Edit expense' : 'Add expense'} onClose={() => navigation.goBack()} />
         <TourScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+          {frozen ? (
+            <View accessible accessibilityRole="alert" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18, backgroundColor: colors.surfaceRaised, marginBottom: 16 }}>
+              <Ionicons name="snow" size={20} color={colors.text} />
+              <View style={{ flex: 1 }}>
+                <Text style={[type.h3, { color: colors.text }]}>Your card is frozen</Text>
+                <Text style={[type.bodySm, { color: colors.subtle, marginTop: 2 }]}>You paused your spending on this trip. Saving this expense unfreezes it.</Text>
+              </View>
+            </View>
+          ) : null}
           <TourTarget id="addExpense.scan" style={{ marginBottom: 12 }}>
             <PrimaryButton label="Scan a receipt" icon="receipt-outline" variant="secondary" size="md" onPress={openScan} accessibilityHint="Take a photo of the receipt and fill in the amount from it" />
           </TourTarget>
@@ -212,7 +245,7 @@ export default function AddExpenseScreen({ navigation, route }: RootScreenProps<
         </TourScrollView>
         <ReceiptScanSheet visible={scanOpen} onClose={() => setScanOpen(false)} onUse={applyReceipt} />
         <CtaBar>
-          <PrimaryButton label={existing ? 'Save changes' : 'Save expense'} icon="checkmark" onPress={save} />
+          <PrimaryButton label={existing ? 'Save changes' : frozen ? 'Unfreeze and save' : 'Save expense'} icon="checkmark" onPress={save} />
         </CtaBar>
       </SafeAreaView>
     </View>

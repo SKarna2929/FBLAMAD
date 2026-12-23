@@ -7,6 +7,8 @@ import type { Doc, Trip } from '@/models';
 import { paths } from '@/data/paths';
 import { destroySession, flushToDisk, getStore, getSync, useDataStore } from '@/data/session';
 import { eraseTraveler, photosBy } from '@/logic/eraseTraveler';
+import { useCardStore } from '@/stores/cardStore';
+import { useHomeStore } from '@/stores/homeStore';
 import { useSavedStore } from '@/stores/savedStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { aiConsentKey } from './aiConsent';
@@ -67,6 +69,8 @@ export async function deleteAccount(): Promise<void> {
   await attempt(() => SecureStore.deleteItemAsync(needsSettingsKey(uid)));
   await attempt(() => Promise.all([...tokenKeys, profileCacheKey(uid), tourKey(uid), aiConsentKey(uid), 'flight_last_departure_v1'].map((k) => AsyncStorage.removeItem(k))));
   await attempt(() => useSavedStore.getState().clear());
+  await attempt(() => useHomeStore.getState().forget(uid));
+  await attempt(() => useCardStore.getState().forget(uid));
   await attempt(() => useSettingsStore.getState().setCurrentTrip(null));
   await attempt(() => Promise.all([Image.clearDiskCache(), Image.clearMemoryCache()]));
   await attempt(() => authService.signOut());

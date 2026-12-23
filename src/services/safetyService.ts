@@ -45,6 +45,10 @@ export function blockPerson(uid: string, displayName: string, now = Date.now()):
   getStore().set<BlockedPerson>(paths.block(mine, uid), { id: uid, displayName: displayName.slice(0, 60), updatedAt: now });
 }
 
+export function isBlocked(uid: string): boolean {
+  return getStore().get<BlockedPerson>(paths.block(me().uid, uid)) !== undefined;
+}
+
 export function unblockPerson(uid: string): void {
   getStore().remove(paths.block(me().uid, uid));
 }

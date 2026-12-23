@@ -26,14 +26,14 @@ can do, usually on the day).
 | Requirement | Status | Evidence |
 |---|---|---|
 | Platform stated (Android / iOS / Windows Phone) | ✅ | Android **and** iOS from one React Native / Expo codebase — README first line |
-| Runs standalone with no programming errors | ✅ / 👤 | Strict typecheck, lint and 391 unit tests pass; the full Android production bundle builds (`npx expo export --platform android`). 👤 For a true standalone install, build the APK with `npx eas build -p android --profile preview` (free Expo account) and test it on the demo phones. |
+| Runs standalone with no programming errors | ✅ / 👤 | Strict typecheck, lint and 753 tests pass; the full Android production bundle builds (`npx expo export --platform android`). 👤 For a true standalone install, build the APK with `npx eas build -p android --profile preview` (free Expo account) and test it on the demo phones. |
 | Smartphone-deployable | ✅ | Runs on iPhone and Android phones (Expo Go today; APK via EAS) |
 | Store listing not required | ✅ | Not published; nothing needed |
 | Usability and functionality demonstrated | 👤 | `docs/demo-script.md` — 7-minute script, timings, speakers |
 | Show README | ✅ | `README.md` |
 | Show source code | ✅ | `src/` — open in VS Code on the laptop |
-| Templates / libraries documented | ✅ | `docs/licenses.md` (every package, enforced by `__tests__/licenses.test.ts`); in-app Credits |
-| Copyright and sources documented | ✅ | `docs/licenses.md`, `docs/sources.md`, in-app Profile → Credits & licenses |
+| Templates / libraries documented | ✅ | `docs/licenses.md` (every package, enforced by `__tests__/licenses.test.ts`; AI tools used); in-app Credits |
+| Copyright and sources documented (AI use credited, MLA citations) | ✅ / 👤 name the image tool | `docs/licenses.md`, `docs/sources.md`, in-app Profile → Credits & licenses |
 | Presentation covers Design and Code Quality | ✅ | `docs/architecture.md`, demo-script 0:30–1:15 |
 | Presentation covers User Experience (journey, rationale, accessibility) | ✅ | `docs/user-journey.md`, demo-script 5:30–6:30 |
 | Presentation covers Social media integrations | ✅ | Recap → Instagram Stories / TikTok / WhatsApp / X; invites straight into WhatsApp or X; TikTok / Instagram link intake; demo-script 4:30–5:30 |
@@ -51,12 +51,12 @@ can do, usually on the day).
 | **Icons / graphics consistent (5)** | ✅ | The official Atlas globe-and-plane logo is the app icon, the Android adaptive icon, the favicon, the splash screen and the in-app mark; one design system | `assets/brand/logo.png`, `assets/icon.png`, `BrandMark` |
 | **Input validated (5)** | ✅ | Syntactic (email, amounts, lengths, codes, links) **and** semantic (trip dates, overlaps, travel time, split sums, veto limits, flight dates, stays within the trip) | `src/services/validator.ts`; try adding an overlapping plan |
 | **Addresses all of the prompt (10)** | ✅ | Every prompt word covered (table §1) and the correlation explained in the in-app Help screen | Help screen |
-| **Social media (5)** | ✅ / 👤 | Four platforms, three of them direct. Works directly with Instagram: the recap opens straight in the Instagram Stories composer (Android; iPhone in the app's own build with a Meta App ID). Works directly with **WhatsApp and X on every phone, Expo Go included**: trip invites and recaps open those apps with the message ready (`src/logic/socialLinks.ts`, 8 tests). TikTok via the share sheet; paste a TikTok / Instagram link to add it to the deck | Past trip → Share recap; trip page → invite code → WhatsApp / X. 👤 Show the Stories beat on an **Android** phone with Instagram installed. On iPhone in Expo Go, show **WhatsApp** (opens straight into a chat with the recap) — Stories there needs an EAS build with `metaAppId`. |
-| **Data handling and storage (5)** | ✅ | Offline-first SQLite + outbox, integer cents, validation at the boundary, private budget caps in the OS keystore (never synced), member-only row level security (tested on real Postgres), Trip Burn auto-deletion, settings kept on the device | `docs/architecture.md`, `docs/supabase-setup.md`, `supabase/migrations/` |
-| **Documentation and copyright (5)** | ✅ | Every package, font, image, map and trademark credited; sources listed; a test fails if a package is missing | `docs/licenses.md`, `docs/sources.md`, in-app Credits |
+| **Social media (5)** | ✅ / 👤 | Four platforms, three of them direct. Works directly with Instagram: the recap opens straight in the Instagram Stories composer (Android; iPhone in the app's own build with a Meta App ID). Works directly with **WhatsApp and X on every phone, Expo Go included**: trip invites and recaps open those apps with the message ready (`src/logic/socialLinks.ts`, 8 tests). TikTok via the share sheet; paste a TikTok / Instagram link on Home or in the deck to add it. Inside the app, Home is a private social feed: stories, hearts, replies and an activity bell | Past trip → Share recap; trip page → invite code → WhatsApp / X. 👤 Show the Stories beat on an **Android** phone with Instagram installed. On iPhone in Expo Go, show **WhatsApp** (opens straight into a chat with the recap) — Stories there needs an EAS build with `metaAppId`. |
+| **Data handling and storage (5)** | ✅ | Supabase accounts and live sync over offline-first SQLite + outbox, integer cents, validation at the boundary, private budget caps in the OS keystore (never synced), member-only row level security (tested on real Postgres), Trip Burn auto-deletion, account deletion on the server and the phone, private block lists and reports, settings kept on the device | `docs/architecture.md`, `docs/supabase-setup.md`, `supabase/migrations/` |
+| **Documentation and copyright (5)** | ✅ | Every package, font, image, map, trademark and AI tool credited; the problem and the design choices backed by published sources in MLA style; a test fails if a package is missing | `docs/licenses.md`, `docs/sources.md`, in-app Credits |
 | **Well-organized statements (10)** | 👤 | Script walks one trip Dream → Remember in a logical order | `docs/demo-script.md` |
 | **Confidence, body language, eye contact, voice (10)** | 👤 | Rehearse three times with a timer; phones on stands so hands are free | — |
-| **Answering questions (10)** | 👤 | Q&A answer bank (fewest payments, budget privacy, offline, conflicts, sample flights, accessibility, data deletion) | `docs/demo-script.md` → Q&A |
+| **Answering questions (10)** | 👤 | Q&A answer bank (AI use, fewest payments, budget privacy, offline, conflicts, booking, accessibility, data deletion) | `docs/demo-script.md` → Q&A |
 | **Presentation protocols (10)** | 👤 | See §4 | — |
 
 ## 4. On the day (presentation protocols and logistics)
@@ -65,7 +65,7 @@ can do, usually on the day).
 |---|---|---|
 | At most 3 devices, laptop-sized or smaller | 👤 | Phone A, Phone B, laptop — exactly three |
 | No electricity at the table (preliminary round) | 👤 | All devices at 100 %, plus a power bank |
-| Internet may be unreliable — have a backup | ✅ | Demo mode works with **no internet**: data is on the phone, flights and stays are generated on the phone, and the QR bill join is phone-to-phone |
+| Internet may be unreliable — have a backup | ✅ | Demo mode works with **no internet**: data is on the phone and the QR bill join is phone-to-phone. A signed-in phone also keeps its trips offline and syncs later |
 | No projectors in the preliminary round; HDMI adapter for the final | 👤 | Mirror the phone to the laptop if you want it bigger; bring a USB-C → HDMI adapter for the final round |
 | No external speakers | ✅ | The demo has no sound |
 | Judges may not scan QR codes or click links | ✅ | Only Phone B scans Phone A's bill QR; nothing is handed to the judges |

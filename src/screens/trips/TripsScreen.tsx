@@ -1,32 +1,42 @@
-import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { Accent } from '@/components/Accent';
-import { Avatar } from '@/components/Avatar';
-import { IconButton } from '@/components/IconButton';
+import { Chip } from '@/components/Chip';
+import { ActivitySheet } from '@/components/home/ActivitySheet';
+import { AskBar } from '@/components/home/AskBar';
+import { HomeHeader } from '@/components/home/HomeHeader';
+import { StoryRow } from '@/components/home/StoryRow';
+import { StoryViewer } from '@/components/home/StoryViewer';
+import { TripPost } from '@/components/home/TripPost';
+import { InviteCard } from '@/components/InviteCard';
 import { Divider, ListRow } from '@/components/ListRow';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { PressableScale } from '@/components/PressableScale';
-import { TourTarget } from '@/components/tour/TourTarget';
-import { useScreenTips } from '@/components/tour/useScreenTips';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Screen } from '@/components/Screen';
 import { Sheet } from '@/components/Sheet';
-import { TripCard } from '@/components/TripCard';
+import { TourTarget } from '@/components/tour/TourTarget';
+import { useScreenTips } from '@/components/tour/useScreenTips';
 import { useDataStore } from '@/data/session';
 import { DEFAULT_AVATAR } from '@/logic/avatar';
+import { Activity, StoryPerson } from '@/logic/homeFeed';
 import { matchesFilter, TRIP_FILTERS, TripFilter } from '@/logic/lifecycle';
 import type { RootStackParamList } from '@/navigation/types';
+import { toggleLike } from '@/services/feedService';
+import { errorMessage } from '@/services/me';
 import { useAuthStore } from '@/stores/authStore';
+import { useHomeStore } from '@/stores/homeStore';
 import { useProfileStore } from '@/stores/profileStore';
 import { useSettingsStore } from '@/stores/settingsStore';
+import { toast } from '@/stores/toastStore';
 import { covers } from '@/theme/images';
 import { useTheme } from '@/theme/theme';
-import { useMyTrips } from '@/viewmodels/useTrips';
+import { useHomeFeed } from '@/viewmodels/useHomeFeed';
+import { useCurrentTrip } from '@/viewmodels/useTrips';
 
 const EMPTY_COPY: Record<TripFilter, string> = {
   all: 'No trips yet',
@@ -42,14 +52,15 @@ const FILTER_ICONS: Record<TripFilter, keyof typeof Ionicons.glyphMap> = {
   past: 'checkmark-done-outline',
 };
 
+type OpenSheet = 'menu' | 'activity' | 'filter' | 'invite' | 'post';
+
 /**
- * Home, on a white canvas: round buttons across the top, a big two-line title, a search field
- * with a round button beside it, filter chips (the chosen one a black pill, the rest round icon
- * buttons), then every trip as a card with its photo, name, dates and a black "View trip" pill.
+ * Home, as a small social feed made only of what the crew really did: their stories across the top,
+ * one bar to go anywhere, then every trip as a post to open, share, talk about and love.
  */
 export default function TripsScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { colors, type, spacing, highContrast } = useTheme();
+  const { colors, type } = useTheme();
   const profile = useProfileStore((s) => s.profile);
   const user = useAuthStore((s) => s.user);
   // The intro (after sign-up) goes first; only one set runs at a time, so 'trips' waits for it.
@@ -57,147 +68,225 @@ export default function TripsScreen() {
   useScreenTips('trips');
   const ready = useDataStore((s) => s.ready);
   const setCurrent = useSettingsStore((s) => s.setCurrentTrip);
-  const trips = useMyTrips();
+  const markStoriesSeen = useHomeStore((s) => s.markStoriesSeen);
+  const markActivitySeen = useHomeStore((s) => s.markActivitySeen);
+  const { trips, bundles, people, activity, unseen, uid, now } = useHomeFeed();
+  const current = useCurrentTrip()?.trip ?? null;
   const [filter, setFilter] = useState<TripFilter>('all');
-  const [query, setQuery] = useState('');
-  const [menu, setMenu] = useState(false);
+  // The trip a sheet is about is kept while the sheet closes, so it doesn't empty on its way out.
+  const [sheet, setSheet] = useState<OpenSheet | null>(null);
+  const [aboutId, setAboutId] = useState<string | null>(null);
+  const [newSince, setNewSince] = useState(0);
+  const [viewer, setViewer] = useState<{ people: StoryPerson[]; uid: string } | null>(null);
+
   const first = (profile?.displayName ?? user?.displayName ?? 'Traveler').split(/\s+/)[0];
-  const q = query.trim().toLowerCase();
-  const shown = trips.filter((t) => matchesFilter(t.stage, filter) && (!q || `${t.trip.name} ${t.trip.destination}`.toLowerCase().includes(q)));
+  const shown = trips.filter((t) => matchesFilter(t.stage, filter));
+  const openTrips = trips.filter((t) => t.stage !== 'remember').map((t) => t.trip);
+  // The trip my tabs show comes first wherever one has to be picked.
+  const byCurrent = [...openTrips].sort((a, b) => Number(b.id === current?.id) - Number(a.id === current?.id));
+  const invitable = byCurrent.length > 0 ? byCurrent : trips.map((t) => t.trip);
+  const about = trips.find((t) => t.trip.id === aboutId) ?? null;
   const count = (f: TripFilter) => trips.filter((t) => matchesFilter(t.stage, f)).length;
+  const filterLabel = TRIP_FILTERS.find((f) => f.id === filter)?.label ?? 'All';
+
+  const close = () => setSheet(null);
+  const show = (which: OpenSheet, tripId?: string) => {
+    if (tripId) setAboutId(tripId);
+    setSheet(which);
+  };
+  const go = (to: () => void) => {
+    close();
+    to();
+  };
 
   const open = (tripId: string) => {
     setCurrent(tripId);
     navigation.navigate('TripOverview', { tripId });
   };
-
-  const go = (to: () => void) => {
-    setMenu(false);
-    to();
+  const chat = (tripId: string) => {
+    setCurrent(tripId);
+    navigation.navigate('Tabs', { screen: 'Feed' });
   };
+  const board = (tripId: string) => navigation.navigate('StoryBoard', { tripId });
+  const plan = (place?: string) => navigation.navigate('CreateTrip', place ? { place } : undefined);
+  const join = (code?: string) => navigation.navigate('JoinTrip', code ? { code } : undefined);
+  const addPhoto = current ? () => navigation.navigate('AddMemory', { tripId: current.id, kind: 'photo' }) : undefined;
+
+  const love = (tripId: string) => {
+    try {
+      toggleLike(tripId);
+    } catch (e) {
+      toast(errorMessage(e), { tone: 'error' });
+    }
+  };
+  const follow = (tripId: string, name: string) => {
+    setCurrent(tripId);
+    toast(`Plan, Budget and Feed now show ${name}.`);
+  };
+
+  const openActivity = () => {
+    setNewSince(useHomeStore.getState().activitySeenAt[uid] ?? 0);
+    markActivitySeen(uid, Date.now());
+    show('activity');
+  };
+  const openItem = (a: Activity) =>
+    go(() => {
+      if (a.kind === 'message') chat(a.tripId);
+      else if (a.kind === 'expense' && a.refId) navigation.navigate('ExpenseDetail', { tripId: a.tripId, expenseId: a.refId });
+      else if (a.kind === 'joined' || a.tripLove) open(a.tripId);
+      else board(a.tripId);
+    });
+
+  const onSeen = useCallback((postId: string) => markStoriesSeen(uid, [postId]), [markStoriesSeen, uid]);
+  const closeViewer = useCallback(() => setViewer(null), []);
 
   return (
     <Screen tabInset>
-      <View style={styles.top}>
-        <TourTarget id="trips.menu">
-          <IconButton icon="menu" accessibilityLabel="Menu" onPress={() => setMenu(true)} />
-        </TourTarget>
-        <View style={{ flex: 1 }} />
-        <TourTarget id="trips.newTrip">
-          <IconButton icon="add" accessibilityLabel="New trip" onPress={() => navigation.navigate('CreateTrip')} />
-        </TourTarget>
-        <PressableScale onPress={() => navigation.navigate('Tabs', { screen: 'Profile' })} accessibilityRole="button" accessibilityLabel="Open your profile" scaleTo={0.92} style={{ marginLeft: 8 }}>
-          <Avatar config={profile?.avatar ?? DEFAULT_AVATAR} size={48} framing="head" ring={colors.border} accessibilityLabel="" />
-        </PressableScale>
-      </View>
+      <HomeHeader
+        avatar={profile?.avatar ?? DEFAULT_AVATAR}
+        unseen={unseen}
+        onProfile={() => navigation.navigate('Tabs', { screen: 'Profile' })}
+        onMenu={() => show('menu')}
+        onActivity={openActivity}
+      />
 
-      <Text accessibilityRole="header" style={[type.display, { color: colors.text, marginTop: 20 }]}>
-        Where to{'\n'}
-        <Accent>next, {first}?</Accent>
-      </Text>
-
-      <View style={styles.searchRow}>
-        <View style={[styles.search, { backgroundColor: colors.surfaceRaised, borderColor: highContrast ? colors.outline : 'transparent' }]}>
-          <Ionicons name="search-outline" size={20} color={colors.text} style={{ marginLeft: 16, marginRight: 8 }} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search your trips"
-            placeholderTextColor={colors.subtle}
-            accessibilityLabel="Search your trips"
-            returnKeyType="search"
-            style={[type.body, styles.searchInput, { color: colors.text }]}
+      {trips.length > 0 ? (
+        <TourTarget id="trips.stories" style={{ marginTop: 20 }}>
+          <StoryRow
+            people={people}
+            onInvite={() => show('invite', invitable[0].id)}
+            onAdd={() => addPhoto?.()}
+            onOpen={(who) => setViewer({ people: people.filter((p) => p.posts.length > 0), uid: who })}
+            onChat={(p) => chat(p.tripId)}
           />
-          {query ? <IconButton icon="close" size={32} accessibilityLabel="Clear search" onPress={() => setQuery('')} style={{ marginRight: 8 }} /> : null}
-        </View>
-        <TourTarget id="trips.join">
-          <IconButton icon="key-outline" accessibilityLabel="Join a friend’s trip with an invite code" onPress={() => navigation.navigate('JoinTrip')} />
         </TourTarget>
-      </View>
+      ) : null}
+
+      <AskBar firstName={first} trips={trips.map((t) => t.trip)} openTrips={byCurrent} onTrip={open} onPlan={plan} onJoin={join} onLink={(tripId, url) => navigation.navigate('AddCard', { tripId, mode: 'link', url })} onMoment={addPhoto} />
       <OfflineBanner />
 
       {trips.length > 0 ? (
         <>
-          <TourTarget id="trips.filters">
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -spacing.screen, marginTop: 16 }} contentContainerStyle={{ paddingHorizontal: spacing.screen, gap: 8 }}>
-              {TRIP_FILTERS.map((f) => (
-                <FilterPill key={f.id} label={f.label} icon={FILTER_ICONS[f.id]} selected={filter === f.id} onPress={() => setFilter(f.id)} hint={`${count(f.id)} trips. Filters your trips by stage.`} />
-              ))}
-            </ScrollView>
-          </TourTarget>
+          <View style={styles.heading}>
+            <Text accessibilityRole="header" style={[type.h1, { color: colors.text, flex: 1 }]}>
+              Your trips
+            </Text>
+            <TourTarget id="trips.filters">
+              <PressableScale
+                onPress={() => show('filter')}
+                accessibilityRole="button"
+                accessibilityLabel={`Showing ${filterLabel.toLowerCase()} trips`}
+                accessibilityHint="Choose which trips to show"
+                style={[styles.dropdown, { backgroundColor: colors.surface, borderColor: colors.border }]}
+              >
+                <Text style={[type.label, { color: colors.text }]}>{filterLabel}</Text>
+                <Ionicons name="chevron-down" size={16} color={colors.text} style={{ marginLeft: 6 }} />
+              </PressableScale>
+            </TourTarget>
+          </View>
 
           {shown.length > 0 ? (
-            <View style={{ gap: 16, marginTop: 16 }}>
-              {shown.map((t, i) =>
-                i === 0 ? (
-                  <TourTarget key={t.trip.id} id="trips.card">
-                    <TripCard summary={t} onPress={() => open(t.trip.id)} />
-                  </TourTarget>
-                ) : (
-                  <TripCard key={t.trip.id} summary={t} onPress={() => open(t.trip.id)} />
-                ),
-              )}
+            <View style={{ gap: 20, marginTop: 14 }}>
+              {shown.map((t, i) => {
+                const id = t.trip.id;
+                const bundle = bundles.get(id);
+                return bundle ? (
+                  <TripPost
+                    key={id}
+                    summary={t}
+                    bundle={bundle}
+                    uid={uid}
+                    now={now}
+                    current={id === current?.id}
+                    tour={i === 0}
+                    onOpen={() => open(id)}
+                    onFollow={() => follow(id, t.trip.name)}
+                    onMore={() => show('post', id)}
+                    onShare={() => (t.stage === 'remember' ? navigation.navigate('Recap', { tripId: id }) : show('invite', id))}
+                    onChat={() => chat(id)}
+                    onLove={() => love(id)}
+                  />
+                ) : null;
+              })}
             </View>
           ) : ready ? (
             <View style={[styles.emptyFilter, { borderColor: colors.outline }]}>
-              <Text style={[type.h3, { color: colors.text }]}>{q ? `No trips match “${query.trim()}”` : EMPTY_COPY[filter]}</Text>
-              <Text style={[type.bodySm, { color: colors.subtle, marginTop: 4 }]}>{q ? 'Try a trip name or a city.' : 'Trips move between chips on their own as the dates arrive.'}</Text>
+              <Text style={[type.h3, { color: colors.text }]}>{EMPTY_COPY[filter]}</Text>
+              <Text style={[type.bodySm, { color: colors.subtle, marginTop: 4 }]}>Trips move from upcoming to ongoing to past on their own as the dates arrive.</Text>
             </View>
           ) : null}
         </>
       ) : null}
 
       {ready && trips.length === 0 ? (
-        <View style={{ marginTop: 24 }}>
+        <View style={{ marginTop: 32 }}>
           <PhotoFan />
-          <Text style={[type.h1, { color: colors.text, textAlign: 'center', marginTop: 24 }]}>Plan your next escape together</Text>
-          <Text style={[type.body, { color: colors.subtle, marginTop: 8, textAlign: 'center' }]}>Create a trip and share its code, or join a friend’s trip with theirs.</Text>
+          <Text accessibilityRole="header" style={[type.h1, { color: colors.text, textAlign: 'center', marginTop: 24 }]}>
+            Plan your next escape together
+          </Text>
+          <Text style={[type.body, { color: colors.subtle, marginTop: 8, textAlign: 'center' }]}>Create a trip and share its code, or join a friend’s trip with theirs. Your crew’s stories show up here.</Text>
           <View style={{ gap: 12, marginTop: 24 }}>
-            <TourTarget id="trips.newTrip">
-              <PrimaryButton label="Create a trip" trailingIcon="arrow-forward" onPress={() => navigation.navigate('CreateTrip')} />
-            </TourTarget>
-            <TourTarget id="trips.join">
-              <PrimaryButton label="Join with a code" icon="key-outline" variant="secondary" onPress={() => navigation.navigate('JoinTrip')} />
-            </TourTarget>
+            <PrimaryButton label="Create a trip" trailingIcon="arrow-forward" onPress={() => plan()} />
+            <PrimaryButton label="Join with a code" icon="key-outline" variant="secondary" onPress={() => join()} />
           </View>
         </View>
       ) : null}
 
-      <Sheet visible={menu} onClose={() => setMenu(false)} title="Menu">
-        <ListRow icon="add" label="New trip" sublabel="Pick a place and dates, then invite the crew" onPress={() => go(() => navigation.navigate('CreateTrip'))} />
+      <Sheet visible={sheet === 'menu'} onClose={close} title="Menu">
+        <ListRow icon="add" label="New trip" sublabel="Pick a place and dates, then invite the crew" onPress={() => go(() => plan())} />
         <Divider />
-        <ListRow icon="key-outline" label="Join with a code" sublabel="Got a 6-character invite code?" onPress={() => go(() => navigation.navigate('JoinTrip'))} />
+        <ListRow icon="key-outline" label="Join with a code" sublabel="Got a 6-character invite code?" onPress={() => go(() => join())} />
         <Divider />
         <ListRow icon="person-circle-outline" label="Profile and settings" onPress={() => go(() => navigation.navigate('Tabs', { screen: 'Profile' }))} />
         <Divider />
         <ListRow icon="help-circle-outline" label="Help" onPress={() => go(() => navigation.navigate('Help'))} />
       </Sheet>
-    </Screen>
-  );
-}
 
-/**
- * Stage filter: an icon and its name. The chosen one is a black pill with its icon in a white
- * circle. Names are always shown — an icon alone is a guessing game.
- */
-function FilterPill({ label, icon, selected, onPress, hint }: { label: string; icon: keyof typeof Ionicons.glyphMap; selected: boolean; onPress: () => void; hint: string }) {
-  const { colors, type, highContrast, touch } = useTheme();
-  const h = Math.max(44, touch - 4);
-  return (
-    <PressableScale
-      onPress={onPress}
-      feedback="select"
-      scaleTo={0.96}
-      hitSlop={{ top: (touch - h) / 2, bottom: (touch - h) / 2 }}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityHint={hint}
-      accessibilityState={{ selected }}
-      style={[styles.filter, { minHeight: h, backgroundColor: selected ? colors.primary : 'transparent', borderColor: selected ? colors.primary : highContrast ? colors.outline : colors.border }]}
-    >
-      <Ionicons name={icon} size={16} color={selected ? colors.onPrimary : colors.text} />
-      <Text style={[type.label, { color: selected ? colors.onPrimary : colors.text, marginLeft: 8 }]}>{label}</Text>
-    </PressableScale>
+      <Sheet visible={sheet === 'filter'} onClose={close} title="Show trips">
+        {TRIP_FILTERS.map((f, i) => (
+          <View key={f.id}>
+            {i > 0 ? <Divider /> : null}
+            <ListRow
+              icon={FILTER_ICONS[f.id]}
+              label={f.label}
+              sublabel={`${count(f.id)} ${count(f.id) === 1 ? 'trip' : 'trips'}${filter === f.id ? ', showing now' : ''}`}
+              right={filter === f.id ? <Ionicons name="checkmark" size={22} color={colors.text} /> : <View />}
+              onPress={() => go(() => setFilter(f.id))}
+            />
+          </View>
+        ))}
+      </Sheet>
+
+      <Sheet visible={sheet === 'invite'} onClose={close} title="Invite friends" subtitle={about ? `Anyone with this code can join ${about.trip.name}.` : undefined}>
+        {invitable.length > 1 ? (
+          <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {invitable.map((t) => (
+              <Chip key={t.id} label={t.name} role="radio" selected={t.id === aboutId} onPress={() => setAboutId(t.id)} style={{ maxWidth: '100%' }} />
+            ))}
+          </View>
+        ) : null}
+        {about ? <InviteCard code={about.trip.inviteCode} name={about.trip.name} /> : null}
+      </Sheet>
+
+      <Sheet visible={sheet === 'post'} onClose={close} title={about?.trip.name ?? 'Trip'} subtitle={about?.trip.destination}>
+        {about ? (
+          <>
+            <ListRow icon="map-outline" label="Open trip" onPress={() => go(() => open(about.trip.id))} />
+            <Divider />
+            <ListRow icon="images-outline" label="Story Board" sublabel="Everyone’s photos, check-ins and notes" onPress={() => go(() => board(about.trip.id))} />
+            <Divider />
+            <ListRow icon="camera-outline" label="Add a photo" onPress={() => go(() => navigation.navigate('AddMemory', { tripId: about.trip.id, kind: 'photo' }))} />
+            <Divider />
+            <ListRow icon="share-social-outline" label="Share a recap" sublabel="To Instagram, WhatsApp, X and more" onPress={() => go(() => navigation.navigate('Recap', { tripId: about.trip.id }))} />
+            <Divider />
+            <ListRow icon="settings-outline" label="Trip settings" onPress={() => go(() => navigation.navigate('TripSettings', { tripId: about.trip.id }))} />
+          </>
+        ) : null}
+      </Sheet>
+
+      <ActivitySheet visible={sheet === 'activity'} onClose={close} activity={activity} newSince={newSince} now={now} onOpen={openItem} />
+      {viewer ? <StoryViewer people={viewer.people} startUid={viewer.uid} bundles={bundles} uid={uid} now={now} onSeen={onSeen} onClose={closeViewer} /> : null}
+    </Screen>
   );
 }
 
@@ -214,11 +303,8 @@ function PhotoFan() {
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
-  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16 },
-  search: { flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: 48, borderRadius: 24, borderWidth: 1.5 },
-  searchInput: { flex: 1, minHeight: 48, paddingVertical: 8, outlineStyle: 'none' } as object,
-  filter: { flexDirection: 'row', alignItems: 'center', borderRadius: 999, borderWidth: 1, paddingHorizontal: 18 },
+  heading: { flexDirection: 'row', alignItems: 'center', marginTop: 28 },
+  dropdown: { flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingHorizontal: 18, borderRadius: 24, borderWidth: 1 },
   emptyFilter: { padding: 16, borderRadius: 28, borderWidth: 1, borderStyle: 'dashed', marginTop: 16 },
   fan: { height: 184, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 64 },
   fanSide: { width: 104, height: 144, borderRadius: 24 },

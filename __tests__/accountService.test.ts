@@ -7,7 +7,9 @@ import * as session from '@/data/session';
 import { deleteAccount } from '@/services/accountService';
 import { authService } from '@/services/authService';
 import { budgetCapService } from '@/services/budgetCapService';
-import { blockPerson, reportContent, unblockPerson } from '@/services/safetyService';
+import { blockPerson, isBlocked, reportContent, unblockPerson } from '@/services/safetyService';
+import { useCardStore } from '@/stores/cardStore';
+import { useHomeStore } from '@/stores/homeStore';
 import { trip } from './factories';
 
 jest.mock('@react-native-async-storage/async-storage', () => jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'));
@@ -66,6 +68,19 @@ test('online: stops syncing, deletes on the server, wipes the phone, then signs 
   expect(mockDeleted).toEqual(['file:///cache/p1.jpg']);
 });
 
+test('forgets what I looked at on Home and my frozen cards, but not anyone else’s on this phone', async () => {
+  for (const who of ['a', 'b']) {
+    useHomeStore.getState().markStoriesSeen(who, ['p1']);
+    useHomeStore.getState().markActivitySeen(who, 5);
+    useCardStore.getState().setFrozen(who, 't', true);
+  }
+  await deleteAccount();
+  expect(useHomeStore.getState()).toMatchObject({ seenStories: { b: ['p1'] }, activitySeenAt: { b: 5 } });
+  expect(useCardStore.getState().frozen).toEqual(['b:t']);
+  expect(await AsyncStorage.getItem('twg_home_v1')).not.toContain('"a"');
+  expect(await AsyncStorage.getItem('twg_cards_v1')).not.toContain('a:t');
+});
+
 test('if the server refuses, nothing is removed and syncing resumes', async () => {
   auth.deleteAccount.mockRejectedValue(new Error('network'));
   await expect(deleteAccount()).rejects.toThrow(/wasn’t deleted/);
@@ -100,7 +115,9 @@ test('blocking and demo reports', async () => {
   auth.mode = 'demo';
   blockPerson('b', 'Bo');
   expect(store.get(paths.block('a', 'b'))).toMatchObject({ id: 'b', displayName: 'Bo' });
+  expect(isBlocked('b')).toBe(true);
   unblockPerson('b');
+  expect(isBlocked('b')).toBe(false);
   expect(store.get(paths.block('a', 'b'))).toBeUndefined();
   expect(() => blockPerson('a', 'Me')).toThrow(/yourself/);
   const target = { tripId: 't', coll: 'messages' as const, id: 'm1', authorUid: 'b' };

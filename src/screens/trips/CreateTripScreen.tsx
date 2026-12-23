@@ -49,7 +49,7 @@ const STEPS = ['Where', 'When', 'Style', 'Go'];
  *   3 Style   name, with a live preview on a real photo of the place
  *   4 Go      summary → builds a swipe deck from real sights near the destination
  */
-export default function CreateTripScreen({ navigation }: RootScreenProps<'CreateTrip'>) {
+export default function CreateTripScreen({ navigation, route }: RootScreenProps<'CreateTrip'>) {
   useScreenTips('createTrip');
   const { colors, type } = useTheme();
   const today = todayIso();
@@ -161,7 +161,7 @@ export default function CreateTripScreen({ navigation }: RootScreenProps<'Create
         </View>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
           <Animated.View key={step} entering={entering} style={{ flex: 1 }}>
-            {step === 0 ? <WhereStep selected={place} onPick={pick} /> : null}
+            {step === 0 ? <WhereStep selected={place} initialQuery={route.params?.place} onPick={pick} /> : null}
             {step === 1 && place ? (
               <WhenStep
                 place={place}
@@ -199,9 +199,9 @@ export default function CreateTripScreen({ navigation }: RootScreenProps<'Create
 
 /* ───────────────────────────── 1 · Where ───────────────────────────── */
 
-function WhereStep({ selected, onPick }: { selected: PlaceSuggestion | null; onPick: (p: PlaceSuggestion) => void }) {
+function WhereStep({ selected, initialQuery = '', onPick }: { selected: PlaceSuggestion | null; initialQuery?: string; onPick: (p: PlaceSuggestion) => void }) {
   const { colors, type, radii } = useTheme();
-  const [query, setQuery] = useState(selected?.name ?? '');
+  const [query, setQuery] = useState(selected?.name ?? initialQuery);
   const [results, setResults] = useState<PlaceSuggestion[]>([]);
   const [popular, setPopular] = useState<PlaceSuggestion[]>([]);
   /** The query the current results belong to — while it differs from the box, we're still searching. */

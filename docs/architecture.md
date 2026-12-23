@@ -10,7 +10,7 @@ with Supabase (Postgres) in the background.
 flowchart TB
     subgraph UI["View — src/screens, src/components (React Native)"]
         S["Screens<br/>Trips · Plan · Budget · Feed · Profile"]
-        C["Component library<br/>SwipeDeck, TripCard, Sheet, CountdownPill…"]
+        C["Component library<br/>SwipeDeck, TripPost, Sheet, CountdownPill…"]
     end
     subgraph VM["ViewModel — src/viewmodels, src/stores (React hooks + Zustand)"]
         VMH["useTripData · useMyTrips · useConsensus · useDecisions"]

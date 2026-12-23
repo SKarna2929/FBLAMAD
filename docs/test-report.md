@@ -1,16 +1,53 @@
 # Test report
 
-Generated from `npm run test:report` on 2026-12-19.
+Generated from `npm run test:report` on 2026-12-23.
 All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (including Atlas AI,
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**582 of 582 tests passed in 41 suites.**
+**707 of 707 tests passed in 52 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
 (`.github/workflows/ci.yml`). Unit tests cannot see device-only failures; run the demo script on a
 physical phone before presenting.
+
+### `__tests__/accountSafetyRls.test.ts` — 8 tests
+
+
+**delete_account**
+- ✅ removes everything personal, everywhere, and the sign-in
+- ✅ hands an organized trip to the longest-standing member, who can run it
+- ✅ also covers trips they left earlier
+- ✅ tokens can’t be used on trips you aren’t on, or to remove named needs; signed-out callers are refused; twice is fine
+
+**reports**
+- ✅ keep the server’s own copy, once per person, readable only by the reporter
+- ✅ only real content, on your own trips, by someone else, for a known reason
+- ✅ survive the message being deleted; lose their content when the author’s account goes
+
+****
+- ✅ blocks are private, your own, and never of yourself
+
+### `__tests__/accountService.test.ts` — 7 tests
+
+
+****
+- ✅ online: stops syncing, deletes on the server, wipes the phone, then signs out
+- ✅ forgets what I looked at on Home and my frozen cards, but not anyone else’s on this phone
+- ✅ if the server refuses, nothing is removed and syncing resumes
+- ✅ offline: says so and touches nothing
+- ✅ still signs out when clearing the phone fails
+- ✅ demo: cleans the shared trips instead of wiping other travelers’ data
+- ✅ blocking and demo reports
+
+### `__tests__/adminViewsRls.test.ts` — 3 tests
+
+
+****
+- ✅ shows names, dates and dollars
+- ✅ app users, signed in or not, can read none of it
+- ✅ an odd row leaves every view working
 
 ### `__tests__/aiImport.test.ts` — 32 tests
 
@@ -103,15 +140,7 @@ physical phone before presenting.
 - ✅ Android adaptive icon: transparent, cream behind it, logo inside the safe zone
 - ✅ favicon and in-app mark are the Atlas logo, not the old route-and-dots motif
 
-### `__tests__/budgetLabels.test.ts` — 3 tests
-
-
-**capActionLabel**
-- ✅ asks you to set a cap when there is none
-- ✅ shows the daily cap in whole dollars
-- ✅ rounds the same way the rest of the app shows whole dollars
-
-### `__tests__/budgetSafety.test.ts` — 14 tests
+### `__tests__/budgetSafety.test.ts` — 12 tests
 
 
 **safe money maths**
@@ -133,8 +162,15 @@ physical phone before presenting.
 **chart geometry can never hand the screen a NaN**
 - ✅ bar chart: no bars, all zeros, no limit, zero limit
 - ✅ bar chart: fractions stay inside 0…1 and flag days over the limit
-- ✅ donut: empty, zero-total and corrupt slices draw nothing instead of dividing by zero
-- ✅ donut: arcs are finite, ordered, and fill the circle
+
+### `__tests__/cardStore.test.ts` — 4 tests
+
+
+****
+- ✅ a new phone: nothing frozen, amounts showing, alerts on
+- ✅ freezing is per traveler and per trip
+- ✅ choices survive a restart
+- ✅ a damaged record falls back to the defaults
 
 ### `__tests__/clipboardLink.test.ts` — 3 tests
 
@@ -175,6 +211,40 @@ physical phone before presenting.
 - ✅ vibes put matching categories first; member/link cards surface early within a category
 - ✅ progress counts only this deck
 - ✅ two vetoes max
+
+### `__tests__/contentFilter.test.ts` — 29 tests
+
+
+****
+- ✅ stops "fuck this"
+- ✅ stops "You FUCKING idiot"
+- ✅ stops "sh1t"
+- ✅ stops "f.u.c.k you"
+- ✅ stops "f u c k"
+- ✅ stops "fuuuuck"
+- ✅ stops "what a b!tch"
+- ✅ stops "fück"
+- ✅ stops "fu​ck"
+- ✅ stops "kys"
+- ✅ stops "go kill yourself"
+- ✅ stops "asshole!"
+- ✅ stops "a$$hole"
+- ✅ allows "Meet in Scunthorpe"
+- ✅ allows "Essex and Sussex"
+- ✅ allows "cocktails at 7"
+- ✅ allows "Dick and Fanny"
+- ✅ allows "grape juice"
+- ✅ allows "class assessment"
+- ✅ allows "Shiitake ramen"
+- ✅ allows "spicy noodles"
+- ✅ allows "the Raptors game"
+- ✅ allows "Gate B12 at 14:05!"
+- ✅ allows "a b c d"
+- ✅ allows "寿司 🍣"
+- ✅ allows ""
+- ✅ allows null
+- ✅ every form that others can read uses it
+- ✅ an offensive name arriving from the server is not shown
 
 ### `__tests__/contrast.test.ts` — 23 tests
 
@@ -241,6 +311,15 @@ physical phone before presenting.
 - ✅ slots nudge around existing plans instead of giving up
 - ✅ early birds start earlier than night owls; each day gets a theme
 
+### `__tests__/eraseTraveler.test.ts` — 4 tests
+
+
+****
+- ✅ removes what the person wrote and nothing of anyone else’s
+- ✅ hands the trip to the longest-standing member and unpins my announcement
+- ✅ keeps expense totals and splits, but not the name
+- ✅ blocked authors are filtered out; nothing changes when nobody is blocked
+
 ### `__tests__/flightSearch.test.ts` — 36 tests
 
 
@@ -295,6 +374,54 @@ physical phone before presenting.
 - ✅ it passes the flight rules: a day of slack each side, long-haul length allowed
 - ✅ flights are not checked for overlaps or walking time with the day’s plans
 - ✅ a flight into the trip misses the plans before it lands; a flight home misses the plans after it leaves
+
+### `__tests__/homeFeed.test.ts` — 25 tests
+
+
+**people I have blocked**
+- ✅ their messages, stories and hearts are gone from Home, and so are they from the story row
+- ✅ shared bills stay, with their name, because the trip still has to add up
+- ✅ nothing is copied when nobody is blocked
+
+**story people**
+- ✅ I come first, then new stories (latest first), then seen ones, then the rest by name
+- ✅ a story holds the last week, oldest first, and says whether any of it is new
+- ✅ my own story is never "new" to me
+- ✅ someone on two trips appears once, with posts from both
+- ✅ people who left, and posts Trip Burn has expired, are gone
+
+**activity**
+- ✅ what the crew did, newest first, and never my own
+- ✅ a heart on my story counts; a heart on someone else’s does not
+- ✅ stops at 30 days, leaves out the founding organizer and caps the list
+- ✅ the bell counts only what came after I last looked
+- ✅ last active is the latest thing anyone did
+
+**hearts**
+- ✅ turn on and off without touching the others
+- ✅ keep the newest 300, but always the trip
+- ✅ who loved it, ignoring people who left and broken records
+- ✅ reads like a sentence
+
+****
+- ✅ a story reply says what it answers, so it makes sense in the group chat
+- ✅ time ago
+
+**the ask bar**
+- ✅ nothing typed, nothing offered
+- ✅ a TikTok or Instagram link becomes an idea for the deck, and nothing else
+- ✅ an unsafe link says why instead of searching for it
+- ✅ my trips by name or place come first, then planning a new one
+- ✅ an invite code is offered first when it must be a code, second when it could be a city
+- ✅ needs letters to be a place
+
+### `__tests__/homeStore.test.ts` — 3 tests
+
+
+****
+- ✅ seen stories and the bell are remembered per account
+- ✅ marking what is already seen changes nothing, and the bell never goes back
+- ✅ keeps the newest 400 and survives broken storage
 
 ### `__tests__/importCore.test.ts` — 34 tests
 
@@ -396,6 +523,17 @@ physical phone before presenting.
 - ✅ cancelling an item opens a gap and suggests the best near-miss that fits
 - ✅ moving an item reports newly created conflicts
 
+### `__tests__/legal.test.ts` — 6 tests
+
+
+****
+- ✅ docs/privacy-policy.md matches the in-app text
+- ✅ docs/terms.md matches the in-app text
+- ✅ the policy names every outside service the code talks to, and gives a contact
+- ✅ the support page shows the same contact email
+- ✅ sign-up requires the terms, and both documents open signed in or out
+- ✅ a production build is refused while the contact email is a placeholder
+
 ### `__tests__/licenses.test.ts` — 3 tests
 
 
@@ -480,6 +618,14 @@ physical phone before presenting.
 - ✅ no UI-thread block calls a motion helper function
 - ✅ the motion file marks its UI-thread functions as worklets
 - ✅ no springs or bounces anywhere
+
+### `__tests__/onboarding.test.ts` — 3 tests
+
+
+**the intro is the first thing signed-out people see**
+- ✅ no fixed first screen, which would go stale after signing in or out
+- ✅ when the app opens signed out
+- ✅ after signing out, and signing in still goes to the tabs
 
 ### `__tests__/placePhotos.test.ts` — 15 tests
 
@@ -639,6 +785,15 @@ physical phone before presenting.
 - ✅ caps each trip and drops the oldest first
 - ✅ ignores malformed storage instead of crashing
 
+### `__tests__/site.test.ts` — 4 tests
+
+
+****
+- ✅ the website’s support page carries all of docs/support.md
+- ✅ the website’s privacy page carries all of docs/privacy-policy.md
+- ✅ the website’s terms page carries all of docs/terms.md
+- ✅ the reset email opens the site’s password page
+
 ### `__tests__/socialLinks.test.ts` — 8 tests
 
 
@@ -753,7 +908,7 @@ physical phone before presenting.
 - ✅ removing clears every piece; a missing or damaged entry reads as signed out
 - ✅ keys are made safe for secure storage
 
-### `__tests__/supabaseRls.test.ts` — 27 tests
+### `__tests__/supabaseRls.test.ts` — 28 tests
 
 
 **reading**
@@ -772,6 +927,7 @@ physical phone before presenting.
 - ✅ a stale organizer copy never drops someone who just joined
 - ✅ an organizer who leaves hands the trip to the member they made organizer
 - ✅ when the last person leaves, the trip and everything in it is deleted
+- ✅ I can save my own hearts, but not put them in someone else’s name
 - ✅ travelers can’t remove each other
 - ✅ the organizer removes someone marked as left
 
@@ -808,7 +964,7 @@ physical phone before presenting.
 - ✅ undefined fields are dropped and a missing stamp becomes 0
 - ✅ invites keep only the trip id
 
-### `__tests__/supabaseSync.test.ts` — 15 tests
+### `__tests__/supabaseSync.test.ts` — 18 tests
 
 
 **upload**
@@ -831,6 +987,11 @@ physical phone before presenting.
 - ✅ joinByCode loads the trip right away
 - ✅ transact retries on a stale updated_at
 - ✅ transact creates the document when it doesn’t exist yet
+
+**block list**
+- ✅ loads my blocks and forgets ones removed on another phone
+- ✅ trips still sync, and the phone keeps its list, when blocks can’t be read
+- ✅ a block is a row that names both people
 
 ### `__tests__/supabaseWiring.test.ts` — 5 tests
 
@@ -965,6 +1126,57 @@ physical phone before presenting.
 **leaving a screen mid-tips**
 - ✅ stops that screen’s tips without marking them seen, so they play next visit
 - ✅ leaves another screen’s running tips alone
+
+### `__tests__/tripCards.test.ts` — 30 tests
+
+
+**what each card counts**
+- ✅ my share, the crew’s total, and what I paid at the till
+- ✅ a card lists only the expenses it counts, so its rows add up to its total
+
+**the trip limit**
+- ✅ is the private daily cap times the days of the trip
+- ✅ counts everything spent on the trip, deposits paid ahead included
+- ✅ going over fills the bar and shows by how much
+- ✅ only my card has a limit: the crew never sees one
+- ✅ an empty trip and corrupt amounts stay finite
+
+**limit alerts**
+- ✅ speak up once, when an expense crosses 80 % or the limit itself
+
+**the back of each card**
+- ✅ mine: how it is going, and what is left for each day still to come
+- ✅ mine: before the trip, what was paid ahead stands in for a daily average
+- ✅ mine: no "left per day" without a limit, over it, or after the trip
+- ✅ crew: per person
+- ✅ paid: where that leaves me
+- ✅ nothing spent: zeros, never NaN
+
+**alert wording**
+- ✅ says where that leaves you
+- ✅ never prints an amount while amounts are hidden
+
+**trip clock**
+- ✅ 2027-06-01 → starts in 9 days
+- ✅ 2027-06-09 → starts tomorrow
+- ✅ 2027-06-10 → 5 days to go
+- ✅ 2027-06-13 → 2 days to go
+- ✅ 2027-06-14 → last day
+- ✅ 2027-06-15 → trip ended
+
+**the stack**
+- ✅ rotates to the card asked for, and wraps around
+
+**the limit slider**
+- ✅ stops on whole $5 steps and never leaves its ends
+- ✅ stretches to fit a bigger cap set earlier, so opening the sheet never lowers it
+
+**card finishes**
+- ✅ the light stage: every text on it reads at 4.5:1
+- ✅ the dark stage: every text on it reads at 4.5:1
+- ✅ titanium: lettering reads at 4.5:1 on every part of the metal
+- ✅ champagne: lettering reads at 4.5:1 on every part of the metal
+- ✅ graphite: lettering reads at 4.5:1 on every part of the metal
 
 ### `__tests__/validator.test.ts` — 8 tests
 

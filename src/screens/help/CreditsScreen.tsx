@@ -9,6 +9,13 @@ import { useTheme } from '@/theme/theme';
 /** In-app credits. The full list (every package and its license) is in docs/licenses.md. */
 const SECTIONS: { title: string; rows: [string, string][] }[] = [
   {
+    title: 'How Atlas was made',
+    rows: [
+      ['Built with AI help', 'Our team directed Atlas and used Claude Code by Anthropic to write and test most of its code and to draft its documents.'],
+      ['AI inside the app', 'Claude by Anthropic reads the links and bookings you choose to import. Atlas AI runs on your phone and is not a chatbot.'],
+    ],
+  },
+  {
     title: 'Artwork & type',
     rows: [
       ['Travel photography', 'Original AI-generated images made for this app — no stock photos'],
@@ -16,6 +23,15 @@ const SECTIONS: { title: string; rows: [string, string][] }[] = [
       ['Icons', 'Ionicons (MIT) via @expo/vector-icons'],
       ['Typefaces', 'Instrument Serif (titles) and Plus Jakarta Sans (text) — SIL Open Font License 1.1'],
       ['Activity art & emoji', 'System emoji on category gradients, drawn in code'],
+    ],
+  },
+  {
+    title: 'Maps, places & photos',
+    rows: [
+      ['Destination search', 'Photon by Komoot. Data © OpenStreetMap contributors, ODbL'],
+      ['Place photos & sights', 'Wikipedia and Wikimedia Commons, under each photo’s own free license'],
+      ['Shared links', 'TikTok and YouTube public oEmbed'],
+      ['Receipt scanning', 'Google ML Kit Text Recognition, on your phone'],
     ],
   },
   {
@@ -39,7 +55,7 @@ const SECTIONS: { title: string; rows: [string, string][] }[] = [
       ['TikTok', 'A trademark of ByteDance Ltd. Used only to name the share destination.'],
       ['WhatsApp', 'A trademark of WhatsApp LLC (Meta). Used only to name the share destination.'],
       ['X', 'A trademark of X Corp. Used only to name the share destination.'],
-      ['Google', 'Sign-in button follows Google’s branding guidance.'],
+      ['Google & Apple', 'Trademarks of Google LLC and Apple Inc. Used only to name their maps and phones.'],
     ],
   },
 ];

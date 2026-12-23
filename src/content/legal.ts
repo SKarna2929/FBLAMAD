@@ -42,7 +42,7 @@ export const PRIVACY: LegalDoc = {
           'Account: your email address, a password (stored only as a scrambled hash by our sign-in provider), and when you accepted our terms.',
           'Profile: your name, the avatar you design, travel style and pace. Any signed-in Atlas user could look up a profile; your email is never part of it.',
           'Trips: trip details, swipes, vetoes, plans, bookings you add (which can include addresses and confirmation codes), decisions, checklists, expenses and payments.',
-          'What you post: messages, and Story Board notes, check-ins and photos. A photo is shared as a small preview with the date it was taken; the original stays on your phone.',
+          'What you post: messages, Story Board notes, check-ins and photos, and the hearts you give. A photo is shared as a small preview with the date it was taken; the original stays on your phone.',
           'Needs: if you add needs such as a diet or accessibility need, they are shared with your trips under your name or, if you prefer, anonymously. Some needs can hint at health or religion, so adding them is always optional.',
           'Safety: people you block, and reports you send, including a copy of the message or post you reported.',
           'AI import count: how many imports you made each day, to enforce the daily limit.',

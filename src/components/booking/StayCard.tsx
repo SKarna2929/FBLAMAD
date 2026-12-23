@@ -11,7 +11,7 @@ import { brand, sand } from '@/theme/colors';
 import { covers } from '@/theme/images';
 import { useTheme } from '@/theme/theme';
 import { PressableScale } from '../PressableScale';
-import { PHOTO_SCRIM } from '../TripCard';
+import { PHOTO_SCRIM } from '../tripLook';
 import { SaveButton } from './SaveButton';
 
 export function stayCardLabel(listing: StayListing, nights: number): string {

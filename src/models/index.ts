@@ -80,6 +80,8 @@ export interface Member extends Doc {
   avatar: AvatarConfig;
   status: 'active' | 'left';
   joinedAt: number;
+  /** My hearts: 'trip' or a story's id → when. Kept on my own entry, which only I (or the organizer) can write. */
+  likes?: Record<string, number>;
 }
 
 /** invites/{code} → which trip a code opens. The code itself is the capability. */
