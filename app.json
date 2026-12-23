@@ -23,7 +23,10 @@
       "googleExpoClientId": "",
       "googleAndroidClientId": "",
       "googleWebClientId": "",
-      "metaAppId": ""
+      "metaAppId": "",
+      "eas": {
+        "projectId": "d5266ed9-4697-4b30-bd3f-79ceefcbcc8b"
+      }
     },
     "plugins": [
       "expo-image",
@@ -73,6 +76,7 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "owner": "nike05"
   }
 }
