@@ -32,7 +32,7 @@ export function veto(tripId: string, cardId: string, reason?: string, now = Date
   const uid = me().uid;
   const mine = myVetoes(tripId);
   if (mine.some((v) => v.cardId === cardId)) throw new ActionError('You already vetoed this one.');
-  const err = Validator.vetoLimit(mine.length);
+  const err = Validator.vetoLimit(mine.length) ?? Validator.clean(reason);
   if (err) throw new ActionError(err);
   const slot: 1 | 2 = mine.some((v) => v.slot === 1) ? 2 : 1;
   const id = `${uid}_${slot}`;

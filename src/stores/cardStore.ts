@@ -18,6 +18,8 @@ interface CardState extends CardPrefs {
   hydrate: () => Promise<void>;
   isFrozen: (uid: string, tripId: string) => boolean;
   setFrozen: (uid: string, tripId: string, on: boolean) => void;
+  /** Account deletion: unfreezes and drops this account's cards. */
+  forget: (uid: string) => Promise<void>;
   setHideAmounts: (on: boolean) => void;
   setLimitAlerts: (on: boolean) => void;
 }
@@ -29,7 +31,7 @@ export const useCardStore = create<CardState>((set, get) => {
   const save = (patch: Partial<CardPrefs>) => {
     set(patch);
     const { frozen, hideAmounts, limitAlerts } = get();
-    AsyncStorage.setItem(KEY, JSON.stringify({ frozen, hideAmounts, limitAlerts })).catch(() => undefined);
+    return AsyncStorage.setItem(KEY, JSON.stringify({ frozen, hideAmounts, limitAlerts })).catch(() => undefined);
   };
   return {
     frozen: [],
@@ -51,9 +53,10 @@ export const useCardStore = create<CardState>((set, get) => {
     isFrozen: (uid, tripId) => get().frozen.includes(keyFor(uid, tripId)),
     setFrozen: (uid, tripId, on) => {
       const others = get().frozen.filter((k) => k !== keyFor(uid, tripId));
-      save({ frozen: on ? [...others, keyFor(uid, tripId)] : others });
+      void save({ frozen: on ? [...others, keyFor(uid, tripId)] : others });
     },
-    setHideAmounts: (hideAmounts) => save({ hideAmounts }),
-    setLimitAlerts: (limitAlerts) => save({ limitAlerts }),
+    forget: (uid) => save({ frozen: get().frozen.filter((k) => !k.startsWith(`${uid}:`)) }),
+    setHideAmounts: (hideAmounts) => void save({ hideAmounts }),
+    setLimitAlerts: (limitAlerts) => void save({ limitAlerts }),
   };
 });

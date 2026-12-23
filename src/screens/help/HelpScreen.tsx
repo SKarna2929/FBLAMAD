@@ -69,6 +69,14 @@ const ITEMS: Item[] = [
     bubble: 'lilac',
   },
   {
+    keyword: 'Safety',
+    feature: 'Report, block and delete',
+    detail: 'Press and hold any message or Story Board post, or tap the three dots on a story, to report it or block its author. Blocking hides everything they post, and they aren’t told. You can delete your account and data at any time.',
+    where: 'Feed · Story Board · Profile → Blocked people · Delete account',
+    icon: 'shield-checkmark',
+    bubble: 'mint',
+  },
+  {
     keyword: 'Scheduling',
     feature: 'Itinerary that can’t be impossible',
     detail: 'Matched cards become ideas to schedule. The app blocks dates outside the trip, overlapping plans and impossible travel times, and shows the ripple effect of a cancellation.',
@@ -135,7 +143,7 @@ const ITEMS: Item[] = [
   {
     keyword: 'AI import',
     feature: 'Places from links, plans from bookings',
-    detail: 'Paste a link from TikTok, Instagram, YouTube or the web and Atlas works out the exact place, then asks before adding it to the deck. Paste a flight or hotel confirmation, or pick a screenshot or PDF, and it lands on the plan. Privacy: the link’s text or the confirmation is sent to an AI (Anthropic’s Claude) to be read once, and is not kept. Atlas saves only what you tick. Needs an online account; up to 30 imports a day.',
+    detail: 'Paste a link from TikTok, Instagram, YouTube or the web and Atlas works out the exact place, then asks before adding it to the deck. Paste a flight or hotel confirmation, or pick a screenshot or PDF, and it lands on the plan. Privacy: the link’s text or the confirmation is sent to an AI (Anthropic’s Claude) to be read, after you agree. Atlas doesn’t keep it and saves only what you tick. Needs an online account; up to 30 imports a day.',
     where: 'Plan → Deck → From a link · Plan → Schedule → Import a flight or hotel booking',
     icon: 'sparkles',
     bubble: 'cloud',

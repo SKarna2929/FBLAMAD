@@ -1,16 +1,53 @@
 # Test report
 
-Generated from `npm run test:report` on 2026-12-22.
+Generated from `npm run test:report` on 2026-12-23.
 All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (including Trip Copilot,
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**637 of 637 tests passed in 44 suites.**
+**704 of 704 tests passed in 51 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
 (`.github/workflows/ci.yml`). Unit tests cannot see device-only failures; run the demo script on a
 physical phone before presenting.
+
+### `__tests__/accountSafetyRls.test.ts` — 8 tests
+
+
+**delete_account**
+- ✅ removes everything personal, everywhere, and the sign-in
+- ✅ hands an organized trip to the longest-standing member, who can run it
+- ✅ also covers trips they left earlier
+- ✅ tokens can’t be used on trips you aren’t on, or to remove named needs; signed-out callers are refused; twice is fine
+
+**reports**
+- ✅ keep the server’s own copy, once per person, readable only by the reporter
+- ✅ only real content, on your own trips, by someone else, for a known reason
+- ✅ survive the message being deleted; lose their content when the author’s account goes
+
+****
+- ✅ blocks are private, your own, and never of yourself
+
+### `__tests__/accountService.test.ts` — 7 tests
+
+
+****
+- ✅ online: stops syncing, deletes on the server, wipes the phone, then signs out
+- ✅ forgets what I looked at on Home and my frozen cards, but not anyone else’s on this phone
+- ✅ if the server refuses, nothing is removed and syncing resumes
+- ✅ offline: says so and touches nothing
+- ✅ still signs out when clearing the phone fails
+- ✅ demo: cleans the shared trips instead of wiping other travelers’ data
+- ✅ blocking and demo reports
+
+### `__tests__/adminViewsRls.test.ts` — 3 tests
+
+
+****
+- ✅ shows names, dates and dollars
+- ✅ app users, signed in or not, can read none of it
+- ✅ an odd row leaves every view working
 
 ### `__tests__/aiImport.test.ts` — 32 tests
 
@@ -175,6 +212,40 @@ physical phone before presenting.
 - ✅ progress counts only this deck
 - ✅ two vetoes max
 
+### `__tests__/contentFilter.test.ts` — 29 tests
+
+
+****
+- ✅ stops "fuck this"
+- ✅ stops "You FUCKING idiot"
+- ✅ stops "sh1t"
+- ✅ stops "f.u.c.k you"
+- ✅ stops "f u c k"
+- ✅ stops "fuuuuck"
+- ✅ stops "what a b!tch"
+- ✅ stops "fück"
+- ✅ stops "fu​ck"
+- ✅ stops "kys"
+- ✅ stops "go kill yourself"
+- ✅ stops "asshole!"
+- ✅ stops "a$$hole"
+- ✅ allows "Meet in Scunthorpe"
+- ✅ allows "Essex and Sussex"
+- ✅ allows "cocktails at 7"
+- ✅ allows "Dick and Fanny"
+- ✅ allows "grape juice"
+- ✅ allows "class assessment"
+- ✅ allows "Shiitake ramen"
+- ✅ allows "spicy noodles"
+- ✅ allows "the Raptors game"
+- ✅ allows "Gate B12 at 14:05!"
+- ✅ allows "a b c d"
+- ✅ allows "寿司 🍣"
+- ✅ allows ""
+- ✅ allows null
+- ✅ every form that others can read uses it
+- ✅ an offensive name arriving from the server is not shown
+
 ### `__tests__/contrast.test.ts` — 23 tests
 
 
@@ -240,6 +311,15 @@ physical phone before presenting.
 - ✅ slots nudge around existing plans instead of giving up
 - ✅ early birds start earlier than night owls; each day gets a theme
 
+### `__tests__/eraseTraveler.test.ts` — 4 tests
+
+
+****
+- ✅ removes what the person wrote and nothing of anyone else’s
+- ✅ hands the trip to the longest-standing member and unpins my announcement
+- ✅ keeps expense totals and splits, but not the name
+- ✅ blocked authors are filtered out; nothing changes when nobody is blocked
+
 ### `__tests__/flightSearch.test.ts` — 36 tests
 
 
@@ -295,8 +375,13 @@ physical phone before presenting.
 - ✅ flights are not checked for overlaps or walking time with the day’s plans
 - ✅ a flight into the trip misses the plans before it lands; a flight home misses the plans after it leaves
 
-### `__tests__/homeFeed.test.ts` — 22 tests
+### `__tests__/homeFeed.test.ts` — 25 tests
 
+
+**people I have blocked**
+- ✅ their messages, stories and hearts are gone from Home, and so are they from the story row
+- ✅ shared bills stay, with their name, because the trip still has to add up
+- ✅ nothing is copied when nobody is blocked
 
 **story people**
 - ✅ I come first, then new stories (latest first), then seen ones, then the rest by name
@@ -437,6 +522,17 @@ physical phone before presenting.
 **ripple effect**
 - ✅ cancelling an item opens a gap and suggests the best near-miss that fits
 - ✅ moving an item reports newly created conflicts
+
+### `__tests__/legal.test.ts` — 6 tests
+
+
+****
+- ✅ docs/privacy-policy.md matches the in-app text
+- ✅ docs/terms.md matches the in-app text
+- ✅ the policy names every outside service the code talks to, and gives a contact
+- ✅ the support page shows the same contact email
+- ✅ sign-up requires the terms, and both documents open signed in or out
+- ✅ a production build is refused while the contact email is a placeholder
 
 ### `__tests__/licenses.test.ts` — 3 tests
 
@@ -681,6 +777,15 @@ physical phone before presenting.
 - ✅ caps each trip and drops the oldest first
 - ✅ ignores malformed storage instead of crashing
 
+### `__tests__/site.test.ts` — 4 tests
+
+
+****
+- ✅ the website’s support page carries all of docs/support.md
+- ✅ the website’s privacy page carries all of docs/privacy-policy.md
+- ✅ the website’s terms page carries all of docs/terms.md
+- ✅ the reset email opens the site’s password page
+
 ### `__tests__/socialLinks.test.ts` — 8 tests
 
 
@@ -851,7 +956,7 @@ physical phone before presenting.
 - ✅ undefined fields are dropped and a missing stamp becomes 0
 - ✅ invites keep only the trip id
 
-### `__tests__/supabaseSync.test.ts` — 15 tests
+### `__tests__/supabaseSync.test.ts` — 18 tests
 
 
 **upload**
@@ -874,6 +979,11 @@ physical phone before presenting.
 - ✅ joinByCode loads the trip right away
 - ✅ transact retries on a stale updated_at
 - ✅ transact creates the document when it doesn’t exist yet
+
+**block list**
+- ✅ loads my blocks and forgets ones removed on another phone
+- ✅ trips still sync, and the phone keeps its list, when blocks can’t be read
+- ✅ a block is a row that names both people
 
 ### `__tests__/supabaseWiring.test.ts` — 5 tests
 

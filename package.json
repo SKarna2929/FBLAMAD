@@ -10,7 +10,11 @@
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src __tests__",
-    "test:report": "node scripts/test-report.js"
+    "release:check": "node scripts/release-check.js",
+    "eas-build-pre-install": "node scripts/release-check.js --eas",
+    "test:report": "node scripts/test-report.js",
+    "site:build": "node site/build.js",
+    "site:deploy": "npm run site:build && netlify deploy --prod --no-build --dir site/dist --site 501af668-dab9-4030-9a02-6a3198a245fb"
   },
   "dependencies": {
     "@dicebear/avataaars": "^9.4.2",

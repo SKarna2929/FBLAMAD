@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import Animated from 'react-native-reanimated';
 
 import { AmbientBackground } from '@/components/AmbientBackground';
@@ -49,6 +50,8 @@ const COPY = [
   { title: 'Lock in your passport', subtitle: 'Last step — create the sign-in for your traveler.' },
 ];
 
+const MUST_AGREE = 'Please agree to the Terms of Use and Privacy Policy first.';
+
 const CTA = ['Looks good', 'That’s me', 'Next: passport', 'Create my passport'];
 
 export default function SignupScreen({ navigation }: RootScreenProps<'Signup'>) {
@@ -63,6 +66,7 @@ export default function SignupScreen({ navigation }: RootScreenProps<'Signup'>) 
   const [pace, setPace] = useState<TravelPace>('balanced');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [agreed, setAgreed] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [profile, setProfile] = useState<TravelerProfile | null>(null);
 
@@ -76,7 +80,7 @@ export default function SignupScreen({ navigation }: RootScreenProps<'Signup'>) 
 
   const nameError = Validator.displayName(name);
   const vibesError = Validator.vibes(vibes, VIBE_IDS);
-  const accountError = Validator.email(email) ?? Validator.password(password);
+  const accountError = Validator.email(email) ?? Validator.password(password) ?? (agreed ? null : MUST_AGREE);
   const stepError = [null, nameError, vibesError, accountError][step] ?? null;
 
   const go = useCallback(
@@ -209,6 +213,9 @@ export default function SignupScreen({ navigation }: RootScreenProps<'Signup'>) 
                       password={password}
                       onChangeEmail={setEmail}
                       onChangePassword={setPassword}
+                      agreed={agreed}
+                      onChangeAgreed={setAgreed}
+                      onOpen={(doc) => navigation.navigate(doc)}
                       showErrors={showErrors}
                       error={error}
                       demo={mode === 'demo'}
@@ -299,6 +306,9 @@ function AccountStep({
   password,
   onChangeEmail,
   onChangePassword,
+  agreed,
+  onChangeAgreed,
+  onOpen,
   showErrors,
   error,
   demo,
@@ -312,6 +322,9 @@ function AccountStep({
   password: string;
   onChangeEmail: (v: string) => void;
   onChangePassword: (v: string) => void;
+  agreed: boolean;
+  onChangeAgreed: (v: boolean) => void;
+  onOpen: (doc: 'Terms' | 'PrivacyPolicy') => void;
   showErrors: boolean;
   error: string | null;
   demo: boolean;
@@ -376,6 +389,28 @@ function AccountStep({
         hint="8+ characters with at least one letter and one number"
         footer={password.length > 0 ? <StrengthMeter strength={strength} /> : null}
       />
+
+      <Pressable
+        onPress={() => onChangeAgreed(!agreed)}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: agreed }}
+        aria-checked={agreed}
+        accessibilityLabel="I’m 13 or older and agree to the Terms of Use and Privacy Policy"
+        style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingVertical: 8 }}
+      >
+        <Animated.View key={agreed ? 'on' : 'off'} entering={settleIn(0, 200)}>
+          <Ionicons name={agreed ? 'checkbox' : 'square-outline'} size={26} color={agreed ? colors.accentText : showErrors ? colors.danger : colors.text} />
+        </Animated.View>
+        <Text style={[type.bodySm, { color: colors.text, flex: 1, marginLeft: 12 }]}>I’m 13 or older and agree to the Terms of Use, including no abusive or objectionable content, and the Privacy Policy.</Text>
+      </Pressable>
+      <View style={{ flexDirection: 'row', gap: 24, marginLeft: 38, marginBottom: 8 }}>
+        {([['Terms', 'Read the terms'], ['PrivacyPolicy', 'Privacy Policy']] as const).map(([doc, label]) => (
+          <Pressable key={doc} onPress={() => onOpen(doc)} accessibilityRole="link" hitSlop={8} style={{ paddingVertical: 8 }}>
+            <Text style={[type.label, { color: colors.text, textDecorationLine: 'underline' }]}>{label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      {showErrors && !agreed ? <InlineError message={MUST_AGREE} /> : null}
 
       {error ? <InlineError message={error} /> : null}
       {demo ? (

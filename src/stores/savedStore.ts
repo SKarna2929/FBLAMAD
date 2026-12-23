@@ -14,6 +14,7 @@ interface SavedState {
   hydrated: boolean;
   hydrate: () => Promise<void>;
   toggle: (item: SavedItem) => void;
+  clear: () => Promise<void>;
 }
 
 export const useSavedStore = create<SavedState>((set, get) => ({
@@ -27,6 +28,10 @@ export const useSavedStore = create<SavedState>((set, get) => ({
     } catch {
       set({ hydrated: true });
     }
+  },
+  clear: async () => {
+    set({ items: [] });
+    await AsyncStorage.removeItem(KEY);
   },
   toggle: (item) => {
     const items = toggleSaved(get().items, item);

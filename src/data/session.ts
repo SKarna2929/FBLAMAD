@@ -8,7 +8,7 @@ import { cacheNameFor } from './cacheName';
 import { DocStore } from './docStore';
 import { createSyncBackend } from './supabaseBackend';
 import { SupabaseSync } from './supabaseSync';
-import { openSqlitePersistence, Persistence } from './sqlitePersistence';
+import { deletePersistence, openSqlitePersistence, Persistence } from './sqlitePersistence';
 
 /**
  * Data session: opens the on-device database for the signed-in user and, in cloud mode,
@@ -104,6 +104,20 @@ export async function closeSession(): Promise<void> {
   s.stopNet();
   s.sync?.stop();
   await s.persistence.close();
+}
+
+/** Account deletion (online mode): forgets this person's database file, outbox included. */
+export async function destroySession(): Promise<void> {
+  const s = session;
+  if (!s) return;
+  session = null;
+  s.stopNet();
+  s.sync?.stop();
+  s.store.setHooks({});
+  useDataStore.setState({ store: null, uid: null, ready: false, pending: 0 });
+  await s.persistence.wipe();
+  await s.persistence.close();
+  await deletePersistence(cacheNameFor(s.sync ? 'cloud' : 'demo', s.uid));
 }
 
 export function getStore(): DocStore {

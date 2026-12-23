@@ -10,6 +10,7 @@ import { ValidatedInput } from '@/components/ValidatedInput';
 import type { BookingRow } from '@/logic/aiImport';
 import { formatDay } from '@/logic/dates';
 import type { RootScreenProps } from '@/navigation/types';
+import { ensureAiConsent } from '@/services/aiConsent';
 import { haptic } from '@/services/haptics';
 import { pickBookingPdf, pickBookingScreenshot } from '@/services/importPickers';
 import { aiImportAvailable, type BookingInput, importBooking } from '@/services/importService';
@@ -42,6 +43,7 @@ export default function ImportBookingScreen({ navigation, route }: RootScreenPro
     if (!data) return;
     setError(null);
     try {
+      if (!(await ensureAiConsent(data.uid))) return;
       const input = await getInput();
       if (!input) return;
       setPhase({ kind: 'reading' });
@@ -134,7 +136,7 @@ export default function ImportBookingScreen({ navigation, route }: RootScreenPro
                 </View>
               ) : null}
               <Text style={[type.caption, { color: colors.muted, marginTop: 20 }]}>
-                What you send is read once by an AI and not kept. Only the items you add are saved to the trip.
+                What you send is read by an AI (Anthropic’s Claude). Atlas doesn’t keep it; only the items you add are saved to the trip.
               </Text>
             </>
           )}

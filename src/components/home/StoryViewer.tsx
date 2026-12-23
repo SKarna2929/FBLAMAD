@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Avatar } from '@/components/Avatar';
+import { ContentActionsSheet } from '@/components/ContentActionsSheet';
 import { IconButton } from '@/components/IconButton';
 import { usePlacePhoto } from '@/components/PlacePhoto';
 import { useTourBlock } from '@/components/tour/useTourBlock';
@@ -17,6 +18,7 @@ import type { StoryItem } from '@/models';
 import { postMessage, toggleLike } from '@/services/feedService';
 import { haptic } from '@/services/haptics';
 import { errorMessage } from '@/services/me';
+import { isBlocked } from '@/services/safetyService';
 import { sand } from '@/theme/colors';
 import { useCalmMotion, useTheme } from '@/theme/theme';
 import { storyPhoto } from './StoryRow';
@@ -50,6 +52,8 @@ export function StoryViewer({ people, startUid, bundles, uid, now, onSeen, onClo
   const [held, setHeld] = useState(false);
   const [paused, setPaused] = useState(false);
   const [typing, setTyping] = useState(false);
+  /** The report and block menu. The story waits while it's open. */
+  const [menu, setMenu] = useState(false);
   const [reply, setReply] = useState('');
   /** What just happened. Said here because the app's toasts would show up behind this screen. */
   const [note, setNote] = useState('');
@@ -58,7 +62,7 @@ export function StoryViewer({ people, startUid, bundles, uid, now, onSeen, onClo
   const person = people[at.person];
   const post = person?.posts[at.post];
   const auto = !calm && !reader;
-  const running = auto && !held && !paused && !typing && reply === '';
+  const running = auto && !held && !paused && !typing && !menu && reply === '';
 
   const next = useCallback(() => {
     setReply('');
@@ -154,6 +158,7 @@ export function StoryViewer({ people, startUid, bundles, uid, now, onSeen, onClo
                   {[timeAgo(post.createdAt, now), bundle?.trip.name].filter(Boolean).join(' · ')}
                 </Text>
               </View>
+              {person.me ? null : <IconButton icon="ellipsis-horizontal" variant="glass" size={44} accessibilityLabel={`Report or block ${person.name}`} onPress={() => setMenu(true)} style={{ marginRight: auto ? 8 : 0 }} />}
               {auto ? <IconButton icon={paused ? 'play' : 'pause'} variant="glass" size={44} accessibilityLabel={paused ? 'Play' : 'Pause'} onPress={() => setPaused((p) => !p)} /> : null}
               <IconButton icon="close" variant="glass" size={44} accessibilityLabel="Close stories" onPress={onClose} style={{ marginLeft: 8 }} />
             </View>
@@ -201,6 +206,19 @@ export function StoryViewer({ people, startUid, bundles, uid, now, onSeen, onClo
             )}
           </View>
         </View>
+        {menu ? (
+          <ContentActionsSheet
+            target={{ tripId: post.tripId, coll: 'posts', id: post.id, authorUid: post.authorUid }}
+            noun="post"
+            authorName={person.name}
+            mine={false}
+            actions={[]}
+            onClose={() => {
+              setMenu(false);
+              if (isBlocked(post.authorUid)) onClose();
+            }}
+          />
+        ) : null}
       </KeyboardAvoidingView>
     </Modal>
   );

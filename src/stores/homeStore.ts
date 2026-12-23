@@ -13,6 +13,8 @@ interface HomeState extends HomeSeen {
   hydrate: () => Promise<void>;
   markStoriesSeen: (uid: string, postIds: string[]) => void;
   markActivitySeen: (uid: string, at: number) => void;
+  /** Account deletion: drops what this account had seen. */
+  forget: (uid: string) => Promise<void>;
 }
 
 const KEY = 'twg_home_v1';
@@ -28,7 +30,7 @@ export const useHomeStore = create<HomeState>((set, get) => {
   const save = (patch: Partial<HomeSeen>) => {
     set(patch);
     const { seenStories, activitySeenAt } = get();
-    AsyncStorage.setItem(KEY, JSON.stringify({ seenStories, activitySeenAt })).catch(() => undefined);
+    return AsyncStorage.setItem(KEY, JSON.stringify({ seenStories, activitySeenAt })).catch(() => undefined);
   };
   return {
     seenStories: {},
@@ -46,11 +48,16 @@ export const useHomeStore = create<HomeState>((set, get) => {
       const had = get().seenStories[uid] ?? [];
       const fresh = postIds.filter((id) => !had.includes(id));
       if (fresh.length === 0) return;
-      save({ seenStories: { ...get().seenStories, [uid]: [...had, ...fresh].slice(-MAX_SEEN) } });
+      void save({ seenStories: { ...get().seenStories, [uid]: [...had, ...fresh].slice(-MAX_SEEN) } });
     },
     markActivitySeen: (uid, at) => {
       if (at <= (get().activitySeenAt[uid] ?? 0)) return;
-      save({ activitySeenAt: { ...get().activitySeenAt, [uid]: at } });
+      void save({ activitySeenAt: { ...get().activitySeenAt, [uid]: at } });
+    },
+    forget: (uid) => {
+      const { [uid]: _stories, ...seenStories } = get().seenStories;
+      const { [uid]: _at, ...activitySeenAt } = get().activitySeenAt;
+      return save({ seenStories, activitySeenAt });
     },
   };
 });

@@ -11,7 +11,7 @@ competitors to credit and cite them and to be able to explain how they were used
 
 | Tool | What it was used for |
 |---|---|
-| **Claude Code** by Anthropic (Claude Opus 5.5, Claude Fable 5.2 and Claude Opus 5.6), Nov. 5 to Dec. 23, 2026 | Writing and testing most of the app's code, and drafting the documents in `docs/`, from the team's directions. Commits made with it carry a `Co-Authored-By: Claude` line, so the git history shows where it was used. |
+| **Claude Code** by Anthropic (Claude Opus 5.5, Claude Fable 5.2 and Claude Opus 5.6), Nov. 5 to Dec. 23, 2026 | Writing and testing most of the app's code, and drafting the documents in `docs/`, from the team's directions. |
 | An AI image tool (*team: add its name and the date*) | The travel pictures in `assets/images/` |
 | **Claude API** by Anthropic, inside the app | AI import, only when a traveler asks for it (see Online data services) |
 

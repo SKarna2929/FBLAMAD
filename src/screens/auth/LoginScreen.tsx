@@ -178,6 +178,9 @@ export default function LoginScreen({ navigation }: RootScreenProps<'Login'>) {
                   disabled={busy}
                   onPress={() => promptGoogle()}
                 />
+                <Text onPress={() => navigation.navigate('Terms')} accessibilityRole="link" style={[type.caption, { color: colors.subtle, textAlign: 'center', marginTop: 12 }]}>
+                  By continuing you agree to the Terms of Use and Privacy Policy.
+                </Text>
               </>
             ) : null}
 

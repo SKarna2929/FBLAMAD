@@ -37,7 +37,8 @@ export function EmptyState({ icon, title, message, action, children }: Props) {
   );
 }
 
-function GlowOrb({ icon }: { icon: keyof typeof Ionicons.glyphMap }) {
+/** The softly breathing icon orb. */
+export function GlowOrb({ icon, danger = false }: { icon: keyof typeof Ionicons.glyphMap; danger?: boolean }) {
   const { colors, shadows, isDark } = useTheme();
   const reduce = useCalmMotion();
   const pulse = useSharedValue(0);
@@ -54,7 +55,7 @@ function GlowOrb({ icon }: { icon: keyof typeof Ionicons.glyphMap }) {
 
   return (
     <View style={styles.orbWrap} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Animated.View style={[styles.halo, { backgroundColor: colors.accentSoft }, halo]} />
+      <Animated.View style={[styles.halo, { backgroundColor: danger ? colors.dangerSoft : colors.accentSoft }, halo]} />
       <View
         style={[
           styles.orb,
@@ -65,7 +66,7 @@ function GlowOrb({ icon }: { icon: keyof typeof Ionicons.glyphMap }) {
           },
         ]}
       >
-        <Ionicons name={icon} size={38} color={colors.accent} />
+        <Ionicons name={icon} size={38} color={danger ? colors.danger : colors.accent} />
       </View>
     </View>
   );

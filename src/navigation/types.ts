@@ -25,6 +25,8 @@ export type RootStackParamList = {
   Welcome: undefined;
   Signup: undefined;
   Login: undefined;
+  PrivacyPolicy: undefined;
+  Terms: undefined;
   Tabs: NavigatorScreenParams<TabParamList> | undefined;
   Help: undefined;
   EditAvatar: undefined;
@@ -32,6 +34,7 @@ export type RootStackParamList = {
   Needs: undefined;
   Preferences: undefined;
   Credits: undefined;
+  BlockedPeople: undefined;
   /** `place` starts the search with a place typed on Home. */
   CreateTrip: { place?: string } | undefined;
   JoinTrip: { code?: string } | undefined;

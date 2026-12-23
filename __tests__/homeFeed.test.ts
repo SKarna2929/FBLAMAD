@@ -3,6 +3,7 @@ import { DEFAULT_AVATAR } from '../src/logic/avatar';
 import {
   activityFeed,
   askOptions,
+  hideBlocked,
   lastActive,
   likersOf,
   lovedLine,
@@ -28,6 +29,35 @@ const post = (id: string, authorUid: string, createdAt: number, over: Partial<St
 const message = (id: string, authorUid: string, createdAt: number, text = 'hi'): Message => ({ id, tripId: 't', authorUid, text, createdAt, updatedAt: createdAt });
 const bundle = (over: Partial<TripBundle> = {}): TripBundle => ({
   trip: trip({ createdAt: NOW - 30 * DAY }), members: [member('a'), member('b'), member('c')], messages: [], posts: [], expenses: [], ...over,
+});
+
+describe('people I have blocked', () => {
+  const b = bundle({
+    members: [member('a'), member('b', { likes: { trip: NOW - HOUR, mine: NOW - HOUR } }), member('c')],
+    messages: [message('m1', 'b', NOW - HOUR), message('m2', 'c', NOW - 2 * HOUR)],
+    posts: [post('p1', 'b', NOW - HOUR), post('p2', 'c', NOW - 2 * HOUR), post('mine', 'a', NOW - 3 * HOUR)],
+    expenses: [expense('e1', 9000, 'b', ['a', 'b', 'c'], { createdAt: NOW - HOUR })],
+  });
+
+  test('their messages, stories and hearts are gone from Home, and so are they from the story row', () => {
+    const [seen] = hideBlocked([b], ['b']);
+    expect(seen.messages.map((m) => m.id)).toEqual(['m2']);
+    expect(seen.posts.map((p) => p.id)).toEqual(['p2', 'mine']);
+    expect(likersOf(seen.members, 'trip')).toEqual([]);
+    expect(storyPeople([seen], 'a', new Set(), NOW, ['b']).map((p) => p.uid)).toEqual(['a', 'c']);
+    expect(activityFeed([seen], 'a', NOW).filter((x) => x.uid === 'b').map((x) => x.kind)).toEqual(['expense']);
+  });
+
+  test('shared bills stay, with their name, because the trip still has to add up', () => {
+    const [seen] = hideBlocked([b], ['b']);
+    expect(seen.expenses).toBe(b.expenses);
+    expect(activityFeed([seen], 'a', NOW).find((x) => x.kind === 'expense')).toMatchObject({ name: 'Name b' });
+  });
+
+  test('nothing is copied when nobody is blocked', () => {
+    const all = [b];
+    expect(hideBlocked(all, [])).toBe(all);
+  });
 });
 
 describe('story people', () => {

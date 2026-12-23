@@ -1,5 +1,6 @@
 import type { AvatarConfig, Expense, Member, Message, SocialPlatform, StoryItem, Trip } from '@/models';
 import { parseImportUrl } from './aiImport';
+import { withoutBlocked } from './blocking';
 import { formatDay, isoFromEpoch } from './dates';
 import { isValidInviteCode, normalizeInviteCode } from './inviteCode';
 
@@ -16,6 +17,21 @@ export interface TripBundle {
   messages: Message[];
   posts: StoryItem[];
   expenses: Expense[];
+}
+
+/**
+ * Leaves out what people I've blocked wrote or loved. Their share of the bills stays, because the
+ * trip still has to add up. Returns the same array when nobody is blocked.
+ */
+export function hideBlocked(bundles: TripBundle[], blocked: readonly string[]): TripBundle[] {
+  if (blocked.length === 0) return bundles;
+  const people = blocked.map((id) => ({ id }));
+  return bundles.map((b) => ({
+    ...b,
+    members: b.members.map((m) => (blocked.includes(m.uid) ? { ...m, likes: undefined } : m)),
+    messages: withoutBlocked(b.messages, people),
+    posts: withoutBlocked(b.posts, people),
+  }));
 }
 
 const HOUR = 3_600_000;
@@ -58,13 +74,13 @@ export interface StoryPerson {
   me: boolean;
 }
 
-/** Everyone I travel with, once each: me, then new stories, then seen ones, then the rest. */
-export function storyPeople(bundles: TripBundle[], myUid: string, seen: ReadonlySet<string>, now: number): StoryPerson[] {
+/** Everyone I travel with and haven't blocked, once each: me, then new stories, then seen ones, then the rest. */
+export function storyPeople(bundles: TripBundle[], myUid: string, seen: ReadonlySet<string>, now: number, blocked: readonly string[] = []): StoryPerson[] {
   const people = new Map<string, { member: Member; tripId: string; posts: StoryItem[] }>();
   for (const { trip, members, posts } of bundles) {
     const live = posts.filter((p) => p.createdAt > now - STORY_DAYS * DAY && !(p.expireAtMs != null && p.expireAtMs <= now));
     for (const m of members) {
-      if (m.status !== 'active') continue;
+      if (m.status !== 'active' || blocked.includes(m.uid)) continue;
       const mine = live.filter((p) => p.authorUid === m.uid);
       const known = people.get(m.uid);
       if (!known) people.set(m.uid, { member: m, tripId: trip.id, posts: mine });

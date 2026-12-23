@@ -12,12 +12,12 @@ import type { TravelerProfile } from '@/models';
  * email), and only its owner can change it. Data read back from either source goes through
  * `parseProfile`, so a corrupt or tampered record can't crash the UI.
  */
-const cacheKey = (uid: string) => `twg_profile_v1_${uid}`;
+export const profileCacheKey = (uid: string) => `twg_profile_v1_${uid}`;
 
 export const profileService = {
   async loadCached(uid: string): Promise<TravelerProfile | null> {
     try {
-      const raw = await AsyncStorage.getItem(cacheKey(uid));
+      const raw = await AsyncStorage.getItem(profileCacheKey(uid));
       return raw ? parseProfile(JSON.parse(raw), uid) : null;
     } catch {
       return null;
@@ -37,7 +37,7 @@ export const profileService = {
   },
 
   async save(profile: TravelerProfile): Promise<void> {
-    await AsyncStorage.setItem(cacheKey(profile.uid), JSON.stringify(profile));
+    await AsyncStorage.setItem(profileCacheKey(profile.uid), JSON.stringify(profile));
     if (!isSupabaseConfigured) return;
     try {
       const data = {

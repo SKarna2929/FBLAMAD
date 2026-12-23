@@ -16,11 +16,14 @@ export type AuthMode = 'supabase' | 'demo';
 export interface AuthBackend {
   readonly mode: AuthMode;
   onAuthChange(cb: (user: AppUser | null) => void): () => void;
-  signUpEmail(email: string, password: string, displayName: string): Promise<AppUser>;
+  /** `termsVersion` records which terms the person accepted. */
+  signUpEmail(email: string, password: string, displayName: string, termsVersion: string): Promise<AppUser>;
   signInEmail(email: string, password: string): Promise<AppUser>;
   signInWithGoogleIdToken(idToken: string): Promise<AppUser>;
   sendPasswordReset(email: string): Promise<void>;
   signOut(): Promise<void>;
+  /** Deletes the account and its shared data. The caller clears the phone and then signs out. */
+  deleteAccount(needTokens: string[]): Promise<void>;
 }
 
 export const authService: AuthBackend = isSupabaseConfigured ? new SupabaseAuthService() : new LocalAuthService();

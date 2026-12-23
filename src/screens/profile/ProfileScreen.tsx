@@ -1,7 +1,8 @@
-import { Fragment, ReactNode } from 'react';
+import { Fragment, ReactNode, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Constants from 'expo-constants';
 import { Ionicons } from '@expo/vector-icons';
+import Animated from 'react-native-reanimated';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
@@ -9,14 +10,18 @@ import { TourTarget } from '@/components/tour/TourTarget';
 import { useScreenTips } from '@/components/tour/useScreenTips';
 import { Avatar } from '@/components/Avatar';
 import { Card } from '@/components/Card';
-import { LoadingView } from '@/components/EmptyState';
+import { GlowOrb, LoadingView } from '@/components/EmptyState';
 import { PressableScale } from '@/components/PressableScale';
 import { Screen, SectionTitle } from '@/components/Screen';
 import { paceFor, vibeFor } from '@/logic/vibes';
 import type { RootStackParamList } from '@/navigation/types';
+import { deleteAccount } from '@/services/accountService';
 import { confirmAction } from '@/services/dialog';
+import { errorMessage } from '@/services/me';
 import { useAuthStore } from '@/stores/authStore';
 import { useProfileStore } from '@/stores/profileStore';
+import { toast } from '@/stores/toastStore';
+import { riseIn, settleIn } from '@/theme/motion';
 import { useTheme } from '@/theme/theme';
 import { useMyTrips } from '@/viewmodels/useTrips';
 
@@ -36,7 +41,10 @@ export default function ProfileScreen() {
   const mode = useAuthStore((s) => s.mode);
   const signOut = useAuthStore((s) => s.signOut);
   const trips = useMyTrips();
+  const [deleting, setDeleting] = useState(false);
 
+  // Kept up until sign-out finishes, so nobody taps into an account that's half gone.
+  if (deleting) return <Farewell name={profile?.displayName} />;
   if (!profile) return <LoadingView label="Loading your profile…" />;
 
   const since = new Date(profile.createdAt);
@@ -52,6 +60,24 @@ export default function ProfileScreen() {
       'Sign out',
     );
     if (ok) await signOut();
+  };
+
+  const onDelete = async () => {
+    const ok = await confirmAction(
+      'Delete your account?',
+      `This can’t be undone. Your profile, messages, posts, swipes, vetoes and needs are deleted${mode === 'demo' ? '' : ' for everyone'}. Trips you organize go to another traveler; trips with only you are deleted. Shared expenses stay, without your name.`,
+      'Delete account',
+    );
+    if (!ok) return;
+    setDeleting(true);
+    try {
+      await deleteAccount();
+      toast('Your account is deleted.');
+    } catch (e) {
+      toast(errorMessage(e), { tone: 'error' });
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -113,6 +139,9 @@ export default function ProfileScreen() {
           { icon: 'contrast-outline', label: 'Display & accessibility', onPress: () => navigation.navigate('Preferences') },
           { icon: 'accessibility-outline', label: 'My needs', value: 'Private', onPress: () => navigation.navigate('Needs') },
           { icon: 'help-buoy-outline', label: 'Help & features', onPress: () => navigation.navigate('Help') },
+          { icon: 'ban-outline', label: 'Blocked people', onPress: () => navigation.navigate('BlockedPeople') },
+          { icon: 'shield-checkmark-outline', label: 'Privacy Policy', onPress: () => navigation.navigate('PrivacyPolicy') },
+          { icon: 'reader-outline', label: 'Terms of Use', onPress: () => navigation.navigate('Terms') },
           { icon: 'document-text-outline', label: 'Credits & licenses', onPress: () => navigation.navigate('Credits') },
         ]}
       />
@@ -123,6 +152,7 @@ export default function ProfileScreen() {
           { icon: 'mail-outline', label: 'Email', value: user?.email ?? '—' },
           { icon: mode === 'demo' ? 'phone-portrait-outline' : 'cloud-done-outline', label: 'Saved', value: mode === 'demo' ? 'On this phone (demo)' : 'Synced to the cloud' },
           { icon: 'log-out-outline', label: 'Sign out', onPress: onSignOut, danger: true },
+          { icon: 'trash-outline', label: 'Delete account', onPress: onDelete, danger: true },
         ]}
       />
 
@@ -131,6 +161,24 @@ export default function ProfileScreen() {
         {'\n'}Avatars: “Avataaars” by Pablo Stanley, via DiceBear
       </Text>
     </Screen>
+  );
+}
+
+/** Shown while the account is being deleted. */
+function Farewell({ name }: { name?: string }) {
+  const { colors, type } = useTheme();
+  return (
+    <View style={[styles.farewell, { backgroundColor: colors.bg }]} accessible accessibilityLiveRegion="polite" accessibilityLabel="Deleting your account">
+      <Animated.View entering={settleIn()}>
+        <GlowOrb icon="airplane-outline" />
+      </Animated.View>
+      <Animated.View entering={riseIn(120)}>
+        <Text style={[type.display, { color: colors.text, marginTop: 24, textAlign: 'center' }]}>Safe travels{name ? `,\n${name}` : ''}</Text>
+      </Animated.View>
+      <Animated.View entering={riseIn(220)}>
+        <Text style={[type.body, { color: colors.subtle, marginTop: 8, textAlign: 'center' }]}>Deleting your account…</Text>
+      </Animated.View>
+    </View>
   );
 }
 
@@ -205,6 +253,7 @@ function Row({ icon, label, value, onPress, danger }: RowProps) {
 }
 
 const styles = StyleSheet.create({
+  farewell: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   identity: { alignItems: 'center', marginTop: 32 },
   edit: { position: 'absolute', right: 0, bottom: 2, width: 36, height: 36, borderRadius: 18, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   stats: { flexDirection: 'row', alignItems: 'center' },

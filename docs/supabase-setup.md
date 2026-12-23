@@ -15,12 +15,22 @@ phones.
 | Join codes | Postgres | Only the organizer can list them. Joining goes through the database function `join_trip`, which adds **only you**, as a traveler. Nobody can join by editing the trip. |
 | Who does what | Postgres triggers | Only the organizer edits trip details, decisions and roles; you can change only your own swipes, vetoes, messages and needs. Leaving a trip is handled by the database (see `supabase/migrations`). |
 | Private budget caps, private needs notes | Your phone only (secure storage) | Never uploaded; there is no table for them. The group sees only the anonymous comfort-zone tier. |
+| Blocked people | Postgres | Only you can see or change your list; the other person is never told. |
+| Reports | Postgres | Made only through `report_content`, which stores the server's own copy of the content. You can see your own; the team reviews them in the dashboard (see `docs/app-store-review.md`). |
+| Deleting an account | `delete_account()` | Removes only the caller, in one transaction: their content, profile and sign-in. Trips are handed on; expense totals stay without a name. |
 | Story Board posts | Postgres | Deleted on the server by an hourly job once the trip's Trip Burn time is up. |
 
 The key in `app.json` is the project's **publishable** key. It is public by design: it identifies the
 project, and the rules above decide access. The project's **secret / service_role key must never go in
 the app or this repo**. The app ignores such a key (it stays in Demo mode), and a test fails if one appears in
 `src/`, `app.json` or `docs/`.
+
+## Reading the data in the dashboard
+
+The app's own tables hold ids and JSON. For the same data with names, dates and dollars, open
+**Table Editor**, click the schema menu (it says `public`) and pick **admin**: `people`, `trips`, `messages`,
+`expenses`, `reports` and more. They are read only, and app users can't reach them
+(`supabase/migrations/20261223010000_admin_views.sql`).
 
 ## One-time setup in the Supabase dashboard (owner)
 
@@ -30,9 +40,11 @@ the app or this repo**. The app ignores such a key (it stays in Demo mode), and 
    your own email service under Authentication → Emails → SMTP Settings first.)
 2. **Authentication → Sign In / Providers → Email → Minimum password length: 8.**
    This matches the app's own rule (8+ characters with a letter and a number).
-3. **Forgot password** emails come from the same built-in sender, so for testers they only arrive once
-   you add your own email service (Authentication → Emails → SMTP Settings). Until then, testers should
-   use a password they'll remember.
+3. **Forgot password** needs two settings:
+   - **Authentication → URL Configuration**: Site URL `https://atlastrips.netlify.app`, and
+     `https://atlastrips.netlify.app/reset` under Redirect URLs. That page (`site/reset.js`) is where people choose the new password.
+   - **Authentication → Emails → SMTP Settings**: the built-in sender only reaches the project's own team, so use the
+     Atlas Gmail account: host `smtp.gmail.com`, port `465`, and a Google **app password** (never the account's real password).
 4. Free projects **pause after about a week with no activity**. Before a presentation, open the
    project in the dashboard; if it says *Paused*, press **Restore** (takes a minute or two).
 

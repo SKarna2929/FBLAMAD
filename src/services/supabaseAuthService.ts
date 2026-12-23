@@ -4,6 +4,9 @@ import type { AuthBackend } from './authService';
 import { AuthError } from './authError';
 import { friendlySupabaseError, mapSupabaseUser, signUpOutcome } from './supabaseAuthMapping';
 
+/** Where the reset email's link opens (site/reset.js). Must be listed under Supabase → Auth → URL Configuration. */
+export const RESET_URL = 'https://atlastrips.netlify.app/reset';
+
 /**
  * Accounts on Supabase Auth. Passwords go only to Supabase over HTTPS, where they are stored
  * hashed; the app keeps just the session, in the phone's secure storage (see config/supabase.ts).
@@ -18,10 +21,10 @@ export class SupabaseAuthService implements AuthBackend {
     return () => data.subscription.unsubscribe();
   }
 
-  async signUpEmail(email: string, password: string, displayName: string): Promise<AppUser> {
+  async signUpEmail(email: string, password: string, displayName: string, termsVersion: string): Promise<AppUser> {
     const sb = getSupabase();
     const { data, error } = await sb.auth
-      .signUp({ email: email.trim(), password, options: { data: { display_name: displayName } } })
+      .signUp({ email: email.trim(), password, options: { data: { display_name: displayName, terms_version: termsVersion, terms_accepted_at: new Date().toISOString() } } })
       .catch((e: unknown) => ({ data: { user: null, session: null }, error: e }));
     if (error) throw new AuthError(friendlySupabaseError(error));
     const outcome = signUpOutcome(data);
@@ -57,9 +60,19 @@ export class SupabaseAuthService implements AuthBackend {
 
   async sendPasswordReset(email: string): Promise<void> {
     const { error } = await getSupabase()
-      .auth.resetPasswordForEmail(email.trim())
+      .auth.resetPasswordForEmail(email.trim(), { redirectTo: RESET_URL })
       .catch((e: unknown) => ({ error: e }));
     if (error) throw new AuthError(friendlySupabaseError(error));
+  }
+
+  async deleteAccount(needTokens: string[]): Promise<void> {
+    const { error } = await getSupabase()
+      .rpc('delete_account', { p_need_tokens: needTokens })
+      .then(
+        (r) => r,
+        (e: unknown) => ({ error: e }),
+      );
+    if (error) throw new AuthError('Your account wasn’t deleted. Check your connection and try again.');
   }
 
   async signOut(): Promise<void> {

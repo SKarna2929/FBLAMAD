@@ -70,7 +70,7 @@ export function addMemory(trip: Trip, draft: MemoryDraft, now = Date.now()): Sto
   if (draft.kind === 'note' && !caption) throw new ActionError('Write a note first.');
   if (draft.kind === 'checkin' && !place) throw new ActionError('Name the place you’re checking in to.');
   if (draft.kind === 'photo' && !draft.photo) throw new ActionError('Pick a photo first.');
-  const err = Validator.maxLen(caption, 280, 'Caption') ?? Validator.maxLen(place, 60, 'Place') ?? Validator.thumbSize(draft.photo?.thumbBase64);
+  const err = Validator.maxLen(caption, 280, 'Caption') ?? Validator.maxLen(place, 60, 'Place') ?? Validator.clean(caption) ?? Validator.clean(place) ?? Validator.thumbSize(draft.photo?.thumbBase64);
   if (err) throw new ActionError(err);
 
   const takenAt = draft.photo?.takenAt ?? now;

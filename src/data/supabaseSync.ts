@@ -32,6 +32,8 @@ export interface SyncBackend {
   remove(ref: RowRef): Promise<void>;
   fetchTrips(): Promise<Row[]>;
   fetchTripDocs(tripIds: string[]): Promise<Row[]>;
+  /** The people I've blocked. */
+  fetchBlocks(): Promise<Row[]>;
   getRow(ref: RowRef): Promise<Row | null>;
   /** Writes only if the row's updated_at still equals `expectedUpdatedAt`. */
   updateIf(ref: RowRef, row: Row, expectedUpdatedAt: number): Promise<boolean>;
@@ -192,6 +194,7 @@ export class SupabaseSync {
           }
         });
         this.trips = new Set(ids);
+        await this.loadBlocks(); // before messages and posts, so hidden ones never flash up
         await this.loadDocs(ids, true);
         this.lastSyncedAt = Date.now();
         this.lastError = null;
@@ -223,6 +226,29 @@ export class SupabaseSync {
           if (p === paths.trip(id) || seen.has(p) || this.keepsLocal(p) || !refFor(p)) continue;
           this.store.applyRemote(p, null);
         }
+      }
+    });
+  }
+
+  /** My block list. Its own failure never stops trips from syncing; the phone keeps its copy. */
+  private async loadBlocks(): Promise<void> {
+    if (!this.uid) return;
+    let rows: Row[];
+    try {
+      rows = await this.backend.fetchBlocks();
+    } catch {
+      return;
+    }
+    if (this.stopped) return;
+    const seen = new Set<string>();
+    this.store.batch(() => {
+      for (const r of rows) {
+        const { path, data } = fromRow('user_blocks', r);
+        seen.add(path);
+        this.store.applyRemote(path, data);
+      }
+      for (const p of this.store.paths(paths.blocks(this.uid!))) {
+        if (!seen.has(p) && !this.keepsLocal(p)) this.store.applyRemote(p, null);
       }
     });
   }
