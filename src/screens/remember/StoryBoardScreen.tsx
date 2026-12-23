@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { TourTarget } from '@/components/tour/TourTarget';
 import { useScreenTips } from '@/components/tour/useScreenTips';
 import { Avatar } from '@/components/Avatar';
+import { ContentActionsSheet } from '@/components/ContentActionsSheet';
 import { EmptyState } from '@/components/EmptyState';
 import { InlineError } from '@/components/InlineError';
 import { PrimaryButton } from '@/components/PrimaryButton';
@@ -17,10 +18,8 @@ import { groupStory } from '@/logic/storyBoard';
 import { burnCopy, burnStatus } from '@/logic/tripBurn';
 import type { StoryItem } from '@/models';
 import type { RootScreenProps } from '@/navigation/types';
-import { confirmAction } from '@/services/dialog';
-import { errorMessage } from '@/services/me';
+import { haptic } from '@/services/haptics';
 import { deleteMemory } from '@/services/storyService';
-import { toast } from '@/stores/toastStore';
 import { covers } from '@/theme/images';
 import { useTheme } from '@/theme/theme';
 import { nameOf, TripData, useTripData } from '@/viewmodels/useTripData';
@@ -78,19 +77,16 @@ function Tile({ post, data }: { post: StoryItem; data: TripData }) {
   const img = post.thumbBase64 ? { uri: `data:image/jpeg;base64,${post.thumbBase64}` } : post.coverKey ? covers[post.coverKey] : null;
   const label = `${post.kind === 'photo' ? 'Photo' : post.kind === 'checkin' ? 'Check-in' : 'Note'} by ${nameOf(data, post.authorUid)} at ${formatTime(clockOf(post.takenAt))}${post.placeName ? `, ${post.placeName}` : ''}. ${post.caption ?? ''}`;
 
-  const onLong = async () => {
-    if (!canDelete) return;
-    if (await confirmAction('Delete this memory?', 'It disappears for everyone.', 'Delete')) {
-      try {
-        deleteMemory(data.trip, post);
-      } catch (e) {
-        toast(errorMessage(e), { tone: 'error' });
-      }
-    }
+  const mine = post.authorUid === data.uid;
+  const [open, setOpen] = useState(false);
+  const onLong = () => {
+    haptic.select();
+    setOpen(true);
   };
 
   return (
-    <Pressable onLongPress={onLong} accessibilityRole="image" accessibilityLabel={label} accessibilityHint={canDelete ? 'Long press to delete' : undefined} style={{ width: post.kind === 'photo' ? '48%' : '100%', borderRadius: 20, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
+    <>
+    <Pressable onLongPress={onLong} accessibilityRole="image" accessibilityLabel={label} accessibilityHint={mine ? 'Long press for options' : 'Long press to report, block and more'} accessibilityActions={[{ name: 'longpress', label: 'Post options' }]} onAccessibilityAction={onLong} style={{ width: post.kind === 'photo' ? '48%' : '100%', borderRadius: 20, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
       {img ? <Image source={img} style={{ width: '100%', aspectRatio: 4 / 5 }} contentFit="cover" accessible={false} alt="" /> : null}
       <View style={{ padding: 12 }}>
         {post.kind === 'checkin' ? (
@@ -113,5 +109,16 @@ function Tile({ post, data }: { post: StoryItem; data: TripData }) {
         </View>
       </View>
     </Pressable>
+    {open ? (
+      <ContentActionsSheet
+        target={{ tripId: data.trip.id, coll: 'posts', id: post.id, authorUid: post.authorUid }}
+        noun="post"
+        authorName={nameOf(data, post.authorUid)}
+        mine={mine}
+        actions={canDelete ? [{ icon: 'trash-outline', label: 'Delete post', danger: true, confirm: 'It disappears for everyone.', onPress: () => deleteMemory(data.trip, post) }] : []}
+        onClose={() => setOpen(false)}
+      />
+    ) : null}
+    </>
   );
 }

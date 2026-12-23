@@ -45,6 +45,9 @@ class FakeBackend implements SyncBackend {
     if (this.gate) await this.gate;
     return snap;
   }
+  async fetchBlocks() {
+    return [...this.rows.values()].filter((r) => r.ref.table === 'user_blocks').map((r) => r.row);
+  }
   async getRow(ref: RowRef) {
     return this.rows.get(key(ref))?.row ?? null;
   }
@@ -280,5 +283,47 @@ describe('online-only operations', () => {
     const t = setup();
     const out = await t.sync.transact<Doc & { minTier: number }>('trips/t1/meta/comfort', (cur) => ({ id: 'comfort', minTier: cur ? 9 : 2, updatedAt: 7 }));
     expect(out!.minTier).toBe(2);
+  });
+});
+
+describe('block list', () => {
+  const block = (blocked: string) => ({ id: blocked, displayName: 'Bo', updatedAt: 1 }) as unknown as Doc;
+  const setup = () => {
+    const backend = new FakeBackend();
+    const store = new DocStore();
+    let n = 0;
+    const sync = new SupabaseSync(backend, store, () => undefined, () => undefined, () => `b${++n}`);
+    store.setHooks({ onLocalWrite: sync.record, isPending: sync.isPending });
+    return { backend, store, sync };
+  };
+  test('loads my blocks and forgets ones removed on another phone', async () => {
+    const { backend, store, sync } = setup();
+    backend.seed('blocks/me/people/x', block('x'));
+    store.hydrate([{ path: 'blocks/me/people/gone', data: block('gone') }]);
+    sync.start('me');
+    await flush();
+    await flush();
+    sync.stop();
+    expect(store.list('blocks/me/people')).toEqual([{ id: 'x', displayName: 'Bo', updatedAt: 1 }]);
+  });
+  test('trips still sync, and the phone keeps its list, when blocks can’t be read', async () => {
+    const { backend, store, sync } = setup();
+    backend.fetchBlocks = async () => {
+      throw new Error('no such table');
+    };
+    backend.seed('trips/t9', { id: 't9', updatedAt: 1, organizerUid: 'me', memberUids: ['me'] } as unknown as Doc);
+    store.hydrate([{ path: 'blocks/me/people/x', data: block('x') }]);
+    sync.start('me');
+    await flush();
+    await flush();
+    sync.stop();
+    expect(store.get('trips/t9')).toBeDefined();
+    expect(store.list('blocks/me/people')).toHaveLength(1);
+  });
+  test('a block is a row that names both people', () => {
+    const ref = refFor('blocks/me/people/x')!;
+    const row = toRow(ref, block('x'));
+    expect(row).toEqual({ blocker_uid: 'me', blocked_uid: 'x', blocked_name: 'Bo', updated_at: 1 });
+    expect(fromRow('user_blocks', row)).toEqual({ path: 'blocks/me/people/x', data: block('x') });
   });
 });

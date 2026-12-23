@@ -26,6 +26,8 @@ import EditAvatarScreen from '@/screens/profile/EditAvatarScreen';
 import EditVibesScreen from '@/screens/profile/EditVibesScreen';
 import NeedsScreen from '@/screens/profile/NeedsScreen';
 import PreferencesScreen from '@/screens/profile/PreferencesScreen';
+import { PrivacyPolicyScreen, TermsScreen } from '@/screens/legal/LegalScreens';
+import BlockedPeopleScreen from '@/screens/profile/BlockedPeopleScreen';
 import AddMemoryScreen from '@/screens/remember/AddMemoryScreen';
 import RecapScreen from '@/screens/remember/RecapScreen';
 import StoryBoardScreen from '@/screens/remember/StoryBoardScreen';
@@ -70,6 +72,7 @@ export function RootNavigator() {
           <Stack.Screen name="Tabs" component={TabNavigator} options={{ animation: 'fade' }} />
           <Stack.Screen name="Help" component={HelpScreen} />
           <Stack.Screen name="Credits" component={CreditsScreen} />
+          <Stack.Screen name="BlockedPeople" component={BlockedPeopleScreen} />
           <Stack.Screen name="Preferences" component={PreferencesScreen} />
           <Stack.Screen name="Needs" component={NeedsScreen} />
           <Stack.Screen name="EditAvatar" component={EditAvatarScreen} options={{ ...modal, gestureEnabled: false }} />
@@ -107,6 +110,9 @@ export function RootNavigator() {
           <Stack.Screen name="Login" component={LoginScreen} />
         </>
       )}
+      {/* Readable before signing up and from Profile. */}
+      <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} navigationKey={signedIn ? 'in' : 'out'} />
+      <Stack.Screen name="Terms" component={TermsScreen} navigationKey={signedIn ? 'in' : 'out'} />
     </Stack.Navigator>
   );
 }

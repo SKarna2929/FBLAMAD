@@ -28,6 +28,9 @@ export const paths = {
   comfort: (tripId: string) => `trips/${tripId}/meta/comfort`,
   invites: 'invites',
   invite: (code: string) => `invites/${code}`,
+  /** People I've blocked. Under my uid because demo travelers share one database. */
+  blocks: (uid: string) => `blocks/${uid}/people`,
+  block: (uid: string, blockedUid: string) => `blocks/${uid}/people/${blockedUid}`,
   /** Device-only documents (never synced). */
   local: (name: string) => `local/${name}`,
 };

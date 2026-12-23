@@ -113,6 +113,11 @@ export async function openSqlitePersistence(name: string): Promise<Persistence> 
   };
 }
 
+/** Removes a closed database file from the phone. */
+export async function deletePersistence(name: string): Promise<void> {
+  await SQLite.deleteDatabaseAsync(name);
+}
+
 async function migrate(db: SQLite.SQLiteDatabase): Promise<void> {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   const version = row?.user_version ?? 0;

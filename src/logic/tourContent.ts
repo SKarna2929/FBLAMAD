@@ -152,9 +152,9 @@ export const TIP_SETS: TipSet[] = [
   // ── Feed and booking ──────────────────────────────────────────────────
   {
     id: 'feed',
-    covers: ['Communication', 'Important information', 'Organization'],
+    covers: ['Communication', 'Important information', 'Organization', 'Safety'],
     steps: [
-      tip('feed.messages', 'Talk it through', 'Your trip’s chat. Everyone in the crew sees it.', 'feed'),
+      tip('feed.messages', 'Talk it through', 'Your trip’s chat. Everyone in the crew sees it. Press and hold a message to report it or block someone.', 'feed'),
       tip('feed.composer', 'Post an update', 'Write to the whole crew. Organizers can pin a message as the trip’s announcement.', 'feed'),
       tip('feed.pinned', 'Pinned news', 'The one announcement that matters stays pinned at the top.', 'feed'),
       tip('feed.checklist', 'The checklist', 'Packing and to-dos, ticked off together. The ring shows how ready the crew is.', 'checklist'),

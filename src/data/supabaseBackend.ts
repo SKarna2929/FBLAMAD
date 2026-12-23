@@ -19,6 +19,7 @@ const KEYS: Record<RowRef['table'], string> = {
   trip_docs: 'trip_id,coll,id',
   invites: 'code',
   profiles: 'uid',
+  user_blocks: 'blocker_uid,blocked_uid',
 };
 
 function keyOf(ref: RowRef): Record<string, string> {
@@ -31,6 +32,8 @@ function keyOf(ref: RowRef): Record<string, string> {
       return { code: ref.code };
     case 'profiles':
       return { uid: ref.uid };
+    case 'user_blocks':
+      return { blocker_uid: ref.blocker, blocked_uid: ref.blocked };
   }
 }
 
@@ -43,7 +46,9 @@ export function createSyncBackend(sb: SupabaseClient): SyncBackend {
   return {
     async upsert(ref, row) {
       // An invite code is created once and never changes hands, so a resend never overwrites.
-      const opts = ref.table === 'invites' ? { onConflict: KEYS.invites, ignoreDuplicates: true } : { onConflict: KEYS[ref.table] };
+      // A block is only ever added or removed, so the same goes for those.
+      const once = ref.table === 'invites' || ref.table === 'user_blocks';
+      const opts = once ? { onConflict: KEYS[ref.table], ignoreDuplicates: true } : { onConflict: KEYS[ref.table] };
       const { error } = await sb.from(ref.table).upsert(row, opts);
       if (error) fail(error);
     },
@@ -75,6 +80,12 @@ export function createSyncBackend(sb: SupabaseClient): SyncBackend {
         out.push(...rows);
         if (rows.length < PAGE) return out;
       }
+    },
+
+    async fetchBlocks() {
+      const { data, error } = await sb.from('user_blocks').select('*');
+      if (error) fail(error);
+      return (data ?? []) as Row[];
     },
 
     async getRow(ref) {

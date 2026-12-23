@@ -12,9 +12,10 @@ import { CATEGORY_INFO } from '@/data/catalog';
 import { parseImportUrl } from '@/logic/aiImport';
 import type { Category, SwipeCard, Trip } from '@/models';
 import { addImportedPlaceCards } from '@/services/deckService';
+import { ensureAiConsent } from '@/services/aiConsent';
 import { haptic } from '@/services/haptics';
 import { importLink, type LinkImport, type LocatedPlace } from '@/services/importService';
-import { errorMessage } from '@/services/me';
+import { errorMessage, me } from '@/services/me';
 import { Validator } from '@/services/validator';
 import { toast } from '@/stores/toastStore';
 import { useTheme } from '@/theme/theme';
@@ -63,6 +64,7 @@ export function LinkImportPanel({ trip, cards, initialUrl, header, onDone }: { t
       haptic.warn();
       return;
     }
+    if (!(await ensureAiConsent(me().uid))) return;
     setPhase({ kind: 'reading' });
     try {
       const result = await importLink(trip, parsed.url, cards);

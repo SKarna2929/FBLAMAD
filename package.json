@@ -10,6 +10,8 @@
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src __tests__",
+    "release:check": "node scripts/release-check.js",
+    "eas-build-pre-install": "node scripts/release-check.js --eas",
     "test:report": "node scripts/test-report.js"
   },
   "dependencies": {

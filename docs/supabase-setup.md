@@ -15,6 +15,9 @@ phones.
 | Join codes | Postgres | Only the organizer can list them. Joining goes through the database function `join_trip`, which adds **only you**, as a traveler. Nobody can join by editing the trip. |
 | Who does what | Postgres triggers | Only the organizer edits trip details, decisions and roles; you can change only your own swipes, vetoes, messages and needs. Leaving a trip is handled by the database (see `supabase/migrations`). |
 | Private budget caps, private needs notes | Your phone only (secure storage) | Never uploaded; there is no table for them. The group sees only the anonymous comfort-zone tier. |
+| Blocked people | Postgres | Only you can see or change your list; the other person is never told. |
+| Reports | Postgres | Made only through `report_content`, which stores the server's own copy of the content. You can see your own; the team reviews them in the dashboard (see `docs/app-store-review.md`). |
+| Deleting an account | `delete_account()` | Removes only the caller, in one transaction: their content, profile and sign-in. Trips are handed on; expense totals stay without a name. |
 | Story Board posts | Postgres | Deleted on the server by an hourly job once the trip's Trip Burn time is up. |
 
 The key in `app.json` is the project's **publishable** key. It is public by design: it identifies the

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import type {
+  BlockedPerson,
   ChecklistItem,
   ComfortZone,
   Decision,
@@ -19,6 +20,7 @@ import type {
 } from '@/models';
 import { useCollection, useDoc, useNow } from '@/data/hooks';
 import { paths, TripCollection } from '@/data/paths';
+import { withoutBlocked } from '@/logic/blocking';
 import { computeConsensus, ConsensusOutput } from '@/logic/consensus';
 import { isoFromEpoch } from '@/logic/dates';
 import { DecisionView, deriveDecisionState, respondedFor } from '@/logic/ghostPrevention';
@@ -43,6 +45,7 @@ export interface TripData {
   decisions: Decision[];
   expenses: Expense[];
   payments: Payment[];
+  /** Messages and posts from people I've blocked are already left out. */
   messages: Message[];
   checklist: ChecklistItem[];
   posts: StoryItem[];
@@ -70,6 +73,7 @@ export function useTripData(tripId: string | null): TripData | null {
   const checklist = useTripCollection<ChecklistItem>(tripId, 'checklist');
   const posts = useTripCollection<StoryItem>(tripId, 'posts');
   const needs = useTripCollection<PublishedNeeds>(tripId, 'needs');
+  const blocked = useCollection<BlockedPerson>(uid ? paths.blocks(uid) : null);
   const comfort = useDoc<ComfortZone>(tripId ? paths.comfort(tripId) : null);
   const today = isoFromEpoch(useNow(60_000));
 
@@ -94,13 +98,13 @@ export function useTripData(tripId: string | null): TripData | null {
       decisions,
       expenses: [...expenses].sort((a, b) => b.createdAt - a.createdAt),
       payments,
-      messages: [...messages].sort((a, b) => a.createdAt - b.createdAt),
+      messages: [...withoutBlocked(messages, blocked)].sort((a, b) => a.createdAt - b.createdAt),
       checklist,
-      posts,
+      posts: withoutBlocked(posts, blocked),
       needs,
       comfort,
     };
-  }, [trip, uid, membersAll, cards, swipes, vetoes, items, decisions, expenses, payments, messages, checklist, posts, needs, comfort, today]);
+  }, [trip, uid, membersAll, cards, swipes, vetoes, items, decisions, expenses, payments, messages, checklist, posts, needs, blocked, comfort, today]);
 }
 
 /** Display name for a uid ("You" for me). */

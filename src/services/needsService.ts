@@ -18,12 +18,13 @@ export interface NeedsSettings extends TravelerNeeds {
   shareName: boolean;
 }
 
-const settingsKey = (uid: string) => `needs.${uid.replace(/[^A-Za-z0-9_-]/g, '_')}`;
-const tokenKey = (uid: string, tripId: string) => `twg_needs_token_${uid}_${tripId}`;
+export const needsSettingsKey = (uid: string) => `needs.${uid.replace(/[^A-Za-z0-9_-]/g, '_')}`;
+export const needsTokenPrefix = (uid: string) => `twg_needs_token_${uid}_`;
+const tokenKey = (uid: string, tripId: string) => needsTokenPrefix(uid) + tripId;
 
 export async function loadNeeds(): Promise<NeedsSettings> {
   try {
-    const raw = await SecureStore.getItemAsync(settingsKey(me().uid));
+    const raw = await SecureStore.getItemAsync(needsSettingsKey(me().uid));
     if (raw) {
       const v = JSON.parse(raw) as Partial<NeedsSettings>;
       return { flags: sanitizeNeeds(v.flags), notes: typeof v.notes === 'string' ? v.notes.slice(0, 300) : undefined, shareName: v.shareName === true };
@@ -48,7 +49,7 @@ export async function saveNeeds(settings: NeedsSettings): Promise<void> {
   const user = me();
   const clean: NeedsSettings = { flags: sanitizeNeeds(settings.flags), notes: settings.notes?.slice(0, 300), shareName: settings.shareName };
   try {
-    await SecureStore.setItemAsync(settingsKey(user.uid), JSON.stringify(clean));
+    await SecureStore.setItemAsync(needsSettingsKey(user.uid), JSON.stringify(clean));
   } catch {
     // Keystore unavailable (web): needs still publish below, notes are simply not kept.
   }

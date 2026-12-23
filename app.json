@@ -59,7 +59,11 @@
     "icon": "./assets/icon.png",
     "ios": {
       "bundleIdentifier": "com.fbla.atlas",
+      "buildNumber": "1",
       "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
       "infoPlist": {
         "LSApplicationQueriesSchemes": [
           "instagram-stories",

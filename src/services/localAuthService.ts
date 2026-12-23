@@ -20,6 +20,7 @@ interface StoredAccount {
   salt: string;
   hash: string;
   createdAt: number;
+  termsVersion?: string;
 }
 
 type AccountMap = Record<string, StoredAccount>;
@@ -44,7 +45,7 @@ export class LocalAuthService implements AuthBackend {
     };
   }
 
-  async signUpEmail(email: string, password: string, displayName: string): Promise<AppUser> {
+  async signUpEmail(email: string, password: string, displayName: string, termsVersion: string): Promise<AppUser> {
     await this.ready;
     const key = normalize(email);
     const accounts = await readAccounts();
@@ -57,6 +58,7 @@ export class LocalAuthService implements AuthBackend {
       salt,
       hash: await hashPassword(password, salt),
       createdAt: Date.now(),
+      termsVersion,
     };
     accounts[key] = account;
     await AsyncStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
@@ -78,6 +80,16 @@ export class LocalAuthService implements AuthBackend {
 
   async sendPasswordReset(): Promise<void> {
     throw new AuthError('Demo accounts can’t reset passwords. Create a new traveler instead.');
+  }
+
+  /** Forgets the account on this device; the shared demo trips are cleaned up by accountService. */
+  async deleteAccount(): Promise<void> {
+    await this.ready;
+    const uid = this.current?.uid;
+    if (!uid) throw new AuthError('Sign in to delete your account.');
+    const accounts = await readAccounts();
+    const kept = Object.fromEntries(Object.entries(accounts).filter(([, a]) => a.uid !== uid));
+    await AsyncStorage.setItem(ACCOUNTS_KEY, JSON.stringify(kept));
   }
 
   async signOut(): Promise<void> {

@@ -66,3 +66,7 @@ export async function openSqlitePersistence(name: string): Promise<Persistence> 
   };
   return persistence;
 }
+
+export async function deletePersistence(name: string): Promise<void> {
+  (globalThis as { localStorage?: Storage }).localStorage?.removeItem(`twg:${name}`);
+}

@@ -10,6 +10,7 @@ import { TourTarget } from '@/components/tour/TourTarget';
 import { useScreenTips } from '@/components/tour/useScreenTips';
 import { AmbientBackground } from '@/components/AmbientBackground';
 import { Avatar } from '@/components/Avatar';
+import { type ContentAction, ContentActionsSheet } from '@/components/ContentActionsSheet';
 import { IconButton } from '@/components/IconButton';
 import { PressableScale } from '@/components/PressableScale';
 import { ProgressRing } from '@/components/ProgressRing';
@@ -20,7 +21,6 @@ import { addDays, clockOf, formatDay, formatTime, isoFromEpoch, weekday } from '
 import type { Message } from '@/models';
 import { useTabBarInset } from '@/navigation/FloatingTabBar';
 import type { RootStackParamList } from '@/navigation/types';
-import { confirmAction } from '@/services/dialog';
 import { deleteMessage, pinMessage, postMessage } from '@/services/feedService';
 import { haptic } from '@/services/haptics';
 import { errorMessage } from '@/services/me';
@@ -95,6 +95,7 @@ function Chat({ data }: { data: TripData }) {
   const scroll = useRef<ScrollViewInstance>(null);
   const [text, setText] = useState('');
   const [pin, setPin] = useState(false);
+  const [selected, setSelected] = useState<Message | null>(null);
   const [keyboard, setKeyboard] = useState(false);
   const pinned = data.trip.pinnedMessageId ? data.messages.find((m) => m.id === data.trip.pinnedMessageId) : undefined;
   const today = isoFromEpoch(useNow(60_000));
@@ -120,20 +121,19 @@ function Chat({ data }: { data: TripData }) {
     }
   };
 
-  const onLong = async (m: Message) => {
-    if (data.isOrganizer && m.id !== pinned?.id) {
-      if (await confirmAction('Pin this message?', 'It replaces the announcement at the top of the feed.', 'Pin')) pinMessage(data.trip, m.id);
-      return;
+  const actionsFor = (m: Message): ContentAction[] => {
+    const out: ContentAction[] = [];
+    if (data.isOrganizer) {
+      out.push(
+        m.id === pinned?.id
+          ? { icon: 'pin-outline', label: 'Unpin announcement', onPress: () => pinMessage(data.trip, null) }
+          : { icon: 'pin-outline', label: 'Pin as announcement', onPress: () => pinMessage(data.trip, m.id) },
+      );
     }
     if (m.authorUid === data.uid || data.isOrganizer) {
-      if (await confirmAction('Delete message?', 'It disappears for everyone.', 'Delete')) {
-        try {
-          deleteMessage(data.trip, m);
-        } catch (e) {
-          toast(errorMessage(e), { tone: 'error' });
-        }
-      }
+      out.push({ icon: 'trash-outline', label: 'Delete message', danger: true, confirm: 'It disappears for everyone.', onPress: () => deleteMessage(data.trip, m) });
     }
+    return out;
   };
 
   // Group consecutive messages by day.
@@ -189,7 +189,7 @@ function Chat({ data }: { data: TripData }) {
               {dayLabel(r.day, today)}
             </Text>
           ) : (
-            <Bubble key={r.m.id} m={r.m} data={data} first={r.first} last={r.last} onLong={() => onLong(r.m)} />
+            <Bubble key={r.m.id} m={r.m} data={data} first={r.first} last={r.last} onLong={() => { haptic.select(); setSelected(r.m); }} />
           ),
         )}
       </ScrollView>
@@ -215,6 +215,16 @@ function Chat({ data }: { data: TripData }) {
         <IconButton icon="arrow-up" accessibilityLabel="Send message" onPress={send} variant="accent" size={48} disabled={!text.trim()} />
       </View>
       </TourTarget>
+      {selected ? (
+        <ContentActionsSheet
+          target={{ tripId: data.trip.id, coll: 'messages', id: selected.id, authorUid: selected.authorUid }}
+          noun="message"
+          authorName={nameOf(data, selected.authorUid)}
+          mine={selected.authorUid === data.uid}
+          actions={actionsFor(selected)}
+          onClose={() => setSelected(null)}
+        />
+      ) : null}
     </KeyboardAvoidingView>
   );
 }
@@ -230,7 +240,9 @@ function Bubble({ m, data, first, last, onLong }: { m: Message; data: TripData; 
         onLongPress={onLong}
         accessibilityRole="text"
         accessibilityLabel={`${nameOf(data, m.authorUid)}, ${formatTime(clockOf(m.createdAt))}: ${m.text}`}
-        accessibilityHint={mine || data.isOrganizer ? 'Long press for options' : undefined}
+        accessibilityHint={mine ? 'Long press for options' : 'Long press to report, block and more'}
+        accessibilityActions={[{ name: 'longpress', label: 'Message options' }]}
+        onAccessibilityAction={onLong}
         style={{ maxWidth: '78%', marginHorizontal: 8 }}
       >
         {first && !mine ? <Text style={[type.caption, { color: colors.subtle, marginBottom: 4, marginLeft: 4 }]}>{nameOf(data, m.authorUid)}</Text> : null}

@@ -334,6 +334,16 @@ export interface StoryItem extends Doc {
   createdAt: number;
 }
 
+/* ───────────────────────────── Safety ───────────────────────────── */
+
+/** blocks/{my uid}/people/{their uid} — private to me; the other person is never told. */
+export interface BlockedPerson extends Doc {
+  /** Their name when I blocked them, so I can find them to unblock. */
+  displayName: string;
+}
+
+export type ReportReason = 'harassment' | 'hate' | 'sexual' | 'violence' | 'spam' | 'other';
+
 /* ───────────────────────────── Sync ───────────────────────────── */
 
 export interface SyncOp {

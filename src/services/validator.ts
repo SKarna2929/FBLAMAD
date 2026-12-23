@@ -11,6 +11,7 @@
 import type { ExpenseLine, ItineraryItem, Member, Trip, TripBurnPolicy } from '@/models';
 import { MAX_DAILY_CAP_CENTS } from '@/logic/comfortZone';
 import { addDays, diffDays, formatDay, isClockTime, isIsoDay, timeToMin } from '@/logic/dates';
+import { isObjectionable, OBJECTIONABLE } from '@/logic/contentFilter';
 import { isValidInviteCode, normalizeInviteCode } from '@/logic/inviteCode';
 import { parseSocialUrl } from '@/logic/linkIntake';
 import { checkPlacement, ScheduledItem } from '@/logic/schedule';
@@ -53,6 +54,11 @@ export const Validator = {
   maxLen(v: string | null | undefined, max: number, field = 'This field'): string | null {
     if (v != null && v.length > max) return `${field} must be ${max} characters or fewer.`;
     return null;
+  },
+
+  /** Words nobody should have to read (basic filter, see logic/contentFilter). */
+  clean(v: string | null | undefined): string | null {
+    return isObjectionable(v) ? OBJECTIONABLE : null;
   },
 
   email(v: string | null | undefined): string | null {
@@ -100,7 +106,7 @@ export const Validator = {
     if (s.length > NAME_MAX) return `Name must be ${NAME_MAX} characters or fewer.`;
     if (NAME_FORBIDDEN_RE.test(s)) return 'Use letters, spaces, apostrophes or hyphens only.';
     if (!/[^\s.'-]/.test(s)) return 'Name needs at least one letter.';
-    return null;
+    return Validator.clean(s);
   },
 
   /** Semantic rule: 1–3 unique vibes, all from the known catalog. */
@@ -115,13 +121,14 @@ export const Validator = {
   shortText(v: string | null | undefined, field = 'Title'): string | null {
     return (
       Validator.required(v, field) ??
-      Validator.maxLen(v, MAX_SHORT_TEXT, field)
+      Validator.maxLen(v, MAX_SHORT_TEXT, field) ??
+      Validator.clean(v)
     );
   },
 
   longText(v: string | null | undefined, field = 'Description'): string | null {
     if (!v || v.length === 0) return null; // optional
-    return Validator.maxLen(v, MAX_LONG_TEXT, field);
+    return Validator.maxLen(v, MAX_LONG_TEXT, field) ?? Validator.clean(v);
   },
 
   /** User-entered money. Checks format AND that the amount is > 0. */
@@ -160,7 +167,7 @@ export const Validator = {
     if (req) return req;
     const s = Validator.sanitize(v as string);
     if (s.length < 2) return 'Trip name must be at least 2 characters.';
-    return Validator.maxLen(s, 40, 'Trip name');
+    return Validator.maxLen(s, 40, 'Trip name') ?? Validator.clean(s);
   },
 
   destination(v: string | null | undefined): string | null {
@@ -317,7 +324,7 @@ export const Validator = {
   message(v: string | null | undefined): string | null {
     const s = Validator.sanitize(v ?? '');
     if (!s) return 'Write something first.';
-    return Validator.maxLen(s, MAX_MESSAGE, 'Message');
+    return Validator.maxLen(s, MAX_MESSAGE, 'Message') ?? Validator.clean(s);
   },
 
   burnPolicy(p: TripBurnPolicy): string | null {
