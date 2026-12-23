@@ -1,15 +1,15 @@
 import { ReactNode, useMemo } from 'react';
-import { ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import * as Clipboard from 'expo-clipboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TourTarget } from '@/components/tour/TourTarget';
 import { useScreenTips } from '@/components/tour/useScreenTips';
 import { TourScrollView } from '@/components/tour/TourScrollView';
 import { AvatarStack } from '@/components/AvatarStack';
+import { InviteCard } from '@/components/InviteCard';
 import { Card } from '@/components/Card';
 import { CardArt } from '@/components/CardArt';
 import { CountdownPill } from '@/components/CountdownPill';
@@ -22,14 +22,12 @@ import { PressableScale } from '@/components/PressableScale';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { ProgressRing } from '@/components/ProgressRing';
 import { SectionTitle } from '@/components/Screen';
-import { tripWhen } from '@/components/TripCard';
+import { tripWhen } from '@/components/tripLook';
 import { useNow } from '@/data/hooks';
 import { stretchLevel, TIERS } from '@/logic/comfortZone';
 import { deckProgress } from '@/logic/deckBuilder';
 import { clockOf, diffDays, formatDay, formatDuration, formatRange, formatTime, isoFromEpoch, minToTime, relativeDays, timeToMin } from '@/logic/dates';
 import { finishedSwipers } from '@/logic/consensus';
-import { formatInviteCode } from '@/logic/inviteCode';
-import { inviteMessage, type SocialTarget } from '@/logic/socialLinks';
 import { STAGE_ORDER, STAGES, tripDayNumber, tripLengthDays } from '@/logic/lifecycle';
 import { formatCents } from '@/logic/money';
 import { summaryText } from '@/logic/needs';
@@ -42,7 +40,6 @@ import type { RootScreenProps } from '@/navigation/types';
 import { confirmAction } from '@/services/dialog';
 import { haptic } from '@/services/haptics';
 import { errorMessage } from '@/services/me';
-import { shareToSocialApp } from '@/services/socialShareService';
 import { closeDeck } from '@/services/tripService';
 import { toast } from '@/stores/toastStore';
 import { PhotoFill, usePlacePhoto } from '@/components/PlacePhoto';
@@ -88,6 +85,8 @@ export default function TripOverviewScreen({ navigation, route }: RootScreenProp
               <IconButton icon="settings-outline" accessibilityLabel="Trip settings and members" onPress={() => navigation.navigate('TripSettings', { tripId: trip.id })} variant="glass" size={48} />
             </TourTarget>
           </View>
+          {/* One column pinned to the bottom, so the title moves up when the crew strip or the name needs more room. */}
+          <View style={styles.heroFoot}>
           <View style={styles.heroText}>
             <Text style={[type.label, { color: 'rgba(255,255,255,0.9)' }]} numberOfLines={1}>
               {trip.destination}
@@ -103,8 +102,7 @@ export default function TripOverviewScreen({ navigation, route }: RootScreenProp
             onPress={() => navigation.navigate('TripSettings', { tripId: trip.id })}
             scaleTo={0.98}
             accessibilityRole="button"
-            accessibilityLabel={`${members.length} travelers. Open members`}
-            style={styles.crewWrap}
+            accessibilityLabel={`${members.length} ${members.length === 1 ? 'traveler' : 'travelers'}. ${STAGES[stage].status}. ${tripWhen({ trip, stage, members })}. Open members`}
           >
             <GlassView tone="photo" intensity={30} style={styles.crew}>
               <AvatarStack avatars={members.map((m) => m.avatar)} size={36} max={2} borderColor="rgba(255,255,255,0.9)" />
@@ -113,15 +111,13 @@ export default function TripOverviewScreen({ navigation, route }: RootScreenProp
                   {members.length} {members.length === 1 ? 'traveler' : 'travelers'}
                 </Text>
                 <Text style={[type.caption, { color: 'rgba(255,255,255,0.78)', marginTop: 2 }]} numberOfLines={2}>
-                  {STAGES[stage].status} · {STAGES[stage].label} stage
+                  {STAGES[stage].status} · {tripWhen({ trip, stage, members })}
                 </Text>
               </View>
-              <View style={styles.when}>
-                <Ionicons name={STAGES[stage].icon} size={14} color="#fff" style={{ marginRight: 4 }} />
-                <Text style={[type.caption, { color: '#fff' }]}>{tripWhen({ trip, stage, members })}</Text>
-              </View>
+              <Ionicons name="chevron-forward" size={18} color="rgba(255,255,255,0.9)" />
             </GlassView>
           </PressableScale>
+          </View>
           {photo && typeof photo === 'object' ? <Text style={[type.micro, styles.credit]}>Photo: Wikimedia Commons</Text> : null}
         </View>
 
@@ -594,57 +590,6 @@ function DecisionRow({ entry, onPress }: { entry: DecisionEntry; onPress: () => 
   );
 }
 
-function InviteCard({ code, name }: { code: string; name: string }) {
-  const { colors, type, textScale } = useTheme();
-  const roomy = textScale <= 1.1;
-  const hint = 'Opens WhatsApp or X with the invite ready to send.';
-  const message = inviteMessage(name, formatInviteCode(code));
-  const share = () => {
-    void Share.share({ message });
-  };
-  const sendTo = async (target: SocialTarget) => {
-    try {
-      await shareToSocialApp(target, message, target === 'x' ? ['AtlasApp'] : []);
-      haptic.tap();
-    } catch (e) {
-      toast(errorMessage(e));
-    }
-  };
-  const copy = async () => {
-    await Clipboard.setStringAsync(code);
-    haptic.success();
-    toast('Invite code copied');
-  };
-  const copyAndShare = (
-    <>
-      <IconButton icon="copy-outline" accessibilityLabel="Copy invite code" onPress={copy} />
-      <View style={{ width: roomy ? 10 : 0 }} />
-      <IconButton icon="share-social-outline" accessibilityLabel="Share invite with any app (SMS, Instagram DM…)" onPress={share} variant="accent" />
-    </>
-  );
-  return (
-    <Card style={{ marginTop: 16 }}>
-      <View style={styles.row}>
-        <View style={{ flex: 1 }}>
-          <Text style={[type.overline, { color: colors.subtle }]}>Invite code</Text>
-          <Text accessibilityLabel={`Invite code ${code.split('').join(' ')}`} style={[type.display, { color: colors.text, letterSpacing: roomy ? 3 : 1, marginTop: 4 }]}>
-            {formatInviteCode(code)}
-          </Text>
-        </View>
-        {roomy ? copyAndShare : null}
-      </View>
-      {/* With large text the code gets the full width, and every button moves to one row beneath it. */}
-      <View style={[styles.row, { marginTop: 12, gap: 10 }]}>
-        {roomy ? null : copyAndShare}
-        <IconButton icon="logo-whatsapp" accessibilityLabel="Send the invite in WhatsApp" onPress={() => void sendTo('whatsapp')} />
-        <IconButton icon="logo-x" accessibilityLabel="Post the invite on X" onPress={() => void sendTo('x')} />
-        {roomy ? <Text style={[type.caption, { color: colors.subtle, flex: 1 }]}>{hint}</Text> : null}
-      </View>
-      {roomy ? null : <Text style={[type.caption, { color: colors.subtle, marginTop: 8 }]}>{hint}</Text>}
-    </Card>
-  );
-}
-
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   // Side by side when both fit on one line (wider phones); stacked full-width otherwise, so labels never wrap.
@@ -652,12 +597,11 @@ const styles = StyleSheet.create({
   stayIcon: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   stayGo: { minHeight: 40, paddingHorizontal: 16, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16 },
-  heroText: { position: 'absolute', left: 24, right: 24, bottom: 148 },
+  heroFoot: { position: 'absolute', left: 16, right: 16, bottom: 60 },
+  heroText: { paddingHorizontal: 8, marginBottom: 16 },
   caps: { textTransform: 'uppercase', marginTop: 2 },
-  crewWrap: { position: 'absolute', left: 16, right: 16, bottom: 48 },
   crew: { flexDirection: 'row', alignItems: 'center', padding: 12, borderRadius: 20, borderWidth: 1 },
-  when: { flexDirection: 'row', alignItems: 'center', minHeight: 36, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)' },
-  credit: { position: 'absolute', right: 16, bottom: 40, color: 'rgba(255,255,255,0.8)' },
+  credit: { position: 'absolute', right: 24, bottom: 38, color: 'rgba(255,255,255,0.8)' },
   sheet: { marginTop: -32, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: 24, paddingTop: 24 },
   plan: { width: 250, padding: 8, paddingBottom: 12, borderRadius: 28 },
   planGo: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },

@@ -1,6 +1,5 @@
 # Guided Tour and First-Visit Tips Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** After a first sign-up, run a 6-stop spotlight tour. After that, run 2–4 spotlight tips the first time each feature screen opens. Each tip dims the screen around the real element and plays a looping animated mini-demo, and every tip can be skipped.
 
@@ -16,7 +15,7 @@
 
 **Tech Stack:** Expo SDK 58, React Native 0.88, TypeScript strict, Reanimated (with `react-native-worklets`), react-native-svg, Zustand, AsyncStorage, Jest (`jest-expo`, `__tests__/**/*.test.ts` only).
 
-**Spec:** `docs/superpowers/specs/2026-12-15-guided-tour-design.md`
+**Spec:** `docs/specs/2026-12-15-guided-tour-design.md`
 
 ## Global Constraints
 

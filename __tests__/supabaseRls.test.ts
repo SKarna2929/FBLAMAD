@@ -127,6 +127,14 @@ describe('trips', () => {
     expect(Number((await h.admin('select count(*) n from trips'))[0].n)).toBe(0);
     expect(Number((await h.admin('select count(*) n from trip_docs'))[0].n)).toBe(0);
   });
+  test('I can save my own hearts, but not put them in someone else’s name', async () => {
+    await join(B);
+    await join(C);
+    await h.as(B, `update trip_docs set data = data || '{"likes":{"trip":5}}' where coll = 'members' and id = $1`, [B]);
+    await denied(h.as(B, `update trip_docs set data = data || '{"likes":{"trip":5}}' where coll = 'members' and id = $1`, [C]));
+    const likes = (uid: string) => h.as(A, `select data -> 'likes' as l from trip_docs where coll = 'members' and id = $1`, [uid]).then((r) => r[0].l);
+    expect([await likes(B), await likes(C)]).toEqual([{ trip: 5 }, null]);
+  });
   test('travelers can’t remove each other', async () => {
     await join(B);
     await join(C);

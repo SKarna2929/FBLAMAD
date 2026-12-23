@@ -25,7 +25,7 @@ export default function BlockedPeopleScreen() {
     <Screen>
       <TopBar title="Blocked people" />
       {blocked.length === 0 ? (
-        <EmptyState icon="shield-checkmark-outline" title="Nobody blocked" message="Press and hold a message or Story Board post to block its author." />
+        <EmptyState icon="shield-checkmark-outline" title="Nobody blocked" message="To block someone, press and hold their message or Story Board post, or tap the three dots on their story." />
       ) : (
         <>
           <Text style={[type.body, { color: colors.subtle, marginBottom: 16 }]}>You don’t see their messages or posts. They aren’t told.</Text>

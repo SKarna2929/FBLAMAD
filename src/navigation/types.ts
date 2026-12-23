@@ -35,7 +35,8 @@ export type RootStackParamList = {
   Preferences: undefined;
   Credits: undefined;
   BlockedPeople: undefined;
-  CreateTrip: undefined;
+  /** `place` starts the search with a place typed on Home. */
+  CreateTrip: { place?: string } | undefined;
   JoinTrip: { code?: string } | undefined;
   TripOverview: { tripId: string };
   TripSettings: { tripId: string };

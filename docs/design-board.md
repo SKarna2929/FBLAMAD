@@ -7,6 +7,9 @@ screen is built from, and the shared components. It is kept in step with the cod
 captured from the running app (`npm run web`, 390 × 844, the iPhone 14 size, demo data), and the tokens
 are copied from `src/theme`.
 
+The board was made on December 14, 2026, before the app was renamed Atlas, so the file still has the old name. Home and
+Budget were redesigned on December 22; the app is the current design for those two screens.
+
 The file sits in the team's Figma workspace. Open it with an account that has access, or show it from a
 laptop during the presentation.
 
@@ -58,7 +61,7 @@ text styles above:
 | IconButton | surface, accent, photo | `src/components/IconButton.tsx` |
 | CountdownPill | open, warning, autoOptOut, locked | `src/components/CountdownPill.tsx` |
 | Card | surface, raised, sunken | `src/components/Card.tsx` |
-| TripCard | taken from the Home capture | `src/components/TripCard.tsx` |
+| TripCard | taken from the Home capture | `src/components/TripCard.tsx` (since replaced by `src/components/home/TripPost.tsx`) |
 
 An **In use** example puts instances together the way the Trip page shows an open decision.
 

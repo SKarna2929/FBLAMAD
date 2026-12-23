@@ -85,7 +85,7 @@ export function Chip({ label, selected = false, onPress, emoji, icon, size = 'md
           </Animated.View>
         </View>
       ) : null}
-      <Animated.Text style={[size === 'sm' ? type.caption : type.label, ink]} numberOfLines={2}>
+      <Animated.Text style={[size === 'sm' ? type.caption : type.label, styles.label, ink]} numberOfLines={2}>
         {label}
       </Animated.Text>
     </PressableScale>
@@ -96,4 +96,5 @@ const styles = StyleSheet.create({
   base: { flexDirection: 'row', alignItems: 'center', borderRadius: 999 },
   fill: { borderRadius: 999 },
   lead: { marginRight: 8 },
+  label: { flexShrink: 1 },
 });
