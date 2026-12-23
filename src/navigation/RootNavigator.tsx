@@ -35,7 +35,6 @@ import CreateTripScreen from '@/screens/trips/CreateTripScreen';
 import JoinTripScreen from '@/screens/trips/JoinTripScreen';
 import TripOverviewScreen from '@/screens/trips/TripOverviewScreen';
 import TripSettingsScreen from '@/screens/trips/TripSettingsScreen';
-import { useAppStore } from '@/stores/appStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useCalmMotion, useTheme } from '@/theme/theme';
 import BookScreen from './BookingNavigator';
@@ -47,12 +46,14 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 /**
  * Auth-aware root. Swapping screen groups (rather than navigating) means signed-out
  * users can never "back" into the app and signed-in users never see the auth screens.
+ *
+ * Each group opens on its first screen, so signed-out people always start at the intro. Don't use
+ * initialRouteName: the navigator reads it only once, at launch, not again after signing in or out.
  */
 export function RootNavigator() {
   const { colors } = useTheme();
   const user = useAuthStore((s) => s.user);
   const deferEntry = useAuthStore((s) => s.deferEntry);
-  const onboardingSeen = useAppStore((s) => s.onboardingSeen);
   const signedIn = !!user && !deferEntry;
   // With Reduce motion (the phone's, the app's, or Easy mode) screens fade instead of sliding.
   const calm = useCalmMotion();
@@ -60,7 +61,6 @@ export function RootNavigator() {
 
   return (
     <Stack.Navigator
-      initialRouteName={signedIn ? 'Tabs' : onboardingSeen ? 'Welcome' : 'Onboarding'}
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: colors.bg },
