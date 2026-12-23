@@ -14,7 +14,7 @@ Atlas is a group trip planner made by a student team. This page says what the ap
 - Safety: people you block, and reports you send, including a copy of the message or post you reported.
 - AI import count: how many imports you made each day, to enforce the daily limit.
 
-Members of a trip can see what is in that trip. Blocks are private to you.
+Members of a trip can see what is in that trip. Other people never see who you’ve blocked. The small team that runs Atlas can also see stored data, such as names, trips and messages, and looks at it only to run the app, fix problems and review reports.
 
 ## What stays on your phone
 

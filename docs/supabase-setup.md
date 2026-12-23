@@ -25,6 +25,13 @@ project, and the rules above decide access. The project's **secret / service_rol
 the app or this repo**. The app ignores such a key (it stays in Demo mode), and a test fails if one appears in
 `src/`, `app.json` or `docs/`.
 
+## Reading the data in the dashboard
+
+The app's own tables hold ids and JSON. For the same data with names, dates and dollars, open
+**Table Editor**, click the schema menu (it says `public`) and pick **admin**: `people`, `trips`, `messages`,
+`expenses`, `reports` and more. They are read only, and app users can't reach them
+(`supabase/migrations/20261223010000_admin_views.sql`).
+
 ## One-time setup in the Supabase dashboard (owner)
 
 1. **Authentication → Sign In / Providers → Email → turn off "Confirm email"**, then Save.

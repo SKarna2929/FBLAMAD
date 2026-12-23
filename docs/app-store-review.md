@@ -20,13 +20,12 @@ The terms promise a review **within 24 hours**, and nothing sends an alert yet, 
 In the Supabase dashboard → SQL Editor:
 
 ```sql
-select id, created_at, reason, details, coll, trip_id, content_id, author_uid, snapshot ->> 'text' as message, snapshot ->> 'caption' as caption
-from content_reports where status = 'open' order by created_at;
+select * from admin.reports where status = 'open';
 ```
 
 - Remove the content: `delete from trip_docs where trip_id = '…' and coll = '…' and id = '…';`
 - Close an account: Authentication → Users → the author → Ban user.
-- Finish: `update content_reports set status = 'actioned' where id = '…';` (or `'dismissed'`)
+- Finish: `update content_reports set status = 'actioned' where id = '…';` (its `report_id`) (or `'dismissed'`)
 
 ## App Privacy answers in App Store Connect
 

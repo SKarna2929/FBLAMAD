@@ -31,7 +31,7 @@ export const PRIVACY: LegalDoc = {
     'Atlas is a group trip planner made by a student team. This page says what the app collects, where it goes and how to delete it. We don’t sell your data, show ads, or use analytics or tracking tools.',
   glance: [
     { icon: 'eye-off-outline', text: 'No ads or tracking' },
-    { icon: 'people-outline', text: 'Trips seen only by their crew' },
+    { icon: 'people-outline', text: 'Trips shared only with your crew' },
     { icon: 'trash-outline', text: 'Delete it all anytime' },
   ],
   sections: [
@@ -47,7 +47,7 @@ export const PRIVACY: LegalDoc = {
           'Safety: people you block, and reports you send, including a copy of the message or post you reported.',
           'AI import count: how many imports you made each day, to enforce the daily limit.',
         ],
-        'Members of a trip can see what is in that trip. Blocks are private to you.',
+        'Members of a trip can see what is in that trip. Other people never see who you’ve blocked. The small team that runs Atlas can also see stored data, such as names, trips and messages, and looks at it only to run the app, fix problems and review reports.',
       ],
     },
     {
