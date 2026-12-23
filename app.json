@@ -31,7 +31,12 @@
     "plugins": [
       "expo-image",
       "expo-sqlite",
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       "expo-sharing",
       [
         "expo-splash-screen",
@@ -45,15 +50,17 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Atlas uses the camera only to scan a bill’s QR code and to take trip photos you choose to share.",
-          "recordAudioAndroid": false
+          "cameraPermission": "Atlas uses the camera to scan a bill’s QR code, read a receipt you photograph, and take trip photos you choose to share.",
+          "recordAudioAndroid": false,
+          "microphonePermission": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choose trip photos to add to your crew’s Story Board.",
-          "cameraPermission": "Take trip photos for your crew’s Story Board."
+          "photosPermission": "Choose trip photos to share with your crew, or a photo of a receipt or booking to read.",
+          "cameraPermission": "Atlas uses the camera to scan a bill’s QR code, read a receipt you photograph, and take trip photos you choose to share.",
+          "microphonePermission": false
         }
       ],
       "expo-status-bar",
