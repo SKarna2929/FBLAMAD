@@ -35,16 +35,16 @@ model: it is a scoring and planning algorithm in `src/logic/copilot.ts`.
 
 | Service | Used for | License / terms |
 |---|---|---|
+| Supabase | Accounts, the database and live updates | Supabase Terms of Service; stores what the privacy policy lists |
+| Netlify (`atlastrips.netlify.app`) | The public support, privacy, terms and password-reset pages | Netlify Terms of Service |
 | Photon by Komoot (`photon.komoot.io`) | Destination search autocomplete | Free public API; data © OpenStreetMap contributors, Open Database License (ODbL). Attribution is shown under the search results. |
 | Wikipedia / Wikimedia Commons (`en.wikipedia.org`) | Place photos and famous sights near a destination | Text CC BY-SA 4.0; images under their individual free licenses (mostly CC BY-SA). The app credits “Photo: Wikimedia Commons” wherever these photos appear (search results, trip covers, swipe cards). |
-
 | Anthropic Claude API (`claude-opus-5-5`), called from the `import-ai` Supabase Edge Function | AI import: finding the place in a shared link, and the flights and stays in a pasted confirmation | Anthropic Commercial Terms. Called only when a signed-in user taps Find the place or imports a booking; the link's public text and cover image, or the confirmation, are sent once and not stored by Atlas. The API key lives only in the Edge Function's secrets. |
 | TikTok and YouTube oEmbed (`www.tiktok.com/oembed`, `www.youtube.com/oembed`) | Reading a shared post's caption, author and cover image for AI import | The platforms' public oEmbed endpoints; called from the Edge Function, never from the phone. |
-
 | Apple Maps (iOS) / Google Maps (Android) via `react-native-maps` | The map on the stay search screen | Map tiles and data © Apple / Google and their data providers; the map shows its own legal attribution. Only the map's position is sent, never trip or user data. |
 
-Apart from AI import (above), only what the user types into the destination search (and the chosen place's coordinates) is sent to these
-services. No account, name, trip or location data is ever sent.
+Apart from Supabase, Netlify and AI import (above), only what the user types into the destination search (and the chosen place's coordinates) is sent to these
+services. They get no account, name, trip or location data.
 
 ## Trademarks
 
