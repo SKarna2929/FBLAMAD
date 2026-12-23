@@ -5,7 +5,7 @@ All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (incl
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**704 of 704 tests passed in 51 suites.**
+**707 of 707 tests passed in 52 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
@@ -618,6 +618,14 @@ physical phone before presenting.
 - ✅ no UI-thread block calls a motion helper function
 - ✅ the motion file marks its UI-thread functions as worklets
 - ✅ no springs or bounces anywhere
+
+### `__tests__/onboarding.test.ts` — 3 tests
+
+
+**the intro is the first thing signed-out people see**
+- ✅ no fixed first screen, which would go stale after signing in or out
+- ✅ when the app opens signed out
+- ✅ after signing out, and signing in still goes to the tabs
 
 ### `__tests__/placePhotos.test.ts` — 15 tests
 

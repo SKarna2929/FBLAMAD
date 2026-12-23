@@ -25,7 +25,6 @@ import { PressableScale } from '@/components/PressableScale';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { CREW_PRESETS } from '@/logic/avatar';
 import type { RootScreenProps } from '@/navigation/types';
-import { useAppStore } from '@/stores/appStore';
 import { brand, sunrise } from '@/theme/colors';
 import { images } from '@/theme/images';
 import { riseIn } from '@/theme/motion';
@@ -46,7 +45,6 @@ export default function OnboardingScreen({ navigation }: RootScreenProps<'Onboar
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { type } = useTheme();
-  const completeOnboarding = useAppStore((s) => s.completeOnboarding);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const scrollX = useSharedValue(0);
   const [index, setIndex] = useState(0);
@@ -100,7 +98,6 @@ export default function OnboardingScreen({ navigation }: RootScreenProps<'Onboar
   );
 
   const finish = () => {
-    completeOnboarding();
     navigation.replace('Welcome');
   };
 

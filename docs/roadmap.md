@@ -24,7 +24,7 @@ Sizing: S ≈ a weekend, M ≈ two weeks of evenings, L ≈ a month. Phases 3, 5
 ## Status — December 23, 2026
 
 **Every MUST and SHOULD feature is built**, and the app now does more than this plan asked for. All checks pass:
-704 tests in 51 suites, strict typecheck and lint, and the Android production bundle builds.
+707 tests in 52 suites, strict typecheck and lint, and the Android production bundle builds.
 
 | Date (2026) | Delivered |
 |---|---|
@@ -36,7 +36,7 @@ Sizing: S ≈ a weekend, M ≈ two weeks of evenings, L ≈ a month. Phases 3, 5
 | Dec 17 | Supabase accounts, row level security and sync replace Firebase; no made-up data in the app |
 | Dec 18 | Accurate place photos, splash, renamed Atlas, official logo, AI import; PRs #3–#12 merged |
 | Dec 22 | Budget trip cards; Home as a small private social feed (637 tests) |
-| Dec 23 | Account deletion, reporting and blocking, privacy policy and terms, support website, password reset; blocking extended to Home and stories; sources and AI use credited (704 tests) |
+| Dec 23 | Account deletion, reporting and blocking, privacy policy and terms, support website, password reset; blocking extended to Home and stories; sources and AI use credited (707 tests) |
 
 Left for the team: build the standalone APK, run the two-phone test, add the AI import key, and rehearse.
 The rest of this page is the original plan, kept as it was so the changes can be seen.

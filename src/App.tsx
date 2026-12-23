@@ -22,7 +22,6 @@ import { TourOverlay } from '@/components/tour/TourOverlay';
 import { closeSession, openSession } from '@/data/session';
 import { RootNavigator } from '@/navigation/RootNavigator';
 import { runTripBurn } from '@/services/burnService';
-import { useAppStore } from '@/stores/appStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useCardStore } from '@/stores/cardStore';
 import { useHomeStore } from '@/stores/homeStore';
@@ -68,8 +67,6 @@ export default function App() {
   const initializing = useAuthStore((s) => s.initializing);
   const user = useAuthStore((s) => s.user);
   const deferEntry = useAuthStore((s) => s.deferEntry);
-  const onboardingSeen = useAppStore((s) => s.onboardingSeen);
-  const hydrateApp = useAppStore((s) => s.hydrate);
   const hydrateProfile = useProfileStore((s) => s.hydrate);
   const resetProfile = useProfileStore((s) => s.reset);
   const settingsReady = useSettingsStore((s) => s.hydrated);
@@ -85,11 +82,10 @@ export default function App() {
     void useTourStore.getState().hydrate(uid);
   }, [uid]);
   useEffect(() => {
-    void hydrateApp();
     void hydrateSettings();
     void useCardStore.getState().hydrate();
     void useHomeStore.getState().hydrate();
-  }, [hydrateApp, hydrateSettings]);
+  }, [hydrateSettings]);
 
   useEffect(() => {
     if (!user) resetProfile();
@@ -112,7 +108,7 @@ export default function App() {
     };
   }, [user, deferEntry]);
 
-  const ready = fontsSettled && !initializing && onboardingSeen !== null && settingsReady;
+  const ready = fontsSettled && !initializing && settingsReady;
   // The branded splash takes over from the native one as soon as its logo is drawn, shows the
   // tagline while everything loads, then flies the plane off and reveals the app.
   const [splashDone, setSplashDone] = useState(false);

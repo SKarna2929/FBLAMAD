@@ -2,7 +2,7 @@
 
 FBLA 2026-27 **Mobile Application Development** entry for the topic *Together We Go: Group Trip Planner*.
 Android / iOS (Expo Go or EAS build) · Expo SDK 58 · React Native 0.88 · TypeScript (strict) ·
-offline-first SQLite + Supabase sync · 704 Jest tests.
+offline-first SQLite + Supabase sync · 707 Jest tests.
 
 > Group trips fail in four predictable ways: the loudest voice decides, money gets awkward, someone
 > ghosts, and the memories scatter. Atlas is **one trip that moves through four stages —
@@ -64,7 +64,7 @@ and offline-safe, and syncs when a connection is available (the banner says what
 ## Quality checks
 
 ```powershell
-npm test               # 704 tests (Home feed, trip cards, account deletion, reporting and blocking, pure logic, AI import checks, booking, receipts, guided tour, database security on real Postgres, sync, licenses, safety guards)
+npm test               # 707 tests (Home feed, trip cards, account deletion, reporting and blocking, pure logic, AI import checks, booking, receipts, guided tour, database security on real Postgres, sync, licenses, safety guards)
 npm run typecheck      # strict TypeScript, tests included
 npm run lint           # ESLint 9 + Expo + React Compiler rules
 npx expo export --platform android   # full production bundle
