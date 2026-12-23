@@ -70,7 +70,7 @@ this project: directed by the team and drafted with Claude Code (see Use of arti
 | `@expo-google-fonts/plus-jakarta-sans` | 0.4.2 | MIT AND OFL-1.1 |
 | `@expo-google-fonts/instrument-serif` | 0.4.1 | MIT AND OFL-1.1 |
 | `@infinitered/react-native-mlkit-text-recognition` | 5.0.1 | MIT · wraps Google ML Kit Text Recognition (on-device; [ML Kit terms](https://developers.google.com/ml-kit/terms)) |
-| `@expo/metro-runtime` | 58.0.17 | MIT |
+| `@expo/metro-runtime` | 58.0.19 | MIT |
 | `@expo/vector-icons` | 15.1.1 | MIT |
 | `@react-native-async-storage/async-storage` | 2.2.0 | MIT |
 | `@supabase/supabase-js` | 2.120.1 | MIT · Supabase client (accounts, database, live updates) |
@@ -80,43 +80,43 @@ this project: directed by the team and drafted with Claude Code (see Use of arti
 | `@react-navigation/elements` | 2.9.45 | MIT |
 | `@react-navigation/native` | 7.5.1 | MIT |
 | `@react-navigation/native-stack` | 7.21.0 | MIT |
-| `expo` | 58.0.23 | MIT |
-| `expo-auth-session` | 58.0.17 | MIT |
-| `expo-blur` | 58.0.5 | MIT |
-| `expo-camera` | 58.0.14 | MIT |
+| `expo` | 58.1.5 | MIT |
+| `expo-auth-session` | 58.0.21 | MIT |
+| `expo-blur` | 58.0.7 | MIT |
+| `expo-camera` | 58.0.15 | MIT |
 | `expo-clipboard` | 58.0.4 | MIT |
-| `expo-constants` | 58.0.15 | MIT |
-| `expo-crypto` | 58.0.7 | MIT |
+| `expo-constants` | 58.0.16 | MIT |
+| `expo-crypto` | 58.0.9 | MIT |
 | `expo-document-picker` | 58.0.5 | MIT |
-| `expo-file-system` | 58.0.13 | MIT |
-| `expo-font` | 58.0.11 | MIT |
-| `expo-haptics` | 58.0.7 | MIT |
-| `expo-image` | 58.0.18 | MIT |
+| `expo-file-system` | 58.0.18 | MIT |
+| `expo-font` | 58.0.12 | MIT |
+| `expo-haptics` | 58.0.8 | MIT |
+| `expo-image` | 58.0.19 | MIT |
 | `expo-image-manipulator` | 58.0.16 | MIT |
 | `expo-image-picker` | 58.0.10 | MIT |
 | `expo-intent-launcher` | 58.0.3 | MIT |
-| `expo-linear-gradient` | 58.0.3 | MIT |
-| `expo-linking` | 58.0.16 | MIT |
-| `expo-secure-store` | 58.0.2 | MIT |
-| `expo-sharing` | 58.0.22 | MIT |
-| `expo-splash-screen` | 58.0.13 | MIT |
-| `expo-sqlite` | 58.0.15 | MIT |
-| `expo-status-bar` | 58.0.4 | MIT |
-| `expo-web-browser` | 58.0.7 | MIT |
+| `expo-linear-gradient` | 58.0.4 | MIT |
+| `expo-linking` | 58.0.18 | MIT |
+| `expo-secure-store` | 58.0.4 | MIT |
+| `expo-sharing` | 58.0.25 | MIT |
+| `expo-splash-screen` | 58.0.16 | MIT |
+| `expo-sqlite` | 58.0.20 | MIT |
+| `expo-status-bar` | 58.0.6 | MIT |
+| `expo-web-browser` | 58.1.0 | MIT |
 | `react` | 19.3.0 | MIT |
 | `react-dom` | 19.3.0 | MIT |
-| `react-native` | 0.88.1 | MIT |
+| `react-native` | 0.88.2 | MIT |
 | `react-native-gesture-handler` | 3.3.0 | MIT |
 | `react-native-maps` | 1.29.11 | MIT |
 | `react-native-qrcode-svg` | 6.3.54 | MIT |
 | `react-native-reanimated` | 4.7.1 | MIT |
 | `react-native-safe-area-context` | 5.11.1 | MIT |
 | `react-native-share` | 12.3.1 | MIT |
-| `react-native-screens` | 4.30.1 | MIT |
+| `react-native-screens` | 4.31.0 | MIT |
 | `react-native-svg` | 15.16.0 | MIT |
 | `react-native-view-shot` | 6.1.1 | MIT |
 | `react-native-web` | 0.21.4 | MIT |
-| `react-native-worklets` | 0.13.0 | MIT |
+| `react-native-worklets` | 0.13.3 | MIT |
 | `zustand` | 4.5.7 | MIT |
 
 ## Development dependencies
@@ -128,10 +128,11 @@ this project: directed by the team and drafted with Claude Code (see Use of arti
 | `@react-native/jest-preset` | 0.88.1 | MIT |
 | `@types/jest` | 30.0.0 | MIT |
 | `@types/react` | 19.3.0 | MIT |
-| `babel-plugin-module-resolver` | 5.0.3 | MIT |
+| `babel-plugin-module-resolver` | 5.0.0 | MIT |
 | `eslint` | 9.39.5 | MIT |
 | `eslint-config-expo` | 58.0.4 | MIT |
-| `jest` | 30.5.2 | MIT |
-| `jest-expo` | 58.0.14 | MIT |
+| `jest` | 29.7.0 | MIT |
+| `jest-expo` | 58.0.18 | MIT |
+| `patch-package` | 8.0.1 | MIT |
 | `ts-jest` | 29.4.15 | MIT |
 | `typescript` | 6.0.3 | Apache-2.0 |
