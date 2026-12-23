@@ -25,7 +25,7 @@ import { categorize, SPEND_CATEGORIES, SPEND_ORDER } from '@/logic/spending';
 import type { RootScreenProps } from '@/navigation/types';
 import { haptic } from '@/services/haptics';
 import { errorMessage } from '@/services/me';
-import { receiptScanAvailable } from '@/services/receiptScanner';
+import { receiptScanAvailable, SCAN_UNAVAILABLE } from '@/services/receiptScanner';
 import { addExpense, ExpenseDraft, getMyCap, validateExpense } from '@/services/moneyService';
 import { Validator } from '@/services/validator';
 import { useCardStore } from '@/stores/cardStore';
@@ -87,7 +87,7 @@ export default function AddExpenseScreen({ navigation, route }: RootScreenProps<
 
   const openScan = () => {
     if (receiptScanAvailable()) setScanOpen(true);
-    else toast('Receipt scanning works in the installed app, because it reads the photo on your phone. Type the amount instead.');
+    else toast(SCAN_UNAVAILABLE);
   };
 
   /** Fills the form from an accepted receipt scan; the person still checks it and saves. */

@@ -31,6 +31,9 @@ function recognizer(): RecognizeText | null {
   return recognize;
 }
 
+/** Said when this build has no text reader: it's how the app was opened, not a missing setup step. */
+export const SCAN_UNAVAILABLE = 'Receipt scanning can’t run in Expo Go or on the web. It works in the installed Atlas app. For now, type the amount.';
+
 /** True when this build can read receipt photos. */
 export function receiptScanAvailable(): boolean {
   return recognizer() !== null;
@@ -51,7 +54,7 @@ const READ_WIDTH = 1600;
  */
 export async function scanReceipt(source: 'camera' | 'library'): Promise<ScannedReceipt | null> {
   const read = recognizer();
-  if (!read) throw new ActionError('Receipt scanning works in the installed app. Type the amount instead.');
+  if (!read) throw new ActionError(SCAN_UNAVAILABLE);
   const perm = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) throw new ActionError(source === 'camera' ? 'Camera access is off. Turn it on in Settings to scan a receipt.' : 'Photo access is off. Turn it on in Settings to pick a receipt.');
   const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1, allowsEditing: false };
