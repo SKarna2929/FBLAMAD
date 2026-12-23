@@ -406,7 +406,7 @@ reading text stays **Plus Jakarta Sans**.
 | `primary` / `onPrimary` | espresso `#2E2A25` / paper | `#F3F4F6` / ink | buttons, selected chips and tabs — 12.7:1 |
 | `accentText` | brown `#7A5A38` | `#F3F4F6` | italic accent words, links — 5.6:1 on paper |
 | `dock` | white | `#1E1F24` | the floating icon-only tab bar |
-| Graphite gradient | `#3A3C42 → #1C1D21 → #0B0B0C` | same | Copilot badge and orb; white text ≥ 10:1 |
+| Graphite gradient | `#3A3C42 → #1C1D21 → #0B0B0C` | same | Atlas AI badge and orb; white text ≥ 10:1 |
 | Sunrise gradient | `#FF6B6B → #F59E0B` | same | **only** celebrations, 100 % matches, sharing the recap; dark text ≥ 6.8:1 |
 | `success` | `#2F6A3B` | `#10B981` | inside the comfort zone · ≥ 4.7:1 on every light background |
 | `warning` / `danger` | `#93470F` / `#A3361F` | `#F59E0B` / `#F87171` | deadline warnings, errors · ≥ 4.9:1 on every light background |

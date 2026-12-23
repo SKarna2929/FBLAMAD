@@ -42,7 +42,7 @@ export const brand = {
 /** The Sunrise gradient (coral → amber). Text on it uses `onGradient`. */
 export const sunrise = [brand.coral, brand.amber] as const;
 
-/** Graphite into ink, for the few deep surfaces (the Copilot badge and orb). White text on it is ≥ 10:1. */
+/** Graphite into ink, for the few deep surfaces (the Atlas AI badge and orb). White text on it is ≥ 10:1. */
 export const graphite = ['#3A3C42', '#1C1D21', '#0B0B0C'] as const;
 
 /** The Editorial Sand palette used by the light theme. */

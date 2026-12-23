@@ -23,7 +23,7 @@ import { TIERS } from '@/logic/comfortZone';
 import { formatCents } from '@/logic/money';
 import type { Category, ComfortTier, NeedFlag, TravelPace } from '@/models';
 import type { RootScreenProps } from '@/navigation/types';
-import { applyPlan, CopilotSession, gatherCandidates, loadSession, runCopilot, sendToDeck } from '@/services/copilotService';
+import { applyPlan, CopilotSession, gatherCandidates, loadSession, replaceableItems, runCopilot, sendToDeck } from '@/services/copilotService';
 import { haptic } from '@/services/haptics';
 import { errorMessage } from '@/services/me';
 import { loadNeeds } from '@/services/needsService';
@@ -44,7 +44,7 @@ const EXAMPLES = [
 ];
 
 /**
- * Trip Copilot — describe the trip (type or dictate with the keyboard's 🎙) or take a 60-second
+ * Atlas AI — describe the trip (type or dictate with the keyboard's 🎙) or take a 60-second
  * quiz; the on-device engine drafts a day-by-day plan you can add to the itinerary or send to the
  * group deck. Nothing you type leaves your phone.
  */
@@ -97,7 +97,7 @@ export default function CopilotScreen({ navigation, route }: RootScreenProps<'Co
       setPhase('result');
       haptic.success();
     } catch (e) {
-      setError(errorMessage(e, 'Copilot couldn’t finish that plan. Try again.'));
+      setError(errorMessage(e, 'Atlas AI couldn’t finish that plan. Try again.'));
       setPhase('input');
     }
   };
@@ -116,6 +116,7 @@ export default function CopilotScreen({ navigation, route }: RootScreenProps<'Co
             session={session}
             tripName={data.trip.name}
             isOrganizer={data.isOrganizer}
+            replaces={!session.appliedAt && replaceableItems(data.items, data.uid).length > 0}
             onClose={() => navigation.goBack()}
             onShuffle={() => run(session.seed + 1)}
             onRestart={() => {
@@ -129,7 +130,9 @@ export default function CopilotScreen({ navigation, route }: RootScreenProps<'Co
                 `${added} ${added === 1 ? 'plan' : 'plans'} ${data.isOrganizer ? 'added to' : 'proposed for'} the itinerary${skipped ? ` · ${skipped} no longer fit` : ''}.`,
                 { tone: 'success' },
               );
-              navigation.goBack();
+              // Straight to the schedule, on the first day that was planned.
+              const day = session.plan.find((d) => d.stops.length > 0)?.day ?? data.trip.startDate;
+              navigation.popTo('Tabs', { screen: 'Plan', params: { day, at: Date.now() } });
             }}
             onDeck={(cards) => {
               const n = sendToDeck(data.trip, cards);
@@ -216,7 +219,7 @@ function VoiceInput({
 
         {heard.length > 0 ? (
           <Animated.View entering={FadeIn.duration(DURATION.base).easing(EASE)} style={{ marginTop: 16 }} accessibilityLiveRegion="polite">
-            <Text style={[type.overline, { color: colors.accentText, marginBottom: 8 }]}>Copilot heard</Text>
+            <Text style={[type.overline, { color: colors.accentText, marginBottom: 8 }]}>Atlas AI heard</Text>
             <View style={styles.chips}>
               {heard.map((h) => (
                 <View key={h.label} style={[styles.chip, { backgroundColor: colors.accentSoft }]}>
@@ -254,7 +257,7 @@ function VoiceInput({
 function Header({ onClose, right }: { onClose: () => void; right?: React.ReactNode }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 8 }}>
-      <IconButton icon="close" accessibilityLabel="Close Copilot" onPress={onClose} size={44} />
+      <IconButton icon="close" accessibilityLabel="Close Atlas AI" onPress={onClose} size={44} />
       {right}
     </View>
   );
@@ -265,7 +268,7 @@ function CopilotBadge() {
   return (
     <LinearGradient colors={[graphite[0], graphite[1]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.badge}>
       <Ionicons name="sparkles" size={14} color="#fff" style={{ marginRight: 8 }} />
-      <Text style={[type.label, { color: '#fff' }]}>Trip Copilot · on-device</Text>
+      <Text style={[type.label, { color: '#fff' }]}>Atlas AI · on-device</Text>
     </LinearGradient>
   );
 }
@@ -320,7 +323,7 @@ function Quiz({ value, onChange, onClose, onDone }: { value: QuizAnswers; onChan
     { title: 'What’s your pace?', body: <Options opts={PACE_OPTS} selected={[value.pace]} onPick={single((pace: TravelPace) => ({ ...value, pace }))} /> },
     {
       title: 'Daily budget per person?',
-      subtitle: 'Only Copilot on this phone sees this.',
+      subtitle: 'Only Atlas AI on this phone sees this.',
       body: <Options opts={BUDGET_OPTS} selected={[value.budgetTier]} onPick={single((budgetTier: ComfortTier) => ({ ...value, budgetTier }))} />,
     },
     {
@@ -458,6 +461,7 @@ function Result({
   session,
   tripName,
   isOrganizer,
+  replaces,
   onClose,
   onShuffle,
   onRestart,
@@ -467,6 +471,8 @@ function Result({
   session: CopilotSession;
   tripName: string;
   isOrganizer: boolean;
+  /** An earlier Atlas AI plan is on the itinerary, and adding this one takes its place. */
+  replaces: boolean;
   onClose: () => void;
   onShuffle: () => void;
   onRestart: () => void;
@@ -507,7 +513,7 @@ function Result({
           </View>
         ) : null}
 
-        {days.map((d, di) => (
+        {(stops.length ? session.plan : []).map((d, di) => (
           <Animated.View key={d.day} entering={riseIn(60 * di)} style={[styles.day, { backgroundColor: colors.glass, borderColor: colors.glassBorder, borderRadius: radii.xxl }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
               <View style={{ flex: 1 }}>
@@ -515,11 +521,12 @@ function Result({
                   {weekday(d.day)} · {formatDay(d.day)}
                 </Text>
                 <Text style={[type.h2, { color: colors.text, marginTop: 2 }]}>
-                  {d.theme.emoji} {d.theme.label}
+                  {d.stops.length ? `${d.theme.emoji} ${d.theme.label}` : '✅ Already planned'}
                 </Text>
               </View>
-              <Text style={[type.label, { color: colors.success }]}>~{formatCents(d.totalPerPersonCents, { whole: true })}/person</Text>
+              {d.stops.length ? <Text style={[type.label, { color: colors.success }]}>~{formatCents(d.totalPerPersonCents, { whole: true })}/person</Text> : null}
             </View>
+            {d.stops.length === 0 ? <Text style={[type.bodySm, { color: colors.subtle }]}>What’s already on your itinerary fills this day.</Text> : null}
             {d.stops.map((s, i) => (
               <View key={s.card.id} style={{ flexDirection: 'row', paddingTop: 12 }} accessible accessibilityLabel={`${formatTime(s.startTime)}: ${s.card.title}. ${s.reasons.join('. ')}`}>
                 <View style={{ width: 58, alignItems: 'flex-start' }}>
@@ -582,7 +589,7 @@ function Result({
 
         <PrimaryButton label="Change my answers" icon="create-outline" variant="ghost" size="md" style={{ marginTop: 16 }} onPress={onRestart} />
         <Text style={[type.caption, { color: colors.subtle, textAlign: 'center', marginTop: 8 }]}>
-          Copilot runs on your phone. Your description and answers never leave it.
+          Atlas AI runs on your phone. Your description and answers never leave it.
         </Text>
       </ScrollView>
       {stops.length > 0 && session.appliedAt ? (
@@ -595,7 +602,7 @@ function Result({
         </CtaBar>
       ) : stops.length > 0 ? (
         <CtaBar>
-          <PrimaryButton label={isOrganizer ? 'Add plan to itinerary' : 'Propose plan to the crew'} icon="calendar" onPress={onApply} />
+          <PrimaryButton label={replaces ? 'Replace my last plan' : isOrganizer ? 'Add plan to itinerary' : 'Propose plan to the crew'} icon="calendar" onPress={onApply} />
           <PrimaryButton label="Let the crew swipe on these" icon="albums-outline" variant="secondary" size="md" style={{ marginTop: 12 }} onPress={() => onDeck(stops.map((s) => s.stop.card))} />
         </CtaBar>
       ) : null}

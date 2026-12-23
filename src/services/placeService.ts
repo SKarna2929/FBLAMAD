@@ -4,7 +4,7 @@ import {
   Attraction,
   attachTourismImages,
   attachWikiImages,
-  attractionsFromPages,
+  attractionsFromPages, famousFirst,
   parsePhoton,
   rankPlaces,
   PlaceSuggestion,
@@ -150,17 +150,26 @@ export async function popularPlaces(signal?: AbortSignal): Promise<PlaceSuggesti
 const SIGHT_WORDS =
   'museum OR temple OR shrine OR cathedral OR castle OR palace OR monument OR ruins OR tower OR park OR garden OR beach OR mountain OR lake OR waterfall OR viewpoint OR island OR market OR square OR district OR theatre OR zoo OR aquarium';
 
-const nearbyCache = new Map<string, Attraction[]>();
+const nearbyCache = new Map<string, WikiPage[]>();
 
 /**
  * Famous sights near a destination: ONE search request (Wikipedia asks apps to keep request
  * volume low), ranked by how notable each page is, cached per place. Returns [] when offline —
  * callers fall back to the bundled generic deck.
  */
-export async function nearbyAttractions(center: { lat: number; lng: number }, destinationName: string, radiusKm = 20): Promise<Attraction[]> {
-  const key = `${center.lat.toFixed(3)},${center.lng.toFixed(3)}`;
-  const cached = nearbyCache.get(key);
-  if (cached) return cached;
+export async function nearbyAttractions(center: { lat: number; lng: number }, destinationName: string, radiusKm = 20, max: { total?: number; perCategory?: number } = {}): Promise<Attraction[]> {
+  const key = `${center.lat.toFixed(3)},${center.lng.toFixed(3)},${radiusKm}`;
+  let pages = nearbyCache.get(key);
+  if (!pages) {
+    // Either search can fail without losing the other.
+    const [famous, relevant] = await Promise.all([sightPages(center, radiusKm, 'incoming_links_desc'), sightPages(center, radiusKm, 'relevance')]);
+    pages = famousFirst(famous ?? [], relevant ?? []);
+    if (famous && relevant) nearbyCache.set(key, pages);
+  }
+  return attractionsFromPages(pages, center, destinationName, radiusKm + 5, max.total, max.perCategory);
+}
+
+async function sightPages(center: { lat: number; lng: number }, radiusKm: number, sort: 'relevance' | 'incoming_links_desc'): Promise<WikiPage[] | null> {
   try {
     const json = (await getJson(
       `${WIKI}?${qs({
@@ -170,6 +179,7 @@ export async function nearbyAttractions(center: { lat: number; lng: number }, de
         origin: '*',
         generator: 'search',
         gsrsearch: `nearcoord:${radiusKm}km,${center.lat.toFixed(4)},${center.lng.toFixed(4)} ${SIGHT_WORDS}`,
+        gsrsort: sort,
         gsrlimit: 50,
         prop: 'pageimages|description|coordinates',
         piprop: 'thumbnail',
@@ -178,11 +188,9 @@ export async function nearbyAttractions(center: { lat: number; lng: number }, de
         colimit: 50,
       })}`,
     )) as { query?: { pages?: WikiPage[] } };
-    const found = attractionsFromPages(json.query?.pages ?? [], center, destinationName, radiusKm + 5);
-    nearbyCache.set(key, found);
-    return found;
+    return json.query?.pages ?? [];
   } catch {
-    return [];
+    return null;
   }
 }
 

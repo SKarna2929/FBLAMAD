@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
@@ -35,7 +35,7 @@ import { conflictsFor, conflictText, NeedSummary } from '@/logic/needs';
 import { flightClashes } from '@/logic/flightBooking';
 import { dayShift } from '@/logic/flightSearch';
 import { endMin, findIssues, isFlight, isSequenced, itemsForDay, ScheduledItem } from '@/logic/schedule';
-import type { RootStackParamList } from '@/navigation/types';
+import type { RootStackParamList, TabParamList } from '@/navigation/types';
 import type { CopilotSession } from '@/services/copilotService';
 import { useAuthStore } from '@/stores/authStore';
 import { tripCover } from '@/theme/images';
@@ -51,13 +51,13 @@ type Tab = 'schedule' | 'copilot' | 'deck';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'schedule', label: 'Schedule' },
-  { id: 'copilot', label: 'Copilot' },
+  { id: 'copilot', label: 'Atlas AI' },
   { id: 'deck', label: 'Group deck' },
 ];
 
 /**
  * Plan — a round button, the trip's name and dates centred, then three sections: the day-by-day
- * schedule (date pills and one card per plan), Trip Copilot to draft the days, and the group deck.
+ * schedule (date pills and one card per plan), Atlas AI to draft the days, and the group deck.
  */
 export default function PlanScreen() {
   useScreenTips('plan');
@@ -67,6 +67,13 @@ export default function PlanScreen() {
   const decisions = useDecisions(data);
   const needs = useNeedsSummary(data);
   const [tab, setTab] = useState<Tab>('schedule');
+  // Atlas AI sends people here to see the days it just planned.
+  const show = useRoute<RouteProp<TabParamList, 'Plan'>>().params;
+  const [shownAt, setShownAt] = useState<number | undefined>(undefined);
+  if (show && show.at !== shownAt) {
+    setShownAt(show.at);
+    setTab('schedule');
+  }
 
   return (
     <Screen tabInset edges={[]}>
@@ -76,13 +83,13 @@ export default function PlanScreen() {
         right={data ? <BandButton icon="add" accessibilityLabel="Add to the itinerary" onPress={() => navigation.navigate('ItemEditor', { tripId: data.trip.id })} /> : undefined}
       />
       {!current || !data ? (
-        <NoTripState what="Trip Copilot and your itinerary" />
+        <NoTripState what="Atlas AI and your itinerary" />
       ) : (
         <>
           <Segmented accessibilityLabel="Plan sections" value={tab} onChange={setTab} options={TABS} />
           <ClipboardLinkBanner onImport={(url) => navigation.navigate('AddCard', { tripId: data.trip.id, mode: 'link', url })} />
-          {tab === 'schedule' ? <Schedule data={data} decisions={decisions} needs={needs} onCopilot={() => setTab('copilot')} /> : null}
-          {tab === 'copilot' ? <CopilotPanel data={data} /> : null}
+          {tab === 'schedule' ? <Schedule key={shownAt} openOn={show?.day} data={data} decisions={decisions} needs={needs} onCopilot={() => setTab('copilot')} /> : null}
+          {tab === 'copilot' ? <CopilotPanel data={data} onSchedule={() => setTab('schedule')} /> : null}
           {tab === 'deck' ? <DeckPanel data={data} decisions={decisions} /> : null}
         </>
       )}
@@ -104,7 +111,7 @@ const KIND: Record<ScheduledItem['kind'], { label: string; icon: keyof typeof Io
  * One day at a time: a row of date pills picks the day, then each plan is a card — start and end
  * times, a dotted line with the plan's icon between them, then its name beside the per-person cost.
  */
-function Schedule({ data, decisions, needs, onCopilot }: { data: TripData; decisions: Map<string, DecisionEntry>; needs: NeedSummary[]; onCopilot: () => void }) {
+function Schedule({ openOn, data, decisions, needs, onCopilot }: { openOn?: string; data: TripData; decisions: Map<string, DecisionEntry>; needs: NeedSummary[]; onCopilot: () => void }) {
   const navigation = useNavigation<Nav>();
   const { colors, type } = useTheme();
   const now = useNow(60_000);
@@ -117,7 +124,7 @@ function Schedule({ data, decisions, needs, onCopilot }: { data: TripData; decis
   const center = useMemo(() => tripCenter(data.trip, data.items), [data.trip, data.items]);
   const clashes = useMemo(() => flightClashes(data.items, center), [data.items, center]);
   const firstBusy = days.find((d) => itemsForDay(data.items, d).length > 0);
-  const [picked, setPicked] = useState<string>(today >= trip.startDate && today <= trip.endDate ? today : (firstBusy ?? trip.startDate));
+  const [picked, setPicked] = useState<string>(openOn ?? (today >= trip.startDate && today <= trip.endDate ? today : (firstBusy ?? trip.startDate)));
   // Switching trips (or editing the dates) can leave the picked day outside the trip.
   const day = days.includes(picked) ? picked : (firstBusy ?? trip.startDate);
   const items = itemsForDay(data.items, day);
@@ -231,11 +238,11 @@ function Schedule({ data, decisions, needs, onCopilot }: { data: TripData; decis
         })}
       </Animated.View>
 
-      {plans.length < 2 ? <PrimaryButton label="Ask Copilot to fill this day" icon="sparkles" size="md" variant="secondary" style={{ marginTop: 4 }} onPress={onCopilot} /> : null}
+      {plans.length < 2 ? <PrimaryButton label="Ask Atlas AI to fill this day" icon="sparkles" size="md" variant="secondary" style={{ marginTop: 4 }} onPress={onCopilot} /> : null}
 
       <IdeasRow data={data} />
 
-      <PrimaryButton label="Plan my days with Copilot" trailingIcon="sparkles" onPress={onCopilot} style={{ marginTop: 24 }} />
+      <PrimaryButton label="Plan my days with Atlas AI" trailingIcon="sparkles" onPress={onCopilot} style={{ marginTop: 24 }} />
       <PrimaryButton label="Import a flight or hotel booking" icon="mail-open-outline" variant="secondary" size="md" onPress={() => navigation.navigate('ImportBooking', { tripId: trip.id })} style={{ marginTop: 12 }} />
       <Text style={[type.caption, { color: colors.subtle, marginTop: 8 }]}>Paste a confirmation email, or pick a screenshot or PDF — Atlas puts it on the plan.</Text>
     </Animated.View>
@@ -314,7 +321,7 @@ function PlanTicket({
   const startPlace = fl ? (fl.fromCode ?? fl.fromCity) : (item.location?.name ?? 'Start');
   const endPlace = fl ? (fl.toCode ?? fl.toCity) : kind.label;
   const middle = fl ? `${formatDuration(item.durationMin)} • ${fl.stops === 0 ? 'Nonstop' : `${fl.stops} ${fl.stops === 1 ? 'stop' : 'stops'}${fl.via.length ? ` · ${fl.via.join(', ')}` : ''}`}` : formatDuration(item.durationMin);
-  const status = issue ? 'Schedule conflict' : isNow ? 'Happening now' : item.status === 'proposed' ? 'Proposed · not confirmed yet' : item.tags.includes('copilot') ? 'Confirmed · Copilot pick' : 'Confirmed';
+  const status = issue ? 'Schedule conflict' : isNow ? 'Happening now' : item.status === 'proposed' ? 'Proposed · not confirmed yet' : item.tags.includes('copilot') ? 'Confirmed · Atlas AI pick' : 'Confirmed';
   const statusColor = issue ? colors.danger : item.status === 'proposed' && !isNow ? colors.warning : colors.subtle;
 
   return (
@@ -423,9 +430,9 @@ function IdeasRow({ data }: { data: TripData }) {
   );
 }
 
-/* ───────────────────────────── Copilot ───────────────────────────── */
+/* ───────────────────────────── Atlas AI ───────────────────────────── */
 
-function CopilotPanel({ data }: { data: TripData }) {
+function CopilotPanel({ data, onSchedule }: { data: TripData; onSchedule: () => void }) {
   const navigation = useNavigation<Nav>();
   const { colors, type } = useTheme();
   const uid = useAuthStore((s) => s.user?.uid ?? '');
@@ -440,12 +447,12 @@ function CopilotPanel({ data }: { data: TripData }) {
         <LinearGradient colors={['rgba(0,0,0,0.25)', 'rgba(0,0,0,0.35)', 'rgba(0,0,0,0.85)']} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />
         <View style={styles.heroBadge}>
           <Ionicons name="sparkles" size={14} color="#111214" style={{ marginRight: 8 }} />
-          <Text style={[type.label, { color: '#111214' }]}>Trip Copilot · on-device</Text>
+          <Text style={[type.label, { color: '#111214' }]}>Atlas AI · on-device</Text>
         </View>
         <View style={{ flex: 1 }} />
-        <Text style={[type.h1, { color: '#fff' }]}>{!session ? `What’s your dream ${place} trip?` : session.appliedAt ? 'Your days are planned' : stops > 0 ? 'Your plan is ready' : 'Your days look full'}</Text>
+        <Text style={[type.h1, { color: '#fff' }]}>{!session ? `What’s your dream ${place} trip?` : session.appliedAt ? 'Your days are planned' : stops > 0 ? 'Your plan is ready to add' : 'Your days look full'}</Text>
         <Text style={[type.bodySm, { color: 'rgba(255,255,255,0.88)', marginTop: 8 }]}>
-          {session ? (session.appliedAt ? `Copilot’s ${stops} stops are ${data.isOrganizer ? 'on your itinerary' : 'proposed to the crew'}. Redo it any time for fresh ideas.` : stops > 0 ? `${stops} stops drafted from your answers — inside your budget, with travel times checked.` : 'Copilot couldn’t fit new stops around your plans. Redo it with different answers, or free up a day.') : 'Describe it (tap the mic on your keyboard) or take a 60-second quiz. Copilot drafts every day — privately, on your phone.'}
+          {session ? (session.appliedAt ? `Atlas AI’s ${stops} stops are ${data.isOrganizer ? 'on your itinerary' : 'proposed to the crew'}. Redo it any time for fresh ideas.` : stops > 0 ? `${stops} stops drafted from your answers. Check them, then add them to your itinerary.` : 'Atlas AI couldn’t fit new stops around your plans. Redo it with different answers, or free up a day.') : 'Describe it (tap the mic on your keyboard) or take a 60-second quiz. Atlas AI drafts every day — privately, on your phone.'}
         </Text>
         {session ? (
           <View style={styles.heroChips}>
@@ -463,7 +470,7 @@ function CopilotPanel({ data }: { data: TripData }) {
         <View style={{ flexDirection: 'row', gap: 12, marginTop: 16 }}>
           {session ? (
             <>
-              <PrimaryButton label="Open plan" icon="calendar" variant="light" size="md" style={{ flex: 1 }} onPress={() => navigation.navigate('Copilot', { tripId: data.trip.id, mode: 'review' })} />
+              <PrimaryButton label={session.appliedAt ? 'See itinerary' : 'Check and add'} icon="calendar" variant="light" size="md" style={{ flex: 1 }} onPress={() => session.appliedAt ? onSchedule() : navigation.navigate('Copilot', { tripId: data.trip.id, mode: 'review' })} />
               <PrimaryButton label="Redo" icon="refresh" variant="light" size="md" style={styles.glassBtn} onPress={() => navigation.navigate('Copilot', { tripId: data.trip.id, mode: 'voice' })} />
             </>
           ) : (
@@ -475,7 +482,7 @@ function CopilotPanel({ data }: { data: TripData }) {
         </View>
       </View>
 
-      <SectionTitle title="How Copilot plans" />
+      <SectionTitle title="How Atlas AI plans" />
       <Card>
         {[
           { icon: 'chatbubble-ellipses-outline' as const, title: 'Understands you', body: '“Chill food trip, no museums, grandma’s coming” becomes interests, pace, budget and needs.' },

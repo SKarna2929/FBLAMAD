@@ -1,7 +1,7 @@
 # Test report
 
 Generated from `npm run test:report` on 2026-12-19.
-All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (including Trip Copilot,
+All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (including Atlas AI,
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 

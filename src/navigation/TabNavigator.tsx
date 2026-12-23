@@ -11,7 +11,7 @@ import type { TabParamList } from './types';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
-/** Trips (lifecycle home) · Plan (Copilot + itinerary) · Budget · Feed (group chat) · Profile. */
+/** Trips (lifecycle home) · Plan (Atlas AI + itinerary) · Budget · Feed (group chat) · Profile. */
 export function TabNavigator() {
   const { colors } = useTheme();
   const calm = useCalmMotion();

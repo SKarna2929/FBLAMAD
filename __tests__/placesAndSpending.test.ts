@@ -1,4 +1,4 @@
-import { attachWikiImages, attractionsFromPages, bundledKeyFor, classifyAttraction, kindFromOsm, localIdeas, parsePhoton, isPlacePhoto, PlaceSuggestion, rankPlaces, searchOffline } from '../src/logic/places';
+import { attachWikiImages, attractionsFromPages, bundledKeyFor, classifyAttraction, famousFirst, kindFromOsm, localIdeas, parsePhoton, isPlacePhoto, PlaceSuggestion, rankPlaces, searchOffline } from '../src/logic/places';
 import { POPULAR_PLACES } from '../src/data/places';
 import { byCategory, byDay, categorize, groupByDay, summarize } from '../src/logic/spending';
 import { expense } from './factories';
@@ -123,4 +123,18 @@ describe('spending analytics', () => {
     expect(s).toEqual({ groupTotal: 15_900, myShare: 7_450, iPaid: 12_000, net: 12_000 - 7_450 });
     expect(groupByDay(es).map((g) => g.day)).toEqual(['2026-04-21', '2026-04-20']);
   });
+});
+
+test('famous places come before merely relevant ones, without repeats', () => {
+  const page = (title: string, index: number) => ({ title, index });
+  expect(famousFirst([page('Eiffel Tower', 2), page('Louvre', 1)], [page('Small square', 1), page('Louvre', 2)]).map((p) => p.title)).toEqual(['Louvre', 'Eiffel Tower', 'Small square']);
+});
+
+test('stadiums, administrative districts and lost buildings are not things to visit', () => {
+  expect(classifyAttraction('Tuileries Palace', 'Royal and imperial palace in Paris (1564–1883)')).toBeNull();
+  expect(classifyAttraction('Palace of Versailles', 'Former royal residence in Versailles, France')).not.toBeNull();
+  expect(classifyAttraction('Stade de France', 'Stadium in Saint-Denis, Paris, France')).toBeNull();
+  expect(classifyAttraction('Lisbon District', 'District of Portugal')).toBeNull();
+  expect(classifyAttraction('Belém, Lisbon', 'District of Lisbon, Portugal')?.category).toBe('sight');
+  expect(classifyAttraction('Eiffel Tower', 'Tower in Paris, France')?.category).toBe('sight');
 });

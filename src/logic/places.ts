@@ -234,7 +234,10 @@ export function searchOffline(query: string, list: [string, string, string, numb
 
 /* ───────────────────────────── Nearby attractions ───────────────────────────── */
 
-const BAD = /\b(station|railway|metro|line|rebellion|battle|siege|famine|incident|diocese|department|timeline|school|university|college|hospital|company|election|earthquake|ward|airport|clan|era|period|event|massacre|disaster|politician|footballer|album|film|novel|municipality|prefecture|county|province|village|town in|city in|capital|constituency|parish|neighbourhood in|road|highway|street car|bus)\b/i;
+const BAD = /\b(station|railway|metro|line|rebellion|battle|siege|famine|incident|diocese|department|timeline|school|university|college|hospital|company|election|earthquake|ward|airport|clan|era|period|event|massacre|disaster|politician|footballer|album|film|novel|municipality|prefecture|county|province|village|town in|city in|capital|constituency|parish|neighbourhood in|road|highway|street car|bus|stadium|arena|sports venue)\b/i;
+
+/** No longer standing: "demolished", or a finished span of years ("palace in Paris (1564–1883)"). */
+const GONE = /\b(demolished|destroyed|defunct)\b|\(\d{3,4}\s?[–-]\s?\d{3,4}\)/i;
 
 interface Rule {
   re: RegExp;
@@ -260,7 +263,7 @@ const RULES: Rule[] = [
   { re: /\b(ruins|archaeological|ancient|amphitheat|colosseum|forum|tomb)\b/i, category: 'sight', emoji: '🏛️', costCents: 2_000, durationMin: 120, tags: ['long-walk'] },
   { re: /\b(tower|skyscraper|observation|viewpoint|lookout|bridge)\b/i, category: 'sight', emoji: '🗼', costCents: 2_500, durationMin: 60, tags: [] },
   { re: /\b(monument|memorial|statue|landmark|square|plaza|piazza)\b/i, category: 'sight', emoji: '🗿', costCents: 0, durationMin: 45, tags: [] },
-  { re: /\b(theatre|theater|opera|concert hall|stadium|arena)\b/i, category: 'nightlife', emoji: '🎭', costCents: 5_000, durationMin: 150, tags: ['late-night'] },
+  { re: /\b(theatre|theater|opera|concert hall)\b/i, category: 'nightlife', emoji: '🎭', costCents: 5_000, durationMin: 150, tags: ['late-night'] },
   { re: /\b(theme park|amusement|water park)\b/i, category: 'activity', emoji: '🎢', costCents: 7_000, durationMin: 300, tags: ['long-walk'] },
   { re: /\b(shopping|mall|boutique|arcade|department store)\b/i, category: 'shopping', emoji: '🛍️', costCents: 3_000, durationMin: 90, tags: [] },
   { re: /\b(district|quarter|neighborhood|neighbourhood|old town|street)\b/i, category: 'sight', emoji: '🚶', costCents: 0, durationMin: 90, tags: ['long-walk'] },
@@ -283,15 +286,22 @@ export interface Attraction {
 /** Decides whether a Wikipedia article is a visitable place, and what kind. */
 export function classifyAttraction(title: string, description: string): Omit<Attraction, 'title' | 'description' | 'location' | 'imageUrl'> | null {
   const text = `${title} ${description}`;
-  if (!description || BAD.test(description) || /^(list|timeline|history) of/i.test(title)) return null;
+  if (!description || BAD.test(description) || /^(list|timeline|history) of/i.test(title) || / district$/i.test(title) || GONE.test(description)) return null;
   // The description says what a place IS ("Ancient Roman ruins"); the title can mislead ("Trajan's Market").
   const rule = RULES.find((r) => r.re.test(description)) ?? RULES.find((r) => r.re.test(text));
   if (!rule) return null;
   return { category: rule.category, emoji: rule.emoji, estCostCents: rule.costCents, costModel: 'perPerson', durationMin: rule.durationMin, tags: rule.tags };
 }
 
+/** Puts the places the rest of Wikipedia links to most (the Louvre) ahead of the merely relevant (a small square). */
+export function famousFirst(famous: WikiPage[], relevant: WikiPage[]): WikiPage[] {
+  const known = new Set(famous.map((p) => p.title));
+  const byIndex = (a: WikiPage, b: WikiPage) => (a.index ?? 99) - (b.index ?? 99);
+  return [...[...famous].sort(byIndex), ...relevant.filter((p) => !known.has(p.title)).sort(byIndex)].map((p, index) => ({ ...p, index }));
+}
+
 /** Wikipedia search pages → ranked, de-duplicated attractions near the destination. */
-export function attractionsFromPages(pages: WikiPage[], center: { lat: number; lng: number }, destinationName: string, maxKm = 25, limit = 24): Attraction[] {
+export function attractionsFromPages(pages: WikiPage[], center: { lat: number; lng: number }, destinationName: string, maxKm = 25, limit = 24, perCategory = 8): Attraction[] {
   const seen = new Set<string>();
   const dest = normalizeQuery(destinationName);
   const out: (Attraction & { rank: number })[] = [];
@@ -317,11 +327,11 @@ export function attractionsFromPages(pages: WikiPage[], center: { lat: number; l
     });
   }
   out.sort((a, b) => a.rank - b.rank);
-  // Keep the mix varied: at most 8 of any one category.
+  // Keep the mix varied: only so many of any one category.
   const perCat: Partial<Record<Category, number>> = {};
   const varied = out.filter((a) => {
     perCat[a.category] = (perCat[a.category] ?? 0) + 1;
-    return (perCat[a.category] ?? 0) <= 8;
+    return (perCat[a.category] ?? 0) <= perCategory;
   });
   return varied.slice(0, limit).map(({ rank: _rank, ...a }) => a);
 }

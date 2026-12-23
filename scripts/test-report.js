@@ -19,7 +19,7 @@ const out = [];
 
 out.push('# Test report', '');
 out.push(`Generated from \`npm run test:report\` on ${today}.`);
-out.push('All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (including Trip Copilot,');
+out.push('All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (including Atlas AI,');
 out.push('destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,');
 out.push('the demo seed, automated license compliance, and source scans that guard animation threading.', '');
 out.push(`**${r.numPassedTests} of ${r.numTotalTests} tests passed in ${r.numTotalTestSuites} suites.**`, '');

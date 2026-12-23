@@ -12,7 +12,7 @@ offline-first SQLite + Supabase sync · 582 Jest tests.
 
 | Prompt keyword | Feature | Where |
 |---|---|---|
-| Planning (AI) | **Trip Copilot** — describe your trip (type, or dictate with the keyboard mic) or take a 60-second quiz; an on-device engine ranks real places and drafts every day around budget, pace, needs and travel time | Plan |
+| Planning (AI) | **Atlas AI** — describe your trip (type, or dictate with the keyboard mic) or take a 60-second quiz; an on-device engine ranks real places and drafts every day around budget, pace, needs and travel time | Plan |
 | Anywhere on Earth | **Destination search** with photos (OpenStreetMap + Wikipedia) in a 4-slide New Trip flow; new trips get a swipe deck of real, famous places nearby | Trips → New trip |
 | AI import | **Places from any link** — paste a TikTok, Instagram, YouTube or web link and an AI (Claude) works out the exact place, pins it on the map with a photo, and asks before adding it to the deck · **Bookings from confirmations** — paste a flight or hotel email, or pick a screenshot or PDF, and the flights and stays land on the plan | Plan → Deck → From a link · Plan → Import a flight or hotel booking |
 | Collaboration | **Swipe to Shape** — private yes / no / must-do swipes, two vetoes each, a Consensus Map that shows totals only, a preference-equity meter and a compatibility map | Plan → Deck / Consensus |
@@ -113,7 +113,7 @@ assets/brand/     official Atlas logo; scripts/brand-icons.js renders the app ic
 
 - Destination search and "real places nearby" need internet (Photon + Wikipedia, no keys). Offline, search falls back to ~100 popular places and new trips get a starter deck. Wikipedia rate-limits heavy use from one network.
 - Every destination photo is a real photo of that place: its own Wikipedia photo, else its "Tourism in …" article photo, else the best-known sight there. Flags, maps and diagrams are never used, and a place with no real photo shows a plain tile, never another city.
-- Trip Copilot is an on-device recommendation engine (keyword understanding + scoring + a constraint-checked planner), not a chatbot/LLM. Voice input uses the phone keyboard's dictation mic.
+- Atlas AI is an on-device recommendation engine (keyword understanding + scoring + a constraint-checked planner), not a chatbot/LLM. Voice input uses the phone keyboard's dictation mic.
 
 - Instagram Stories direct sharing: on Android it uses Instagram's intent and works in Expo Go. On iPhone it
   uses `react-native-share` and needs a Meta App ID in `app.json → extra.metaAppId` **and** the app's own

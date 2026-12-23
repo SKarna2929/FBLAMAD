@@ -6,7 +6,8 @@ import type { FlightLeg } from '@/models/booking';
 
 export type TabParamList = {
   Trips: undefined;
-  Plan: undefined;
+  /** `day` opens the schedule on that day; `at` makes each request count, even for the same day. */
+  Plan: { day: string; at: number } | undefined;
   Budget: undefined;
   Feed: undefined;
   Profile: undefined;

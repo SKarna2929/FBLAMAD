@@ -13,7 +13,7 @@ can do, usually on the day).
 |---|---|---|---|
 | Collaboration | ✅ | Swipe to Shape (private votes, two vetoes, totals only), Consensus Map, shared Story Board | Plan → Group deck |
 | Communication | ✅ | Trip Feed with a pinned announcement; Ghost Prevention deadlines | Feed · deadline pills |
-| Scheduling | ✅ | Day-by-day itinerary with semantic validation (dates, overlaps, travel time); Trip Copilot; flight times and clash warnings | Plan |
+| Scheduling | ✅ | Day-by-day itinerary with semantic validation (dates, overlaps, travel time); Atlas AI; flight times and clash warnings | Plan |
 | Budgeting | ✅ | Quiet Budget, expenses (equal / % / itemized), QR bill joining, Settle Up in ≤ N−1 payments, spend charts | Budget |
 | Organization | ✅ | Shared packing list with assignees; booking details; flights and stays on the plan | Feed → Checklist · trip page |
 | Trip management | ✅ | Trips, organizer / traveler roles, invite codes, trip settings, Trip Burn | Trips · trip ⚙ |
@@ -45,7 +45,7 @@ can do, usually on the day).
 | **Planning process (10)** — process, industry terms, tangible documents | ✅ | Phased roadmap with gates (MoSCoW tiers, rubric traceability matrix), product spec, persona + journey map, architecture diagrams, test report, production blueprint, Figma design board (user flow, tokens, components) | `docs/roadmap.md`, `docs/design-board.md`, `docs/product-spec.md`, `docs/user-journey.md`, `docs/architecture.md`, `docs/test-report.md` |
 | **Classes, modules, components (5)** | ✅ | Pure domain modules in `src/logic` (consensus, splitter, settleUp, ghostPrevention, flightSearch, flightBooking, staySearch…), a reusable component library, one store per domain | `src/logic`, `src/components` |
 | **Architectural patterns (5)** | ✅ | MVVM, Repository (DocStore), Strategy (`AuthBackend`, `Persistence`, `BookingProvider`), Reducer state machine (flight booking), write-ahead outbox, Observer | `docs/architecture.md` → Design patterns |
-| **Innovation and creativity (5)** | ✅ | Swipe to Shape with vetoes, Quiet Budget, Ghost Prevention, on-device Trip Copilot, lifecycle home, Trip Burn, Ripple Effect, flight-clash warnings | Demo beats 1:15–4:30 |
+| **Innovation and creativity (5)** | ✅ | Swipe to Shape with vetoes, Quiet Budget, Ghost Prevention, on-device Atlas AI, lifecycle home, Trip Burn, Ripple Effect, flight-clash warnings | Demo beats 1:15–4:30 |
 | **UX design: journey, rationale, accessibility (5)** | ✅ | Persona and journey map; design rationale; Easy mode + text size, bigger buttons, stronger contrast, reduce motion, haptics; WCAG AA contrast checked by a test; the full flow laid out screen by screen on the Figma board; a skippable guided tour after sign-up and first-visit spotlight tips with mini-demos on every feature screen | `docs/user-journey.md`, `docs/design-board.md`; Profile → Display & accessibility · Help & features |
 | **Intuitive UI / clear instructions (5)** | ✅ | 4-slide introduction, Help screen mapping every prompt word to a feature and its location, "?" explainers, empty states with the next step, Undo | Profile → Help & features |
 | **Icons / graphics consistent (5)** | ✅ | The official Atlas globe-and-plane logo is the app icon, the Android adaptive icon, the favicon, the splash screen and the in-app mark; one design system | `assets/brand/logo.png`, `assets/icon.png`, `BrandMark` |

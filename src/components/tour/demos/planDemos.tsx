@@ -77,7 +77,7 @@ export function GroupDeckDemo(props: DemoProps) {
   );
 }
 
-/** Trip Copilot: describe the trip, and a plan writes itself. */
+/** Atlas AI: describe the trip, and a plan writes itself. */
 export function CopilotDemo(props: DemoProps) {
   const p = useLoop(props);
   return (

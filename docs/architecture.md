@@ -42,7 +42,7 @@ flowchart TB
 `src/models` and `src/services/validator.ts` are pure TypeScript, which is why the algorithms can be
 unit-tested without a phone or emulator.
 
-## Trip Copilot (on-device AI planner)
+## Atlas AI (on-device AI planner)
 
 `src/logic/copilot.ts` is pure TypeScript, so it is unit-tested and runs offline:
 

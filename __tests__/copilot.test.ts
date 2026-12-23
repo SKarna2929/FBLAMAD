@@ -1,4 +1,5 @@
-import { buildPlan, buildProfile, parsePrompt, planStops, profileChips, rankSuggestions } from '../src/logic/copilot';
+import { buildPlan, buildProfile, parsePrompt, planStops, profileChips, QuizAnswers, rankSuggestions, suitsTime } from '../src/logic/copilot';
+import { dayIdeas } from '../src/logic/dayIdeas';
 import { findIssues } from '../src/logic/schedule';
 import { TIERS } from '../src/logic/comfortZone';
 import { card, item, ROME } from './factories';
@@ -146,4 +147,61 @@ describe('buildPlan', () => {
     expect(e.stops[0].startTime < n.stops[0].startTime).toBe(true);
     expect(e.theme.label).toMatch(/day|crawl|shopping/i);
   });
+});
+
+describe('a plan for every day of the trip', () => {
+  const tripDays = Array.from({ length: 14 }, (_, i) => `2026-06-${String(i + 1).padStart(2, '0')}`);
+  const places = [
+    ...Array.from({ length: 9 }, (_, i) => card(`s${i}`, { title: `Sight ${i}`, category: 'sight', durationMin: 90, estCostCents: 1_000 })),
+    card('f', { title: 'Famous trattoria', category: 'food', durationMin: 90, estCostCents: 2_000 }),
+  ];
+  const plan = (quiz: Partial<QuizAnswers>, over: { cards?: typeof places; existing?: ReturnType<typeof item>[]; days?: string[] } = {}) => {
+    const p = buildProfile({ quiz });
+    const rank = (c: typeof places) => rankSuggestions(c, p, { memberCount: 3 });
+    return buildPlan(over.days ?? tripDays, rank(over.cards ?? places), over.existing ?? [], p, rank(dayIdeas('Rome, Italy', 't')));
+  };
+
+  const combos = (['chill', 'balanced', 'packed'] as const).flatMap((pace) => ([1, 2, 3, 4] as const).flatMap((budgetTier) => (['early', 'balanced', 'night'] as const).map((energy) => ({ pace, budgetTier, energy }))));
+  test.each(combos)('$pace, budget $budgetTier, $energy: every day has things to do, lunch and dinner', (quiz) => {
+    for (const cards of [places, []]) {
+      const out = plan(quiz, { cards });
+      expect(out.map((d) => d.day)).toEqual(tripDays);
+      for (const d of out) {
+        expect(d.stops.length).toBeGreaterThanOrEqual(3);
+        expect(d.stops.filter((s) => s.card.category === 'food').length).toBeGreaterThanOrEqual(2);
+        expect(d.totalPerPersonCents).toBeLessThanOrEqual(TIERS[quiz.budgetTier].maxCents ?? Infinity);
+        expect(new Set(d.stops.map((s) => s.card.title)).size).toBe(d.stops.length);
+        const asItems = d.stops.map((s) => item(s.card.id, { day: d.day, startTime: s.startTime, durationMin: s.card.durationMin }));
+        expect(findIssues(asItems)).toEqual([]);
+      }
+    }
+  });
+  test('real places are spread over the trip, and used once', () => {
+    const real = plan({ pace: 'balanced' }).map((d) => d.stops.filter((s) => s.card.title.startsWith('Sight')).length);
+    expect(real.slice(0, 9)).toEqual(Array(9).fill(1));
+  });
+  test('neighbouring days differ', () => {
+    const out = plan({ pace: 'balanced' }, { cards: [] });
+    for (let i = 1; i < out.length; i++) expect(out[i].stops.map((s) => s.card.title)).not.toEqual(out[i - 1].stops.map((s) => s.card.title));
+  });
+  test('a day that is already booked solid is left alone', () => {
+    const existing = [item('tour', { day: tripDays[1], startTime: '07:00', durationMin: 16 * 60 + 30 })];
+    const out = plan({ pace: 'balanced' }, { existing });
+    expect(out[1].stops).toEqual([]);
+    expect(out[2].stops.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+test('dinners, mornings and sunsets land at the right time of day', () => {
+  expect(suitsTime('Dinner at a local favourite', 12 * 60 + 30)).toBe(false);
+  expect(suitsTime('Dinner at a local favourite', 19 * 60)).toBe(true);
+  expect(suitsTime('Slow morning & spa', 14 * 60 + 30)).toBe(false);
+  expect(suitsTime('Sunrise or sunset viewpoint', 19 * 60)).toBe(true);
+  expect(suitsTime('Picnic lunch', 19 * 60)).toBe(false);
+  expect(suitsTime('Louvre', 9 * 60)).toBe(true);
+});
+
+test('when places come best-known first, the famous one leads', () => {
+  const two = [card('louvre', { title: 'Louvre', category: 'sight' }), ...Array.from({ length: 15 }, (_, i) => card(`q${i}`, { title: `Quiet square ${i}`, category: 'sight' }))];
+  for (const seed of [0, 1, 2, 3]) expect(rankSuggestions(two, buildProfile({}), { memberCount: 2, seed, famousFirst: true }).slice(0, 6).map((s) => s.card.id)).toContain('louvre');
 });

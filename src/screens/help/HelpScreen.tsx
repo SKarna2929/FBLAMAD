@@ -38,9 +38,9 @@ const ITEMS: Item[] = [
   },
   {
     keyword: 'Planning (AI)',
-    feature: 'Trip Copilot',
-    detail: 'Describe your dream trip — type it or dictate with the keyboard mic — or take a 60-second quiz. Copilot ranks real places and drafts every day around your budget, pace, needs and travel times. It runs on your phone, privately.',
-    where: 'Plan → Trip Copilot',
+    feature: 'Atlas AI',
+    detail: 'Describe your dream trip — type it or dictate with the keyboard mic — or take a 60-second quiz. Atlas AI ranks real places and drafts every day around your budget, pace, needs and travel times. It runs on your phone, privately.',
+    where: 'Plan → Atlas AI',
     icon: 'sparkles',
     bubble: 'lilac',
   },

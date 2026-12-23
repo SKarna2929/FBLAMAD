@@ -568,7 +568,7 @@ function ReadyStep({
     { icon: 'location', title: place.name, body: place.subtitle },
     { icon: 'calendar', title: formatRange(start, end), body: `${diffDays(start, end) + 1} days · starts on a ${weekday(start)}` },
     { icon: 'albums', title: 'Swipe to Shape', body: deckLine },
-    { icon: 'sparkles', title: 'Trip Copilot', body: 'Ask for a day-by-day plan any time in the Plan tab' },
+    { icon: 'sparkles', title: 'Atlas AI', body: 'Ask for a day-by-day plan any time in the Plan tab' },
     { icon: 'key', title: 'Invite code', body: 'Share it so your crew can join in one tap' },
     { icon: 'checkbox', title: 'Packing list', body: 'A starter list tailored to the trip' },
   ];

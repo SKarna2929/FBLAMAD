@@ -89,7 +89,7 @@ export const TIP_SETS: TipSet[] = [
     covers: ['Planning (AI)'],
     steps: [
       tip('copilot.prompt', 'Describe the trip', 'Say what you want in plain words, like “4 days, food and beaches”.', 'copilot'),
-      tip('copilot.quiz', 'Or take the quiz', 'A 60-second quiz works too. Copilot drafts every day for you, privately on your phone.', 'copilot'),
+      tip('copilot.quiz', 'Or take the quiz', 'A 60-second quiz works too. Atlas AI drafts every day for you, privately on your phone.', 'copilot'),
     ],
   },
   {

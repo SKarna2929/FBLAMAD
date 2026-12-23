@@ -8,7 +8,7 @@ import { NEED_INFO } from './needs';
 import { checkPlacement, ScheduledItem } from './schedule';
 
 /**
- * Trip Copilot — the on-device planning assistant.
+ * Atlas AI — the on-device planning assistant.
  *
  * It is NOT a chatbot: it's a transparent recommendation engine that runs entirely on the phone
  * (works offline, sends nothing anywhere). Three steps:
@@ -279,6 +279,8 @@ export interface RankContext {
   /** Group consensus per card id (from the swipe deck). */
   consensus?: Map<string, ConsensusStatus>;
   seed?: number;
+  /** The cards arrive best-known first, so the leading ones (the Louvre) get a head start. */
+  famousFirst?: boolean;
 }
 
 /** Budget per single activity: half the tier's daily cap (so a day can hold more than one plan). */
@@ -289,7 +291,7 @@ export function activityBudgetCents(tier: ComfortTier): number {
 
 export function rankSuggestions(cards: SwipeCard[], profile: TasteProfile, ctx: RankContext): Suggestion[] {
   const out: Suggestion[] = [];
-  for (const card of cards) {
+  for (const [position, card] of cards.entries()) {
     const status = ctx.consensus?.get(card.id);
     if (status === 'vetoed' || status === 'rejected') continue;
     const perPerson = card.costModel === 'shared' ? Math.ceil(card.estCostCents / Math.max(1, ctx.memberCount)) : card.estCostCents;
@@ -338,6 +340,7 @@ export function rankSuggestions(cards: SwipeCard[], profile: TasteProfile, ctx: 
     }
     if ((profile.crew === 'family' || profile.crew === 'multigen') && card.category === 'nightlife') score -= 2;
     if (card.imageUrl) score += 0.1;
+    if (ctx.famousFirst) score += Math.max(0, 1.5 - position * 0.1);
 
     // Seeded jitter: "Shuffle" gives a different but still sensible plan.
     const jitter = (createRng(hashString(`${ctx.seed ?? 0}:${card.id}`))() - 0.5) * 0.8;
@@ -391,6 +394,14 @@ function fits(slot: SlotKind, card: SwipeCard, energy: Energy): boolean {
   return card.category !== 'nightlife' && card.category !== 'food';
 }
 
+/** "Dinner at…" belongs in the evening and "Slow morning…" in the morning, whatever slot is free. */
+export function suitsTime(title: string, startMinute: number): boolean {
+  if (/\b(dinner|evening|night|sunset|aperitivo)\b/i.test(title)) return startMinute >= 16 * 60;
+  if (/\b(breakfast|brunch|morning|sunrise)\b/i.test(title)) return startMinute < 12 * 60;
+  if (/\blunch\b/i.test(title)) return startMinute >= 11 * 60 && startMinute < 16 * 60;
+  return true;
+}
+
 export interface PlannedStop {
   card: SwipeCard;
   startTime: string;
@@ -415,72 +426,107 @@ const THEMES: Record<Category, { emoji: string; label: string }> = {
   other: { emoji: '🧖', label: 'Recharge day' },
 };
 
+/** What to fill first, so even a relaxed day gets something to do, lunch and dinner. */
+function slotOrder(pace: TravelPace): Slot[] {
+  const slots = SLOTS[pace];
+  const explore = slots.filter((s) => s.kind === 'explore');
+  const rest = (['meal', 'evening', 'late'] as SlotKind[]).flatMap((k) => slots.filter((s) => s.kind === k));
+  return [explore[0], ...rest, ...explore.slice(1)];
+}
+
+const NUDGES = [0, 30, 60, 90, -30];
+
 /**
- * Greedy day planner. For each day, fills the pace's slots (shifted earlier for early birds, later
- * for night owls) with the best unused suggestion that suits the slot, keeps the day's per-person
- * total inside the budget tier, and only accepts a stop that passes checkPlacement — no overlaps
- * with what's already planned and enough travel time between places.
+ * Greedy day planner. It works across the whole trip one slot at a time (everyone's morning, then
+ * every lunch, …) so the best places are spread over all the days instead of used up on the first
+ * few. Each slot takes the best unused suggestion that suits it; when none does, one of the
+ * open-ended `fillers` (see dayIdeas.ts) keeps the day from being left empty, repeating as little as
+ * possible. Every stop must keep the day's per-person total inside the budget tier and pass
+ * checkPlacement: no overlaps with what's already planned, and enough travel time between places.
  */
-export function buildPlan(days: string[], suggestions: Suggestion[], existing: ItineraryItem[], profile: TasteProfile): DayPlan[] {
-  const used = new Set(existing.filter((i) => i.status !== 'cancelled' && i.cardId).map((i) => i.cardId));
+export function buildPlan(days: string[], suggestions: Suggestion[], existing: ItineraryItem[], profile: TasteProfile, fillers: Suggestion[] = []): DayPlan[] {
+  const active = existing.filter((i) => i.status !== 'cancelled');
+  const used = new Set(active.filter((i) => i.cardId).map((i) => i.cardId));
   const dayCap = TIERS[profile.budgetTier].maxCents ?? Number.POSITIVE_INFINITY;
   const shift = profile.energy === 'early' ? -60 : profile.energy === 'night' ? 60 : 0;
-  const plans: DayPlan[] = [];
+  const drafts = days.map((day) => ({ day, placed: [] as ScheduledItem[], stops: [] as PlannedStop[], total: 0 }));
+  const fillerUses = new Map<string, number>();
+  for (const f of fillers) fillerUses.set(f.card.id, active.filter((i) => i.title === f.card.title).length);
+  const safeFillers = fillers.filter((f) => !f.card.tags.some((t) => profile.avoidTags.includes(t)));
 
-  for (const day of days) {
-    const placed: ScheduledItem[] = [];
-    const stops: PlannedStop[] = [];
-    let total = 0;
-    const others = () => [...existing, ...placed];
-    for (const slot of SLOTS[profile.pace]) {
-      if (stops.length >= STOPS_PER_DAY[profile.pace]) break;
-      const base = Math.max(7 * 60, Math.min(22 * 60 + 30, slot.start + (slot.kind === 'explore' ? shift : slot.kind === 'late' ? 0 : Math.round(shift / 2))));
-      let placedHere = false;
-      // Nudge the slot around existing plans: on time, then up to 90 min later, then 30 min earlier.
-      for (const nudge of [0, 30, 60, 90, -30]) {
-        if (placedHere) break;
-        const start = base + nudge;
-        if (start < 7 * 60 || start > 22 * 60 + 30) continue;
-      for (const s of suggestions) {
-        if (used.has(s.card.id)) continue;
-        if (!fits(slot.kind, s.card, profile.energy)) continue;
-        if (s.score < 1) continue;
-        if (total + s.perPersonCents > dayCap) continue;
-        const candidate = {
-          id: `plan-${s.card.id}`,
-          tripId: s.card.tripId,
-          title: s.card.title,
-          emoji: s.card.emoji,
-          kind: s.card.category === 'food' ? 'food' : 'activity',
-          status: 'proposed',
-          day,
-          startTime: minToTime(start),
-          durationMin: s.card.durationMin,
-          location: s.card.location ?? null,
-          travelMode: 'transit',
-          rsvp: {},
-          tags: s.card.tags,
-          proposedBy: 'copilot',
-          createdAt: 0,
-          updatedAt: 0,
-        } as ScheduledItem;
-        if (checkPlacement(candidate, others())) continue;
-        placed.push(candidate);
-        used.add(s.card.id);
-        total += s.perPersonCents;
-        stops.push({ card: s.card, startTime: candidate.startTime, reasons: s.reasons, perPersonCents: s.perPersonCents });
-        placedHere = true;
-        break;
-      }
-      }
+  type Draft = (typeof drafts)[number];
+  const tryPlace = (draft: Draft, s: Suggestion, start: number, id: string): boolean => {
+    if (draft.total + s.perPersonCents > dayCap || !suitsTime(s.card.title, start)) return false;
+    const candidate = {
+      id: `plan-${id}`,
+      tripId: s.card.tripId,
+      title: s.card.title,
+      emoji: s.card.emoji,
+      kind: s.card.category === 'food' ? 'food' : 'activity',
+      status: 'proposed',
+      day: draft.day,
+      startTime: minToTime(start),
+      durationMin: s.card.durationMin,
+      location: s.card.location ?? null,
+      travelMode: 'transit',
+      rsvp: {},
+      tags: s.card.tags,
+      proposedBy: 'copilot',
+      createdAt: 0,
+      updatedAt: 0,
+    } as ScheduledItem;
+    if (checkPlacement(candidate, [...existing, ...draft.placed])) return false;
+    draft.placed.push(candidate);
+    draft.total += s.perPersonCents;
+    draft.stops.push({ card: { ...s.card, id }, startTime: candidate.startTime, reasons: s.reasons, perPersonCents: s.perPersonCents });
+    return true;
+  };
+
+  for (const slot of slotOrder(profile.pace)) {
+    const base = Math.max(7 * 60, Math.min(22 * 60 + 30, slot.start + (slot.kind === 'explore' ? shift : slot.kind === 'late' ? 0 : Math.round(shift / 2))));
+    // On time first, then nudged around existing plans: up to 90 min later, then 30 min earlier.
+    const starts = NUDGES.map((n) => base + n).filter((t) => t >= 7 * 60 && t <= 22 * 60 + 30);
+    for (const draft of drafts) {
+      if (draft.stops.length >= STOPS_PER_DAY[profile.pace]) continue;
+      const real = () =>
+        starts.some((start) =>
+          suggestions.some((s) => {
+            if (used.has(s.card.id) || s.score < 1 || !fits(slot.kind, s.card, profile.energy)) return false;
+            if (!tryPlace(draft, s, start, s.card.id)) return false;
+            used.add(s.card.id);
+            return true;
+          }),
+        );
+      const filler = () => {
+        const today = new Set(draft.stops.map((s) => s.card.title));
+        const options = safeFillers
+          .filter((f) => !today.has(f.card.title) && fillerSlot(f.card) === slot.kind)
+          .sort((a, b) => fillerUses.get(a.card.id)! - fillerUses.get(b.card.id)! || b.score - a.score);
+        return starts.some((start) =>
+          options.some((f) => {
+            if (!tryPlace(draft, f, start, `${f.card.id}-${draft.day}`)) return false;
+            fillerUses.set(f.card.id, fillerUses.get(f.card.id)! + 1);
+            return true;
+          }),
+        );
+      };
+      if (!real()) filler();
     }
+  }
+
+  return drafts.map(({ day, stops, total }) => {
     stops.sort((a, b) => timeToMin(a.startTime) - timeToMin(b.startTime));
     const counts = new Map<Category, number>();
     for (const st of stops) if (st.card.category !== 'food') counts.set(st.card.category, (counts.get(st.card.category) ?? 0) + 1);
     const topCat = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? (stops.length ? 'food' : 'other');
-    plans.push({ day, stops, totalPerPersonCents: total, theme: stops.length ? THEMES[topCat] : { emoji: '🌤️', label: 'Free day' } });
-  }
-  return plans;
+    return { day, stops, totalPerPersonCents: total, theme: stops.length ? THEMES[topCat] : { emoji: '🌤️', label: 'Free day' } };
+  });
+}
+
+/** Lunch ideas are the quick ones; dinner ideas take 75 minutes or more. */
+function fillerSlot(card: SwipeCard): SlotKind {
+  if (card.category !== 'food') return 'explore';
+  return card.durationMin >= 75 ? 'evening' : 'meal';
 }
 
 /** Everything the plan would add, flattened (for "Add to itinerary"). */
