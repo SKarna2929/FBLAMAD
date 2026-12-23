@@ -28,6 +28,8 @@ Atlas does not use GPS or track your location. A check-in records only the place
 
 - Supabase runs our accounts and database. It stores everything under “What we collect” and, like any host, handles technical data such as your IP address and request logs.
 - Anthropic (Claude) powers AI import, only when you use it and after you agree. We send the link you paste along with the text and cover image of its page, or the confirmation text, screenshot or PDF you choose, plus the trip’s destination and dates. Your name, email and account id are not added, but a confirmation may contain personal details. Atlas doesn’t keep what is sent. Anthropic may keep it for a limited time under its own policies: https://www.anthropic.com/legal/privacy
+- Google also delivers our password reset emails, so it receives your email address when you ask for one.
+- Netlify hosts our website, including the page where you choose a new password. The password goes straight to Supabase, not to Netlify.
 - The website you import from is opened by our server, not by your phone.
 - Photon (photon.komoot.io) receives the place names you search for, and sometimes the trip’s map position so nearby results come first.
 - Wikipedia and Wikimedia receive place names and map positions to find sights and photos, and your phone loads those photos from them.

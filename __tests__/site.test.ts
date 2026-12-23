@@ -15,3 +15,9 @@ test.each(PAGES.map((p) => [p.slug, p.file]))('the website’s %s page carries a
   expect(html).not.toMatch(/\*\*|\]\(|\.md"/); // no leftover Markdown, no links to files that aren't on the site
   expect((html.match(/<li>/g) ?? []).length).toBe((md.match(/^- /gm) ?? []).length);
 });
+
+test('the reset email opens the site’s password page', () => {
+  const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+  expect(read('src/services/supabaseAuthService.ts')).toMatch(/RESET_URL = 'https:\/\/atlastrips\.netlify\.app\/reset'[\s\S]*redirectTo: RESET_URL/);
+  expect(read('site/build.js')).toContain("write('reset.html'");
+});

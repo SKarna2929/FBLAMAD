@@ -85,3 +85,15 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Choose a new password */
+.reset { max-width: 480px; padding: 48px 0 88px; }
+.reset h1 { font-size: clamp(44px, 9vw, 64px); }
+.reset #note { margin: 16px 0 24px; color: var(--subtle); }
+.reset #note.bad { color: #a3361f; }
+.reset form[hidden] { display: none; }
+.reset label { display: block; margin-bottom: 16px; font-size: 15px; font-weight: 600; }
+.reset input { display: block; width: 100%; min-height: 54px; margin-top: 6px; padding: 0 18px; border: 1px solid #8a8073; border-radius: 16px; background: #fff; color: var(--ink); font: 400 17px "Atlas Sans", system-ui, sans-serif; }
+.reset input:focus-visible { outline: 3px solid var(--brown); outline-offset: 2px; }
+.reset button { border: 0; font: 600 17px "Atlas Sans", system-ui, sans-serif; cursor: pointer; }
+.reset button:disabled { opacity: 0.6; cursor: default; }

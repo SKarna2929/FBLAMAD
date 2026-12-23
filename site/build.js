@@ -107,7 +107,20 @@ ${bar('')}
 <a class="button rise" href="/support">Get help</a></main>
 </div>`);
 
+/** Opened from the password reset email (see supabaseAuthService.sendPasswordReset). */
+const reset = ({ supabaseUrl, supabaseKey }) => shell('Choose a new password · Atlas', 'Choose a new password for Atlas.', `${bar('')}
+<main class="wrap"><div class="reset rise"><h1>Choose a new password</h1>
+<p id="note" role="status">This page needs JavaScript to change your password.</p>
+<form hidden data-api="${esc(supabaseUrl)}" data-key="${esc(supabaseKey)}">
+<label>New password<input type="password" name="password" autocomplete="new-password" required></label>
+<label>Type it again<input type="password" name="again" autocomplete="new-password" required></label>
+<button class="button">Save password</button>
+</form></div></main>
+<script src="/reset.js"></script>`);
+
 function build() {
+  // The publishable key is public by design: it's already in the app (see docs/supabase-setup.md).
+  const { extra } = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8')).expo;
   const email = /CONTACT_EMAIL = '([^']+)'/.exec(fs.readFileSync(path.join(root, 'src/content/legal.ts'), 'utf8'))[1];
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(path.join(out, 'fonts'), { recursive: true });
@@ -115,9 +128,13 @@ function build() {
   const copy = (from, to) => fs.copyFileSync(path.join(root, from), path.join(out, to));
   write('index.html', home());
   for (const p of PAGES) write(`${p.slug}.html`, page(p, email));
+  write('reset.html', reset(extra));
   write('404.html', shell('Page not found · Atlas', 'Page not found.', `${bar('')}<main class="wrap intro"><h1>This page isn’t on the map</h1><p>Try <a href="/support">Support</a> instead.</p></main>`));
-  write('_headers', '/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n');
+  write('_headers', '/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n' +
+    // The reset page may talk to our Supabase project and nothing else.
+    ['/reset', '/reset.html'].map((p) => `${p}\n  Content-Security-Policy: default-src 'self'; connect-src ${extra.supabaseUrl}; form-action 'none'; base-uri 'none'; frame-ancestors 'none'\n  Cache-Control: no-store\n`).join(''));
   copy('site/style.css', 'style.css');
+  copy('site/reset.js', 'reset.js');
   copy('site/logo.png', 'logo.png');
   copy('assets/favicon.png', 'favicon.png');
   copy('assets/images/home-hero.jpg', 'hero.jpg');
