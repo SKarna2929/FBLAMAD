@@ -44,7 +44,7 @@
   match clears at least one person per payment, so it's always ≤ N−1 — provably.
 - **How private is the budget really?** The exact number is in the phone's keystore. The database holds
   only `{minTier, epoch, publishedCount}` with no uid; its rules refuse any other field. In a two-person
-  trip the minimum reveals the lower tier, and the app says so.
+  trip the minimum reveals the lower tier, and we say so openly.
 - **What happens with no internet?** Every write lands in SQLite first plus a write-ahead outbox; the
   outbox drains when the connection returns. Demo mode needs no network at all.
 - **What if two phones edit the same thing offline?** Last-write-wins by `updatedAt`, and a remote copy
