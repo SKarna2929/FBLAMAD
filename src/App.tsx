@@ -100,13 +100,18 @@ export default function App() {
       return;
     }
     let cancelled = false;
-    openSession(user)
+    const loadMe = async () => {
+      await hydrateProfile(user);
+      const { profile } = useProfileStore.getState();
+      return profile?.uid === user.uid ? profile : null;
+    };
+    openSession(user, loadMe)
       .then(() => (cancelled ? undefined : runTripBurn()))
       .catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, [user, deferEntry]);
+  }, [user, deferEntry, hydrateProfile]);
 
   const ready = fontsSettled && !initializing && settingsReady;
   // The branded splash takes over from the native one as soon as its logo is drawn, shows the

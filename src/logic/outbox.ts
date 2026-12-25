@@ -7,6 +7,9 @@ import type { Doc, SyncOp } from '@/models';
  *
  *   - Ops for the same document coalesce: only the newest state needs to be sent, because
  *     every op carries the FULL document (or a delete). Replaying is therefore idempotent.
+ *   - Order matters: the server refuses anything inside a trip it doesn't have yet, and a refused
+ *     change is dropped. So changes leave in the order they were made, and nothing for a trip
+ *     goes ahead of that trip's own unsent save (not even while that save waits to retry).
  *   - Failed sends back off exponentially: 1 s, 2 s, 4 s … capped at 60 s.
  *   - Paths under `local/` are device-only and never enter the outbox.
  */
@@ -19,9 +22,43 @@ export function isLocalOnly(path: string): boolean {
 
 export function enqueue(queue: SyncOp[], op: Omit<SyncOp, 'attempts' | 'nextAttemptAt'>, inFlightId?: string | null): SyncOp[] {
   if (isLocalOnly(op.path)) return queue;
+  const next: SyncOp = { ...op, attempts: 0, nextAttemptAt: op.createdAt };
+  // Editing a trip that hasn't been uploaded yet must not move it behind its own contents.
+  const saved = isTrip(op.path) && op.op === 'set' ? queue.findIndex((q) => q.path === op.path && q.op === 'set' && q.id !== inFlightId) : -1;
+  if (saved >= 0) return queue.map((q, i) => (i === saved ? { ...next, createdAt: q.createdAt } : q));
   // Keep an op that's currently being sent; replace any other pending op for the same path.
-  const kept = queue.filter((q) => q.path !== op.path || q.id === inFlightId);
-  return [...kept, { ...op, attempts: 0, nextAttemptAt: op.createdAt }];
+  return [...queue.filter((q) => q.path !== op.path || q.id === inFlightId), next];
+}
+
+function isTrip(path: string): boolean {
+  const p = path.split('/');
+  return p[0] === 'trips' && p.length === 2;
+}
+
+/** The trip document that must reach the server before this change can. */
+function neededTrip(op: SyncOp): string | null {
+  const p = op.path.split('/');
+  if (p[0] === 'trips' && p.length > 2) return `trips/${p[1]}`;
+  const tripId = p[0] === 'invites' ? (op.data as { tripId?: unknown } | null | undefined)?.tripId : undefined;
+  return typeof tripId === 'string' ? `trips/${tripId}` : null;
+}
+
+/** Changes that may be sent, oldest first: not the ones waiting behind their own trip's save. */
+function sendable(queue: SyncOp[]): SyncOp[] {
+  // The sort is stable, so changes made in the same millisecond keep the order they were made in.
+  const sorted = [...queue].sort((a, b) => a.createdAt - b.createdAt);
+  const waiting = new Set<string>();
+  return sorted.filter((q) => {
+    if (isTrip(q.path)) waiting.add(q.path);
+    const trip = neededTrip(q);
+    return !trip || !waiting.has(trip);
+  });
+}
+
+/** When the next change can be tried, or null if nothing is waiting. */
+export function nextAttemptTime(queue: SyncOp[]): number | null {
+  const times = sendable(queue).map((q) => q.nextAttemptAt);
+  return times.length ? Math.min(...times) : null;
 }
 
 export function backoffMs(attempts: number): number {
@@ -36,10 +73,9 @@ export function markSent(queue: SyncOp[], id: string): SyncOp[] {
   return queue.filter((q) => q.id !== id);
 }
 
-/** The oldest op that is due, preserving per-document order. */
+/** The oldest op that is due and isn't waiting behind its trip. */
 export function nextDue(queue: SyncOp[], now: number): SyncOp | null {
-  const sorted = [...queue].sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
-  return sorted.find((q) => q.nextAttemptAt <= now) ?? null;
+  return sendable(queue).find((q) => q.nextAttemptAt <= now) ?? null;
 }
 
 export function hasPending(queue: SyncOp[], path: string): boolean {

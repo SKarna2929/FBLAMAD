@@ -1,5 +1,5 @@
-import type { Doc, SyncOp } from '@/models';
-import { enqueue, hasPending, markFailed, markSent, nextDue } from '@/logic/outbox';
+import type { Doc, Invite, Member, SyncOp, Trip, TravelerProfile } from '@/models';
+import { enqueue, hasPending, markFailed, markSent, nextAttemptTime, nextDue } from '@/logic/outbox';
 import type { DocStore } from './docStore';
 import { paths } from './paths';
 import { fromRow, refFor, RowRef, toRow } from './supabaseRows';
@@ -49,6 +49,11 @@ export interface SyncStatus {
   lastError: string | null;
 }
 
+/** What a member entry shows about the signed-in person. */
+export type Traveler = Pick<TravelerProfile, 'displayName' | 'avatar'>;
+/** Loads it; asked only when a member entry has to be put back. */
+export type LoadTraveler = () => Promise<Traveler | null>;
+
 const REFRESH_EVERY_MS = 120_000;
 const TRANSACT_TRIES = 4;
 
@@ -66,6 +71,9 @@ export class SupabaseSync {
   private unsubscribe: (() => void) | null = null;
   private stopped = true;
   private uid: string | null = null;
+  private loadMe: LoadTraveler | null = null;
+  /** Trips whose invite code was already checked since the app opened. */
+  private invitesChecked = new Set<string>();
   private trips = new Set<string>();
   private refreshing: Promise<void> | null = null;
   /** Paths uploaded since the running catch-up read the server: its list is older than them. */
@@ -118,8 +126,8 @@ export class SupabaseSync {
     const now = Date.now();
     const op = nextDue(this.queue, now);
     if (!op) {
-      const soonest = Math.min(...this.queue.map((q) => q.nextAttemptAt));
-      if (Number.isFinite(soonest)) this.pump(Math.max(250, soonest - now));
+      const soonest = nextAttemptTime(this.queue);
+      if (soonest != null) this.pump(Math.max(250, soonest - now));
       return;
     }
     this.inFlight = op.id;
@@ -155,9 +163,10 @@ export class SupabaseSync {
 
   /* ─────────── download ─────────── */
 
-  start(uid: string): void {
+  start(uid: string, loadMe: LoadTraveler | null = null): void {
     this.stopped = false;
     this.uid = uid;
+    this.loadMe = loadMe;
     this.unsubscribe = this.backend.subscribe(this.onRemote, () => void this.refresh());
     this.refreshTimer = setInterval(() => void this.refresh(), REFRESH_EVERY_MS);
     void this.refresh();
@@ -196,6 +205,7 @@ export class SupabaseSync {
         this.trips = new Set(ids);
         await this.loadBlocks(); // before messages and posts, so hidden ones never flash up
         await this.loadDocs(ids, true);
+        await this.repair(ids);
         this.lastSyncedAt = Date.now();
         this.lastError = null;
       } catch {
@@ -206,6 +216,47 @@ export class SupabaseSync {
       }
     })();
     return this.refreshing;
+  }
+
+  /**
+   * Version 1.0.0 build 1 could upload a new trip's contents before the trip itself, and lose
+   * them: the organizer's own member entry (the trip then showed 0 travelers) and the invite
+   * code (nobody could join). Puts back whichever is missing. Runs after a full catch-up.
+   */
+  private async repair(tripIds: string[]): Promise<void> {
+    const { uid, loadMe } = this;
+    if (!uid || !loadMe || this.stopped) return;
+    for (const id of tripIds) {
+      const trip = this.store.get<Trip>(paths.trip(id));
+      if (!trip?.memberUids.includes(uid)) continue;
+      const organizer = trip.organizerUid === uid;
+      const now = Date.now();
+      const mine = paths.doc(id, 'members', uid);
+      const me = this.store.get(mine) ? null : await loadMe().catch(() => null);
+      if (this.stopped) return;
+      if (me && !this.store.get(mine)) {
+        this.store.set<Member>(mine, {
+          id: uid,
+          uid,
+          displayName: me.displayName,
+          avatar: me.avatar,
+          role: organizer ? 'organizer' : 'traveler',
+          status: 'active',
+          joinedAt: organizer ? trip.createdAt : now,
+          updatedAt: now,
+        });
+      }
+      const invite = paths.invite(trip.inviteCode);
+      if (!organizer || !trip.inviteCode || this.invitesChecked.has(id) || this.isPending(invite)) continue;
+      try {
+        const found = await this.backend.getRow({ table: 'invites', code: trip.inviteCode });
+        if (this.stopped) return;
+        this.invitesChecked.add(id);
+        if (!found) this.store.set<Invite>(invite, { id: trip.inviteCode, tripId: id, updatedAt: now });
+      } catch {
+        // Checked again at the next catch-up; a missing code never stops trips from syncing.
+      }
+    }
   }
 
   /** Loads every document of these trips; with `exact`, local ones the server no longer has go. */

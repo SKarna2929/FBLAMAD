@@ -1,4 +1,4 @@
-import type { Doc, SyncOp } from '@/models';
+import type { Doc, SyncOp, TravelerProfile } from '@/models';
 import { DocStore } from '@/data/docStore';
 import { fromRow, refFor, RowRef, toRow, type RowTable } from '@/data/supabaseRows';
 import { RemoteChange, SupabaseSync, SyncBackend } from '@/data/supabaseSync';
@@ -243,6 +243,76 @@ describe('download', () => {
     t.backend.listener!({ table: 'trips', type: 'UPDATE', row: toRow(refFor('trips/t2')!, trip('t2')) });
     await settle();
     expect(t.store.get('trips/t2/items/i9')).toMatchObject({ title: 'Gion' });
+    t.sync.stop();
+  });
+});
+
+describe('a new trip reaches the server whole', () => {
+  /** Like the real server: nothing inside a trip is accepted before the trip exists. */
+  class StrictBackend extends FakeBackend {
+    async upsert(ref: RowRef, row: Row) {
+      const tripId = ref.table === 'trip_docs' ? ref.tripId : ref.table === 'invites' ? String(row.trip_id) : null;
+      if (tripId && !this.rows.has(key({ table: 'trips', id: tripId }))) throw Object.assign(new Error('row-level security'), { code: '42501' });
+      await super.upsert(ref, row);
+    }
+  }
+  const avatar = { hair: 'x' } as unknown as TravelerProfile['avatar'];
+  const loadMe = async () => ({ displayName: 'Maya', avatar });
+  function strict(ids: () => string) {
+    const backend = new StrictBackend();
+    const store = new DocStore();
+    const sync = new SupabaseSync(backend, store, () => undefined, () => undefined, ids);
+    store.setHooks({ onLocalWrite: sync.record, isPending: sync.isPending });
+    return { backend, store, sync };
+  }
+  const create = (store: DocStore) =>
+    store.batch(() => {
+      store.set('trips/t1', trip('t1', { inviteCode: 'ABC123', createdAt: 7 }));
+      store.set('invites/ABC123', { id: 'ABC123', tripId: 't1', updatedAt: 1 } as Doc);
+      store.set('trips/t1/members/u1', { id: 'u1', uid: 'u1', status: 'active', updatedAt: 1 } as Doc);
+      for (let i = 0; i < 12; i++) store.set(`trips/t1/cards/c${i}`, { id: `c${i}`, updatedAt: 1 });
+    });
+
+  test('nothing is lost, even when the change ids sort backwards and the first try fails', async () => {
+    let n = 1000;
+    const t = strict(() => `op${n--}`);
+    t.sync.start('u1');
+    await settle();
+    t.backend.failNext.push({ message: 'Failed to fetch' });
+    create(t.store);
+    await settle();
+    t.sync.kick();
+    await settle(60);
+    expect(t.backend.rows.size).toBe(15);
+    await t.sync.refresh();
+    expect(t.store.get('trips/t1/members/u1')).toBeDefined();
+    t.sync.stop();
+  });
+
+  test('a trip that already lost its organizer’s entry and invite code gets both back', async () => {
+    let n = 0;
+    const t = strict(() => `op${++n}`);
+    t.backend.seed('trips/t1', trip('t1', { inviteCode: 'ABC123', createdAt: 7 }));
+    t.sync.start('u1', loadMe);
+    await settle(60);
+    const saved = async (path: string) => t.backend.getRow(refFor(path)!);
+    expect((await saved('trips/t1/members/u1'))?.data).toMatchObject({ uid: 'u1', displayName: 'Maya', role: 'organizer', status: 'active', joinedAt: 7 });
+    expect(await saved('invites/ABC123')).toMatchObject({ trip_id: 't1' });
+    const sent = t.backend.sent.length;
+    await t.sync.refresh();
+    await settle();
+    expect(t.backend.sent.length).toBe(sent); // repaired once
+    t.sync.stop();
+  });
+
+  test('a healthy trip, and someone else’s invite code, are left alone', async () => {
+    let n = 0;
+    const t = strict(() => `op${++n}`);
+    t.backend.seed('trips/t1', trip('t1', { inviteCode: 'ABC123', organizerUid: 'u2', memberUids: ['u2', 'u1'] }));
+    t.backend.seed('trips/t1/members/u1', { id: 'u1', uid: 'u1', status: 'active', updatedAt: 1 } as Doc);
+    t.sync.start('u1', loadMe);
+    await settle(60);
+    expect(t.backend.sent).toEqual([]);
     t.sync.stop();
   });
 });

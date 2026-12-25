@@ -1,5 +1,5 @@
 import { DocStore } from '../src/data/docStore';
-import { backoffMs, enqueue, hasPending, markFailed, markSent, nextDue, shouldApplyRemote, MAX_BACKOFF_MS } from '../src/logic/outbox';
+import { backoffMs, enqueue, hasPending, markFailed, markSent, nextAttemptTime, nextDue, shouldApplyRemote, MAX_BACKOFF_MS } from '../src/logic/outbox';
 import type { Doc, SyncOp } from '../src/models';
 
 const op = (id: string, path: string, createdAt: number, data: Doc | null = { id, updatedAt: createdAt }) => ({
@@ -16,7 +16,9 @@ describe('outbox', () => {
     q = enqueue(q, op('1', 'trips/a', 1));
     q = enqueue(q, op('2', 'trips/b', 2));
     q = enqueue(q, op('3', 'trips/a', 3));
-    expect(q.map((x) => x.id)).toEqual(['2', '3']);
+    q = enqueue(q, op('4', 'trips/b/items/i', 4));
+    q = enqueue(q, op('5', 'trips/b/items/i', 5));
+    expect(q.map((x) => x.id)).toEqual(['3', '2', '5']); // a trip keeps its place in line
   });
   test('never replaces the op that is currently being sent', () => {
     let q = enqueue([], op('1', 'trips/a', 1));
@@ -30,6 +32,49 @@ describe('outbox', () => {
     let q = enqueue([], op('b', 'x/2', 2));
     q = enqueue(q, op('a', 'x/1', 1));
     expect(nextDue(q, 10)?.id).toBe('a');
+  });
+  /** Sends everything that is due and returns the order it went in. */
+  const drain = (queue: SyncOp[], now: number) => {
+    const order: string[] = [];
+    let q = queue;
+    for (let o = nextDue(q, now); o; o = nextDue(q, now)) {
+      order.push(o.path);
+      q = markSent(q, o.id);
+    }
+    return order;
+  };
+  const invite = { id: 'ABC123', tripId: 't', updatedAt: 1 } as Doc;
+  test('changes made in the same millisecond go in the order they were made, whatever their ids', () => {
+    // A new trip is saved this way; the trip must go first or the server refuses the rest.
+    let q = enqueue([], op('z', 'trips/t', 1));
+    q = enqueue(q, op('m', 'invites/ABC123', 1, invite));
+    q = enqueue(q, op('a', 'trips/t/members/u1', 1));
+    q = enqueue(q, op('b', 'trips/t/cards/c1', 1));
+    expect(drain(q, 10)).toEqual(['trips/t', 'invites/ABC123', 'trips/t/members/u1', 'trips/t/cards/c1']);
+  });
+  test('a new trip edited before it uploads still goes ahead of its contents', () => {
+    let q = enqueue([], op('1', 'trips/t', 1));
+    q = enqueue(q, op('2', 'trips/t/members/u1', 1));
+    q = enqueue(q, op('3', 'trips/t', 5));
+    expect(drain(q, 10)).toEqual(['trips/t', 'trips/t/members/u1']);
+  });
+  test('while a trip waits to retry, its contents wait too, and other trips carry on', () => {
+    let q = enqueue([], op('1', 'trips/t', 1));
+    q = enqueue(q, op('2', 'invites/ABC123', 1, invite));
+    q = enqueue(q, op('3', 'trips/t/members/u1', 1));
+    q = enqueue(q, op('4', 'trips/other/items/i', 2));
+    q = markFailed(q, '1', 10);
+    expect(drain(q, 20)).toEqual(['trips/other/items/i']);
+    expect(nextAttemptTime(markSent(q, '4'))).toBe(1010);
+    expect(drain(q, 1010)).toEqual(['trips/t', 'invites/ABC123', 'trips/t/members/u1', 'trips/other/items/i']);
+  });
+  test('deleting a trip sends its contents first, and leaving sends the member entry first', () => {
+    let q = enqueue([], op('1', 'trips/t/members/u1', 1, null));
+    q = enqueue(q, op('2', 'trips/t', 1, null));
+    expect(drain(q, 10)).toEqual(['trips/t/members/u1', 'trips/t']);
+    let l = enqueue([], op('2', 'trips/t/members/u1', 1));
+    l = enqueue(l, op('1', 'trips/t', 2));
+    expect(drain(l, 10)).toEqual(['trips/t/members/u1', 'trips/t']);
   });
   test('exponential backoff, capped', () => {
     expect(backoffMs(1)).toBe(1000);

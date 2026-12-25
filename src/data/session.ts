@@ -7,7 +7,7 @@ import { newId } from '@/services/ids';
 import { cacheNameFor } from './cacheName';
 import { DocStore } from './docStore';
 import { createSyncBackend } from './supabaseBackend';
-import { SupabaseSync } from './supabaseSync';
+import { SupabaseSync, type LoadTraveler } from './supabaseSync';
 import { deletePersistence, openSqlitePersistence, Persistence } from './sqlitePersistence';
 
 /**
@@ -54,7 +54,7 @@ interface Session {
 let session: Session | null = null;
 let opening: Promise<DocStore> | null = null;
 
-export function openSession(user: AppUser): Promise<DocStore> {
+export function openSession(user: AppUser, loadMe: LoadTraveler | null = null): Promise<DocStore> {
   if (session?.uid === user.uid) return Promise.resolve(session.store);
   if (opening) return opening;
   opening = (async () => {
@@ -75,7 +75,7 @@ export function openSession(user: AppUser): Promise<DocStore> {
       );
       sync.loadQueue(await persistence.loadQueue());
       store.setHooks({ persist: persistence.write, onLocalWrite: sync.record, isPending: sync.isPending });
-      sync.start(user.uid);
+      sync.start(user.uid, loadMe);
     } else {
       store.setHooks({ persist: persistence.write });
     }
