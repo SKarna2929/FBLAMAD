@@ -33,7 +33,7 @@ can do, usually on the day).
 | Show README | ✅ | `README.md` |
 | Show source code | ✅ | `src/` — open in VS Code on the laptop |
 | Templates / libraries documented | ✅ | `docs/licenses.md` (every package, enforced by `__tests__/licenses.test.ts`; AI tools used); in-app Credits |
-| Copyright and sources documented (AI use credited, MLA citations) | ✅ / 👤 name the image tool | `docs/licenses.md`, `docs/sources.md`, in-app Profile → Credits & licenses |
+| Copyright and sources documented (AI use credited, MLA citations) | ✅ | `docs/licenses.md`, `docs/sources.md`, in-app Profile → Credits & licenses |
 | Presentation covers Design and Code Quality | ✅ | `docs/architecture.md`, demo-script 0:30–1:15 |
 | Presentation covers User Experience (journey, rationale, accessibility) | ✅ | `docs/user-journey.md`, demo-script 5:30–6:30 |
 | Presentation covers Social media integrations | ✅ | Recap → Instagram Stories / TikTok / WhatsApp / X; invites straight into WhatsApp or X; TikTok / Instagram link intake; demo-script 4:30–5:30 |

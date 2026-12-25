@@ -12,7 +12,8 @@ competitors to credit and cite them and to be able to explain how they were used
 | Tool | What it was used for |
 |---|---|
 | **Claude Code** by Anthropic (Claude Opus 5.5, Claude Fable 5.2 and Claude Opus 5.6), Nov. 5 to Dec. 23, 2026 | Writing and testing most of the app's code, and drafting the documents in `docs/`, from the team's directions. |
-| An AI image tool (*team: add its name and the date*) | The travel pictures in `assets/images/` |
+| **Grok Imagine** by xAI, November 2026 | The travel pictures in `assets/images/` |
+| **OpenAI image generation**, Dec. 23, 2026 | The glossy finish on the team’s logo, used for the app icon |
 | **Claude API** by Anthropic, inside the app | AI import, only when a traveler asks for it (see Online data services) |
 
 The team chose the features, the name, the logo and the look, gave the design references, tried the app on
@@ -23,8 +24,8 @@ model: it is a scoring and planning algorithm in `src/logic/copilot.ts`.
 
 | Asset | Source | License / permission |
 |---|---|---|
-| Travel photography (`assets/images/*.jpg`: Kyoto, Amalfi, Cappadocia, Rome, Maldives) | Original images generated for this project with an AI image tool; no stock photos, no real people | Made for this entry with AI (see above) |
-| Atlas logo, app icon, adaptive icon, splash, favicon, in-app mark (`assets/brand/*.png`, `assets/*.png`) | The team’s official Atlas logo; icon sizes rendered from it by `scripts/brand-icons.js` | Supplied by the team (*team: add who made it*) |
+| Travel photography (`assets/images/*.jpg`: Kyoto, Amalfi, Cappadocia, Rome, Maldives) | Original images generated for this project with Grok Imagine; no stock photos, no real people | Made for this entry with AI (see above) |
+| Atlas logo, app icon, adaptive icon, splash, favicon, in-app mark (`assets/brand/*.png`, `assets/*.png`) | The team’s official Atlas logo; icon sizes rendered from it by `scripts/brand-icons.js` | Designed by the team; the glossy version was made with OpenAI’s image generation (see above) |
 | Avatars | “Avataaars” by Pablo Stanley, rendered with DiceBear (`@dicebear/avataaars`) | Avataaars: free for personal and commercial use; DiceBear: MIT |
 | Icons | Ionicons via `@expo/vector-icons` | MIT |
 | Typeface (text) | Plus Jakarta Sans via `@expo-google-fonts/plus-jakarta-sans` | SIL Open Font License 1.1 |
