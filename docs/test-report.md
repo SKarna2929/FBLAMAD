@@ -1,11 +1,11 @@
 # Test report
 
-Generated from `npm run test:report` on 2026-12-23.
+Generated from `npm run test:report` on 2026-12-24.
 All tests are pure TypeScript (no emulator): the algorithms in `src/logic` (including Atlas AI,
 destination search parsing and ranking, and budgeting analytics), the validator, the DocStore + outbox,
 the demo seed, automated license compliance, and source scans that guard animation threading.
 
-**707 of 707 tests passed in 52 suites.**
+**760 of 760 tests passed in 54 suites.**
 
 Other gates for a build: `npm run typecheck` (strict), `npm run lint`, and
 `npx expo export --platform android` (full Hermes bundle). The same checks run in CI
@@ -108,6 +108,12 @@ physical phone before presenting.
 - ✅ when booking is off, no screen links into it
 - ✅ there are no sample trips anywhere in the app
 
+### `__tests__/assistantName.test.ts` — 1 tests
+
+
+****
+- ✅ the planner is called Atlas AI; "Copilot" survives only as the route and in code names
+
 ### `__tests__/avatar.test.ts` — 11 tests
 
 
@@ -136,8 +142,8 @@ physical phone before presenting.
 
 
 **Atlas brand assets**
-- ✅ store icon: 1024 × 1024, fully opaque, the logo on the brand cream
-- ✅ Android adaptive icon: transparent, cream behind it, logo inside the safe zone
+- ✅ store icon: 1024 × 1024, fully opaque, the logo on white
+- ✅ Android adaptive icon: transparent, white behind it, logo inside the safe zone
 - ✅ favicon and in-app mark are the Atlas logo, not the old route-and-dots motif
 
 ### `__tests__/budgetSafety.test.ts` — 12 tests
@@ -282,7 +288,7 @@ physical phone before presenting.
 - ✅ body text has at least 1.5× line spacing
 - ✅ the standard touch target is at least 48 points
 
-### `__tests__/copilot.test.ts` — 18 tests
+### `__tests__/copilot.test.ts` — 59 tests
 
 
 **parsePrompt — understanding a typed or dictated plan**
@@ -310,6 +316,58 @@ physical phone before presenting.
 - ✅ respects existing itinerary items and the day budget
 - ✅ slots nudge around existing plans instead of giving up
 - ✅ early birds start earlier than night owls; each day gets a theme
+
+**a plan for every day of the trip**
+- ✅ chill, budget 1, early: every day has things to do, lunch and dinner
+- ✅ chill, budget 1, balanced: every day has things to do, lunch and dinner
+- ✅ chill, budget 1, night: every day has things to do, lunch and dinner
+- ✅ chill, budget 2, early: every day has things to do, lunch and dinner
+- ✅ chill, budget 2, balanced: every day has things to do, lunch and dinner
+- ✅ chill, budget 2, night: every day has things to do, lunch and dinner
+- ✅ chill, budget 3, early: every day has things to do, lunch and dinner
+- ✅ chill, budget 3, balanced: every day has things to do, lunch and dinner
+- ✅ chill, budget 3, night: every day has things to do, lunch and dinner
+- ✅ chill, budget 4, early: every day has things to do, lunch and dinner
+- ✅ chill, budget 4, balanced: every day has things to do, lunch and dinner
+- ✅ chill, budget 4, night: every day has things to do, lunch and dinner
+- ✅ balanced, budget 1, early: every day has things to do, lunch and dinner
+- ✅ balanced, budget 1, balanced: every day has things to do, lunch and dinner
+- ✅ balanced, budget 1, night: every day has things to do, lunch and dinner
+- ✅ balanced, budget 2, early: every day has things to do, lunch and dinner
+- ✅ balanced, budget 2, balanced: every day has things to do, lunch and dinner
+- ✅ balanced, budget 2, night: every day has things to do, lunch and dinner
+- ✅ balanced, budget 3, early: every day has things to do, lunch and dinner
+- ✅ balanced, budget 3, balanced: every day has things to do, lunch and dinner
+- ✅ balanced, budget 3, night: every day has things to do, lunch and dinner
+- ✅ balanced, budget 4, early: every day has things to do, lunch and dinner
+- ✅ balanced, budget 4, balanced: every day has things to do, lunch and dinner
+- ✅ balanced, budget 4, night: every day has things to do, lunch and dinner
+- ✅ packed, budget 1, early: every day has things to do, lunch and dinner
+- ✅ packed, budget 1, balanced: every day has things to do, lunch and dinner
+- ✅ packed, budget 1, night: every day has things to do, lunch and dinner
+- ✅ packed, budget 2, early: every day has things to do, lunch and dinner
+- ✅ packed, budget 2, balanced: every day has things to do, lunch and dinner
+- ✅ packed, budget 2, night: every day has things to do, lunch and dinner
+- ✅ packed, budget 3, early: every day has things to do, lunch and dinner
+- ✅ packed, budget 3, balanced: every day has things to do, lunch and dinner
+- ✅ packed, budget 3, night: every day has things to do, lunch and dinner
+- ✅ packed, budget 4, early: every day has things to do, lunch and dinner
+- ✅ packed, budget 4, balanced: every day has things to do, lunch and dinner
+- ✅ packed, budget 4, night: every day has things to do, lunch and dinner
+- ✅ real places are spread over the trip, and used once
+- ✅ neighbouring days differ
+- ✅ a day that is already booked solid is left alone
+
+****
+- ✅ dinners, mornings and sunsets land at the right time of day
+- ✅ when places come best-known first, the famous one leads
+
+### `__tests__/copilotService.test.ts` — 2 tests
+
+
+****
+- ✅ even offline with an empty deck, all ten days reach the itinerary
+- ✅ planning again replaces the last plan and keeps what someone changed
 
 ### `__tests__/eraseTraveler.test.ts` — 4 tests
 
@@ -653,7 +711,7 @@ physical phone before presenting.
 - ✅ a same-named place far away is not used
 - ✅ nothing real found means no photo at all
 
-### `__tests__/placesAndSpending.test.ts` — 12 tests
+### `__tests__/placesAndSpending.test.ts` — 14 tests
 
 
 **destination search**
@@ -673,6 +731,10 @@ physical phone before presenting.
 - ✅ categorises by explicit category, then emoji, then words
 - ✅ category totals for the group and for me
 - ✅ per-day spend and summary
+
+****
+- ✅ famous places come before merely relevant ones, without repeats
+- ✅ stadiums, administrative districts and lost buildings are not things to visit
 
 ### `__tests__/profile.test.ts` — 11 tests
 
@@ -964,7 +1026,7 @@ physical phone before presenting.
 - ✅ undefined fields are dropped and a missing stamp becomes 0
 - ✅ invites keep only the trip id
 
-### `__tests__/supabaseSync.test.ts` — 18 tests
+### `__tests__/supabaseSync.test.ts` — 21 tests
 
 
 **upload**
@@ -981,6 +1043,11 @@ physical phone before presenting.
 - ✅ remote delete of trip drops its tree
 - ✅ pending local write is not overwritten by remote
 - ✅ a trip that appears live (joined on another phone) brings its contents
+
+**a new trip reaches the server whole**
+- ✅ nothing is lost, even when the change ids sort backwards and the first try fails
+- ✅ a trip that already lost its organizer’s entry and invite code gets both back
+- ✅ a healthy trip, and someone else’s invite code, are left alone
 
 **online-only operations**
 - ✅ joinByCode returns null for unknown code
@@ -1007,7 +1074,7 @@ physical phone before presenting.
 ****
 - ✅ no secret Supabase key is in the app, its settings or the docs
 
-### `__tests__/sync.test.ts` — 12 tests
+### `__tests__/sync.test.ts` — 16 tests
 
 
 **outbox**
@@ -1015,6 +1082,10 @@ physical phone before presenting.
 - ✅ never replaces the op that is currently being sent
 - ✅ device-only paths never enter the outbox
 - ✅ FIFO: the oldest due op goes first
+- ✅ changes made in the same millisecond go in the order they were made, whatever their ids
+- ✅ a new trip edited before it uploads still goes ahead of its contents
+- ✅ while a trip waits to retry, its contents wait too, and other trips carry on
+- ✅ deleting a trip sends its contents first, and leaving sends the member entry first
 - ✅ exponential backoff, capped
 - ✅ last-write-wins, but never over an unsent local change
 

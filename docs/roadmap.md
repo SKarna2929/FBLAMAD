@@ -21,10 +21,10 @@ are selected; versions below are the SDK 51 pins at the time of writing.
 Sizing: S ≈ a weekend, M ≈ two weeks of evenings, L ≈ a month. Phases 3, 5 and 8 are L; 2, 4, 7 are M; 6 and 9 are S-M.
 
 
-## Status — December 23, 2026
+## Status — December 24, 2026
 
 **Every MUST and SHOULD feature is built**, and the app now does more than this plan asked for. All checks pass:
-707 tests in 52 suites, strict typecheck and lint, and the Android production bundle builds.
+760 tests in 54 suites, strict typecheck and lint, and the Android production bundle builds.
 
 | Date (2026) | Delivered |
 |---|---|
